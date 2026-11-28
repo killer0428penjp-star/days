@@ -2861,7 +2861,7 @@ ALP.addEventListener('click',e=>{const a=e.target.closest('.ai[data-t],.alw[data
 ALP.addEventListener('input',e=>{if(e.target.id=='alq')libRender()});
 $('#hsp').onclick=spot;
 function closeAlo(){const a=document.activeElement;if(a&&a.blur)a.blur();requestAnimationFrame(()=>{hideAlo();scrollTo(0,0);PH.style.opacity='.999';requestAnimationFrame(()=>{PH.style.opacity='';scrollTo(0,0)});setTimeout(()=>scrollTo(0,0),350)})}
-$('#alo').addEventListener('click',e=>{const a=e.target.closest('[data-t]');if(a){hideAlo();return openApp(+a.dataset.t,a)}if(!e.target.closest('input,.als,.alb2>b,.alg3,.sphi,.sph,button'))closeAlo()});
+$('#alo').addEventListener('click',e=>{const a=e.target.closest('.ic2[data-t],.alw[data-t],.ai[data-t]');if(a&&/^\d+$/.test(a.dataset.t)&&APPS[+a.dataset.t]){hideAlo();return openApp(+a.dataset.t,a)}if(!e.target.closest('input,.als,.alb2>b,.alg3,.sphi,.sph,button,.ic2,.ai'))closeAlo()});
 function pillUp(){const on=S.hsp!==false;$('#hsp').style.display=on?'flex':'none';$('#dots2').style.bottom=on?'calc(var(--w)*.275 + 72px)':''}
 const swr=(l,k,on)=>`<div class="ir ni"><span class="il">${l}</span>${swB(k,on)}</div>`,chk=(l,k,on)=>`<div class="ir ni" data-nd="${k}"><span class="il">${l}</span>${on?'<span style="color:#2563eb">✓</span>':''}</div>`;
 Object.assign(PGS,{
