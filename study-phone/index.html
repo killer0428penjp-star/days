@@ -409,7 +409,7 @@ i img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;pointer-e
 #alo .ic2,#alo .sphi{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}
 #alo .mu{color:rgba(255,255,255,.88)}
 #alp .alf>span{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
-#edg{position:absolute;left:0;top:calc(var(--sat) + 58px);bottom:36px;width:22px;z-index:25;touch-action:none;display:none}
+#edg{position:absolute;left:0;top:calc(var(--sat) + 58px);bottom:36px;width:12px;z-index:25;touch-action:none;display:none}
 .phone.sil #ht::after{content:"";display:inline-block;width:14px;height:14px;margin-left:6px;vertical-align:-2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 17h12l-1.5-2.2V11a4.5 4.5 0 0 0-9 0v3.8zM10 20h4'/%3E%3Cpath d='M4 4l16 16'/%3E%3C/svg%3E") center/contain no-repeat}
 #lock.noln #ln{display:none!important}
 .lb .ai{margin:0}
@@ -2773,11 +2773,11 @@ const stInfo=t=>{t=+t;if(t<1000)return{age:'4+',dev:'Apple'};const r=loadX(t-100
 PGS.sta=t=>{if(!APPS[t])return hd('')+'<div class="ig"><div class="ir ni"><span class="il">このアプリはありません</span></div></div>';const n=stToday(),wk=stWeek(ST.d),cols=wk.map(x=>{const k=dkey(x);return{tot:x>n?0:stAppSec(k,t),segs:[['#3b82f6',x>n?0:stAppSec(k,t)]]}}),mx=stMax(Math.max(1,...cols.map(c=>c.tot))),el=wk.filter(x=>x<=n),sum=cols.reduce((a,c)=>a+c.tot,0),avg=el.length?sum/el.length:0,nt=wk.reduce((a,x)=>a+(((S.sctn||{})[dkey(x)]||{})[t]||0),0),inf=stInfo(t),lim=S.stl&&S.stl[t];
 return hd(E(NM[t]))+`<div class="isx" style="margin-top:0">スクリーンタイム</div><div class="stc"><div class="stb">${stFmt(sum)}</div>${stChart(cols,mx,avg,1,stAx(mx))}<div class="stx w">${WD.split('').map(x=>`<span>${x}</span>`).join('')}</div><div class="sttot"><span>1日の平均</span><span>${stFmt(avg)}</span></div><div class="sttot"><span>通知</span><span>${nt}回</span></div></div><div class="isx">情報</div><div class="ig"><div class="ir"><div class="sti">${APPS[t].i}</div><span class="il"><b>${E(NM[t])}</b></span></div>${row2('カテゴリ',stNm(stCat(t)))}${row2('年齢制限指定',E(inf.age))}${row2('デベロッパ',E(inf.dev))}</div>`+(t==4?'':`<div class="isx">制限</div><div class="ig">${lim?`<div class="ir ni" data-st="lim:${t}"><span class="il">1日の制限時間</span><span class="iv">${stFmt(lim*60)}</span></div><div class="ir ni" data-st="limdel:${t}" style="color:#ff3b30"><span class="il">制限を削除</span></div>`:`<div class="ir ni" data-st="lim:${t}" style="color:#0a84ff"><span class="il">制限を追加</span></div>`}</div><p class="icp">制限時間に達すると、このアプリを開いたときに通知されます。</p>`)};
 function stShift(n,fn){const o=ST.d,d=new Date(o.getFullYear(),o.getMonth(),o.getDate()+n*(ST.m=='w'?7:1));if(stWeek(d)[0]>stToday()||d>stToday()&&ST.m!='w'){fn&&fn(0);return}ST.d=d;fn?fn(1):setRr()}
-{let sx=null,sy=0,card=null,sw=0,pid=0;const W=()=>PH.clientWidth;
+{let sx=null,sy=0,card=null,sw=0,pid=0,lx=0;const W=()=>PH.clientWidth;
 $('#setp').addEventListener('pointerdown',e=>{card=(setCur=='sct'&&e.target.closest('.stc[data-sw2]'))||null;sx=card?e.clientX:null;sy=e.clientY;sw=0;pid=e.pointerId});
-addEventListener('pointermove',e=>{if(sx==null||!card||e.pointerId!=pid)return;const dx=e.clientX-sx;if(!sw&&Math.abs(dx)>10&&Math.abs(dx)>Math.abs(e.clientY-sy))sw=1;if(sw){card.style.transition='none';card.style.transform='translateX('+dx*.7+'px)';card.style.opacity=String(1-Math.min(.45,Math.abs(dx)/W()))}});
-const stFin=e=>{if(sx==null)return;const dx=e.clientX-sx,c=card;sx=null;card=null;if(!c||!c.isConnected)return;
-if(sw&&Math.abs(dx)>60&&e.type=='pointerup'){const dir=dx>0?-1:1;stShift(dir,ok=>{if(!ok){c.style.transition='transform .35s var(--sp),opacity .2s';c.style.transform='';c.style.opacity='';return}
+addEventListener('pointermove',e=>{if(sx==null||!card||e.pointerId!=pid)return;const dx=e.clientX-sx;lx=e.clientX;if(!sw&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(e.clientY-sy)*.8)sw=1;if(sw){card.style.transition='none';card.style.transform='translateX('+dx*.7+'px)';card.style.opacity=String(1-Math.min(.45,Math.abs(dx)/W()))}});
+const stFin=e=>{if(sx==null)return;const dx=(e.type=='pointerup'?e.clientX:lx)-sx,c=card;sx=null;card=null;if(!c||!c.isConnected)return;
+if(sw&&Math.abs(dx)>50){const dir=dx>0?-1:1;stShift(dir,ok=>{if(!ok){c.style.transition='transform .35s var(--sp),opacity .2s';c.style.transform='';c.style.opacity='';return}
 c.style.transition='transform .16s ease-in,opacity .16s';c.style.transform='translateX('+(dir>0?-W():W())+'px)';c.style.opacity='0';
 setTimeout(()=>{setRr();const n=$('#setp .stc[data-sw2]');if(n){n.style.transition='none';n.style.transform='translateX('+(dir>0?W()*.5:-W()*.5)+'px)';n.style.opacity='0';void n.offsetWidth;n.style.transition='transform .34s var(--e),opacity .34s';n.style.transform='';n.style.opacity=''}},160)})}
 else{c.style.transition='transform .35s var(--sp),opacity .2s';c.style.transform='';c.style.opacity=''}};
@@ -3015,7 +3015,7 @@ plaApply();
 (()=>{const z=document.createElement('div');z.id='edg';AP.append(z);const M=$('main');
 const can=()=>{if(PH.dataset.v!='app'||AP.dataset.k=='ext')return 0;if(S.tab==4)return setCur!='main';if(S.tab==5){const q=$('#sdl');return !!(q&&!q.hidden&&q.querySelector('#sbk2,#sbk3'))}return 0};
 const go=()=>{if(S.tab==4)setNav(parentOf(setCur),1);else{const q=$('#sdl'),b=q.querySelector('#sbk2')||q.querySelector('#sbk3');b&&b.click()}};
-const up=()=>{z.style.display=can()?'block':'none'};setInterval(up,250);new MutationObserver(up).observe(PH,{attributes:true,attributeFilter:['data-v']});
+const up=()=>{z.style.display=can()?'block':'none';z.style.width=setCur=='sct'?'7px':'12px'};setInterval(up,250);new MutationObserver(up).observe(PH,{attributes:true,attributeFilter:['data-v']});
 let x0=0,dx=0,on=0;
 z.addEventListener('pointerdown',e=>{if(!can())return;on=1;x0=e.clientX;dx=0;try{z.setPointerCapture(e.pointerId)}catch(_){}M.style.transition='none'});
 z.addEventListener('pointermove',e=>{if(!on)return;dx=Math.max(0,e.clientX-x0);M.style.transform='translateX('+dx+'px)';M.style.opacity=String(1-Math.min(.5,dx/PH.clientWidth*.6))});
