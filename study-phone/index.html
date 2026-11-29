@@ -605,10 +605,10 @@ i img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;pointer-e
 #ccqr video,#ccmg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .qrf{position:absolute;left:50%;top:44%;width:58%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:24px;border:3px solid rgba(255,255,255,.9);box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
 .qx{position:absolute;top:calc(var(--sat) + 16px);right:16px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(60,60,60,.7);color:#fff;font-size:20px;z-index:3}
-#qrr{position:absolute;left:14px;right:14px;bottom:calc(30px + var(--sat));background:rgba(40,40,44,.92);border-radius:22px;padding:16px;display:none;z-index:3}
+#qrr{position:absolute;left:14px;right:14px;bottom:calc(46px + var(--sat));background:rgba(40,40,44,.92);border-radius:22px;padding:16px;display:none;z-index:3}
 #qrr p{margin:0 0 12px;word-break:break-all;font-size:.9em}#qrr button{border:0;border-radius:12px;padding:11px 14px;margin-right:8px;background:#0a84ff;color:#fff;font-weight:700}
 #qrin{position:absolute;inset:0;z-index:50;background:#fff;display:none;flex-direction:column}#qrin.on{display:flex}#qrin iframe{flex:1;border:0}#qrin .qx{top:auto;bottom:16px;right:16px}
-.mgb{position:absolute;left:12px;right:12px;bottom:calc(14px + var(--sat));background:rgba(50,40,38,.88);border-radius:26px;padding:14px;z-index:3;backdrop-filter:blur(20px)}
+.mgb{position:absolute;left:12px;right:12px;bottom:calc(40px + var(--sat));background:rgba(50,40,38,.88);border-radius:26px;padding:14px;z-index:3;backdrop-filter:blur(20px)}
 .mgs{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.14);border-radius:18px;padding:10px 12px}.mgs input{flex:1;accent-color:#ffc400}
 .mgr{display:flex;justify-content:space-around;margin-top:14px;font-size:.7em;text-align:center}.mgr i{display:block;width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.16);margin:0 auto 4px;border:0}.mgr i.sh{border:4px solid #fff;background:none}
 
@@ -625,6 +625,15 @@ i img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;pointer-e
 .phone[data-v=app] #ccz{display:block}
 #gsb{display:none;position:absolute;top:calc(14px + var(--sat));left:9%;right:9%;z-index:7;pointer-events:none;align-items:center;gap:6px;font-weight:700;color:#fff;mix-blend-mode:difference;height:1.6em}
 .phone[data-v=app] #gsb{display:flex}#gsb svg{height:.95em;width:auto;fill:currentColor;stroke:none}#gsb svg.wf{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.ccg{max-height:calc(100% - var(--sat) - 150px);overflow-y:auto;padding-top:6px;scrollbar-width:none;overscroll-behavior:contain}.ccg::-webkit-scrollbar{display:none}
+#ccqr,#ccmg{z-index:40}#qrin{z-index:50}
+#oed{position:absolute;inset:0;z-index:60;background:rgba(0,0,0,.55);display:flex;align-items:flex-end}#oed>div{width:100%;max-height:88%;overflow:auto;background:#1c1c1e;color:#fff;border-radius:24px 24px 0 0;padding:18px;box-sizing:border-box}
+#oed input[type=text],#oed textarea{width:100%;box-sizing:border-box;background:#2c2c2e;color:#fff;border:0;border-radius:10px;padding:10px;margin:4px 0 12px;font:inherit}
+#oed label{font-size:.8em;opacity:.7;display:block}#oed button{border:0;border-radius:12px;padding:11px 16px;font-weight:700;margin-right:8px}
+.hbar{position:absolute;left:0;right:0;bottom:0;height:36px;z-index:5;cursor:pointer}.hbar::after{content:"";position:absolute;left:50%;bottom:8px;width:140px;height:5px;border-radius:3px;background:#fff;transform:translateX(-50%);box-shadow:0 0 4px rgba(0,0,0,.4)}
+#ccqr.on,#ccmg.on{animation:ovin .3s cubic-bezier(.2,.9,.25,1)}@keyframes ovin{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+.ccsl{isolation:isolate;overflow:hidden;-webkit-mask-image:-webkit-radial-gradient(white,black);transform:translateZ(0)}.ccsl i{transition:none!important;min-height:0}.ccsl svg{z-index:1}
+.phone.nosba #gsb{display:none!important}.phone.nosbh #hsr{display:none}
 </style></head><body>
 <div class="phone" data-v="lock"><div id="isl"></div><div id="slp"></div><div id="wp"><svg viewBox="0 0 100 200" preserveAspectRatio="none"><defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a8ca0"/><stop offset=".35" stop-color="#4f8ba5"/><stop offset=".75" stop-color="#1c4a70"/><stop offset="1" stop-color="#0a2236"/></linearGradient></defs><path d="M100 18C70 24 58 50 58 90 58 140 32 160 0 196V200H100Z" fill="url(#wg)" stroke="none"/></svg></div>
 <div id="home" class="scr"><div id="hz"></div><div class="hs" id="ht"></div></div>
@@ -1864,8 +1873,8 @@ if(cur>=0){clearTimeout(d.rt);if(bi==cur)return;const bb=bi;if(box!=dk&&+ic.data
 else{const[cx,cy]=pos(list[bi]),h=list[bi].offsetHeight,before=box==dk?x<cx:(y<cy-h/2||(y<cy+h/2&&x<cx));flipMove(box,ic,before?list[bi]:list[bi+1]||null)}}
 function end(){clearTimeout(d.et);clearTimeout(d.ft);clearTimeout(d.rt);if(d.fz){if(d.fz.isConnected&&d.fz!==d.ic){const g0=d.g,i0=d.ic,z0=d.fz,q0=PH.getBoundingClientRect(),zr=z0.querySelector('i').getBoundingClientRect(),w0=g0.offsetWidth;g0.style.transformOrigin='50% '+w0/2+'px';g0.style.transition='left .32s var(--e),top .32s var(--e),transform .32s var(--e),opacity .32s ease-in';g0.style.left=zr.left-q0.left+(zr.width-w0)/2+'px';g0.style.top=zr.top-q0.top+'px';g0.style.transform='scale(.3)';g0.style.opacity='.2';const sp=g0.querySelector('span');if(sp)sp.style.opacity=0;setTimeout(()=>{g0.remove();mergeIc(i0,z0)},300);return}d.fz.classList.remove('fz')}const g=d.g,ic=d.ic,q=PH.getBoundingClientRect(),r=ic.getBoundingClientRect();g.style.transition='left .25s var(--e),top .25s var(--e),transform .25s';g.style.left=r.left-q.left+'px';g.style.top=r.top-q.top+'px';g.style.transform='';setTimeout(()=>{g.remove();ic.classList.remove('hid')},250);cleanPages(ic);commit()}
 })();
-function isOff(t){return t>=1000&&!!(S.off&&S.off[t-1000])}
-function removeApp(t){if(t==4||t==5||t==6||t==7||isOff(t))return;if(PIP&&PIP.t==t)pipKill(1);S.inst=S.inst.filter(x=>x!=t);fdPurge(t);S.hm.p=S.hm.p.map(a=>a.filter(x=>x!=t)).filter(a=>a.length);if(!S.hm.p.length)S.hm.p=[[]];S.hm.d=S.hm.d.filter(x=>x!=t);S.open=S.open.filter(x=>x!=t);
+function isOff(t){return t>=1000&&!!(S.off&&S.off[t-1000])&&!(S.odel&&S.odel[t-1000])}
+function removeApp(t){if(t==4||t==5||((t==6||t==7||t==8||t==9)&&!(S.bo&&S.bo[t]&&S.bo[t].del))||isOff(t))return;if(PIP&&PIP.t==t)pipKill(1);S.inst=S.inst.filter(x=>x!=t);fdPurge(t);S.hm.p=S.hm.p.map(a=>a.filter(x=>x!=t)).filter(a=>a.length);if(!S.hm.p.length)S.hm.p=[[]];S.hm.d=S.hm.d.filter(x=>x!=t);S.open=S.open.filter(x=>x!=t);
 if(t>=1000){xdDel(t-1000);localStorage.removeItem('xa:'+(t-1000));localStorage.removeItem('xd:'+(t-1000));delete APPS[t];delete NM[t]}
 syncExt();save();renderHome()}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1913,7 +1922,7 @@ function wSetT(id,tg){if(tg=='l')S.wcl=id;else if(tg=='h')S.wc=id;else{S.wc=id;S
 function shufTick(f){let ch=0;const now=Date.now();S.wl.forEach(it=>{if(it.t!='shuf')return;const q=it.f||'h',gap=q=='h'?36e5:q=='d'?864e5:0;if(f=='lock'?q=='l':(q!='l'&&now-(it.last||0)>=gap)){const n=pool(it).length;if(n>1){it.i=((it.i||0)+1+Math.floor(Math.random()*(n-1)))%n;it.last=now;ch=1}}});if(ch){sv();if(wpCur().t=='shuf'||wpCurL().t=='shuf')wpApply()}}
 new MutationObserver(()=>{if(PH.dataset.v=='lock')shufTick('lock')}).observe(PH,{attributes:true,attributeFilter:['data-v']});
 const GR=[[['#ff9f0a','M12 3.5l1.8 5.7 6.7 3.8v1.9l-6.7-2.1-.9 4.4 2.1 1.8v1.5L12 19.5l-3 1v-1.5l2.1-1.8-.9-4.4-6.7 2.1v-1.9l6.7-3.8z','機内モード','sw'],['#0a84ff','M3 9.5a13 13 0 0 1 18 0M6 13a8.5 8.5 0 0 1 12 0M9 16.3a4 4 0 0 1 6 0M12 19.5h.01','Wi-Fi','\u200b','wifi'],['#0a84ff','M7 7.5l10 9-5 4.5V3l5 4.5-10 9','Bluetooth','\u200b','bt'],['#34c759','M5 19v-3M10 19v-6M15 19v-9M20 19V5','モバイル通信','\u200b','cell'],['#34c759','M3.5 8h15v8h-15zM20.5 11v2','バッテリー','','bat']],
-[['#8e8e93','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1','一般','','gen'],['#8e8e93','M4 8h4l1.5-2h5L16 8h4v11H4zM12 11a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6z','カメラ','','cam'],['#8e8e93','M4 8h9M17 8h3M4 16h3M11 16h9M15 8a2 2 0 1 0 .01 0M9 16a2 2 0 1 0 .01 0','コントロールセンター'],['#1c1c1e','M4 6h16v12H4zM8 10v4M12 9v6M16 11v2','スタンバイ','','sby'],['#0a84ff','M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z','ホーム画面とアプリライブラリ','','hal'],['#0a84ff','M12 8a4 4 0 1 0 .01 0M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.2 5.2l1.8 1.8M17 17l1.8 1.8M18.8 5.2L17 7M7 17l-1.8 1.8','画面表示と明るさ','','disp'],['#8e8e93','M11 4a7 7 0 1 0 .01 0M16 16l4.5 4.5','検索','','srch'],['#32ade6','M12 4a2.6 2.6 0 1 0 .01 0M18 9a2.6 2.6 0 1 0 .01 0M6 9a2.6 2.6 0 1 0 .01 0M12 15a2.6 2.6 0 1 0 .01 0M12 8v3','壁紙','','wp']],
+[['#8e8e93','M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1','一般','','gen'],['#8e8e93','M4 8h4l1.5-2h5L16 8h4v11H4zM12 11a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6z','カメラ','','cam'],['#8e8e93','M4 6h16v3H4zM4 12h10M4 17h7','上部情報のカスタマイズ','','sbc'],['#8e8e93','M4 8h9M17 8h3M4 16h3M11 16h9M15 8a2 2 0 1 0 .01 0M9 16a2 2 0 1 0 .01 0','コントロールセンター'],['#1c1c1e','M4 6h16v12H4zM8 10v4M12 9v6M16 11v2','スタンバイ','','sby'],['#0a84ff','M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z','ホーム画面とアプリライブラリ','','hal'],['#0a84ff','M12 8a4 4 0 1 0 .01 0M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.2 5.2l1.8 1.8M17 17l1.8 1.8M18.8 5.2L17 7M7 17l-1.8 1.8','画面表示と明るさ','','disp'],['#8e8e93','M11 4a7 7 0 1 0 .01 0M16 16l4.5 4.5','検索','','srch'],['#32ade6','M12 4a2.6 2.6 0 1 0 .01 0M18 9a2.6 2.6 0 1 0 .01 0M6 9a2.6 2.6 0 1 0 .01 0M12 15a2.6 2.6 0 1 0 .01 0M12 8v3','壁紙','','wp']],
 [['#ff3b30','M6 17h12l-1.5-2.2V11a4.5 4.5 0 0 0-9 0v3.8zM10 20h4','通知','','ntf'],['#ff2d55','M4 10h3l4-3.2v10.4L7 14H4zM15 9a4 4 0 0 1 0 6M17.5 6.5a7.5 7.5 0 0 1 0 11','サウンドと触覚','','snd'],['#5e5ce6','M18.5 14.5A7 7 0 1 1 9.5 5.5a5.5 5.5 0 0 0 9 9z','集中モード','','fcs'],['#5e5ce6','M7 4h10M7 20h10M8 4c0 5 8 5 8 10v6M16 4c0 5-8 5-8 10v6','スクリーンタイム','','sct']],
 [['#34c759','M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 10v1.5M15 10v1.5M12 10v3.5h-1M9 16c1.7 1.3 4.3 1.3 6 0','Face IDとパスコード','','fid']],
 [['linear-gradient(135deg,#7a5cff,#2f80ff)','M5 5h6v6H5zM13 5h6v6h-6zM5 13h6v6H5zM13 13h6v6h-6z','アプリ','','apps']]];
@@ -2538,7 +2547,7 @@ else if(k=='tt')S.tt=!S.tt;
 else if(k=='bold')S.bold=!S.bold;
 else if(k=='tilt'){S.tilt=!S.tilt;if(S.tilt&&window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission=='function'){try{if(await DeviceOrientationEvent.requestPermission()!='granted'){S.tilt=false;alert('モーションと画面の向きの許可が必要です')}}catch(x){S.tilt=false}}}
 else if(k.startsWith('kb.')){const kk=k.slice(3),c=kbCfg();S.kb={...c,[kk]:kk=='hap'?!c.hap:c[kk]===false};kbPush()}else if(k.startsWith('bg:')){const id=k.slice(3);S.bga??={};S.bga[id]=S.bga[id]===false;bgSync()}
-else if(k.startsWith('sb.')){const x=k.slice(3),c=sbc();S.sb={...c,[x]:c[x]?0:1}}else if(k=='ntg')S.nt0=S.nt0===false;else if(k=='nlk')S.nlk=S.nlk===false;else if(k=='hlb')S.hlb=!S.hlb;else if(k=='hsp')S.hsp=S.hsp===false;else if(k=='pipcc')S.pipcc=!S.pipcc;else if(k=='camon')S.cam=S.cam===false;else if(/^a[nl]:/.test(k)){const x=k[1]=='n'?'n':'l',t=+k.slice(3);S.ap=S.ap||{};const p=S.ap[t]=S.ap[t]||{};p[x]=p[x]===false;if(x=='n'&&p.n===false)S.ntl=(S.ntl||[]).filter(z=>z.t!=t)}else if(k.startsWith('sr.')){const x=k.slice(3);if(x.includes(':')){const[a,id]=x.split(':');S.sra??={};S.sra[id]={...srApp(+id),[a]:!srApp(+id)[a]}}else S.sr={...srC(),[x]:!srC()[x]}}else if(k.startsWith('cc.')){const x=k.slice(3);S.cc={...ccC(),[x]:!ccC()[x]}}else if(k=='pip')S.pip=S.pip===false;else if(k=='paf')S.paf=S.paf===false;else if(k=='h24'){S.h24=S.h24===false;clk()}
+else if(k.startsWith('sb.')){const x=k.slice(3),c=sbc();S.sb={...c,[x]:c[x]?0:1}}else if(k=='ntg')S.nt0=S.nt0===false;else if(k=='nlk')S.nlk=S.nlk===false;else if(k=='hlb')S.hlb=!S.hlb;else if(k=='hsp')S.hsp=S.hsp===false;else if(k=='pipcc')S.pipcc=!S.pipcc;else if(k=='sbA')S.sbA=S.sbA===false;else if(k=='sbH')S.sbH=S.sbH===false;else if(k=='camon')S.cam=S.cam===false;else if(/^a[nl]:/.test(k)){const x=k[1]=='n'?'n':'l',t=+k.slice(3);S.ap=S.ap||{};const p=S.ap[t]=S.ap[t]||{};p[x]=p[x]===false;if(x=='n'&&p.n===false)S.ntl=(S.ntl||[]).filter(z=>z.t!=t)}else if(k.startsWith('sr.')){const x=k.slice(3);if(x.includes(':')){const[a,id]=x.split(':');S.sra??={};S.sra[id]={...srApp(+id),[a]:!srApp(+id)[a]}}else S.sr={...srC(),[x]:!srC()[x]}}else if(k.startsWith('cc.')){const x=k.slice(3);S.cc={...ccC(),[x]:!ccC()[x]}}else if(k=='pip')S.pip=S.pip===false;else if(k=='paf')S.paf=S.paf===false;else if(k=='h24'){S.h24=S.h24===false;clk()}
 else if(k=='ns.on'){S.ns={...(S.ns||{}),on:!(S.ns&&S.ns.on)}}
 else if(k=='ns.man'){const d=new Date();d.setDate(d.getDate()+1);d.setHours(7,0,0,0);const o=S.ns||{};S.ns={...o,man:o.man&&o.man>Date.now()?0:d.getTime()}}
 sv();theme();warmTint();applyTS();lnRender();sbyUp();libRender();pillUp();return setRr()}
@@ -2587,7 +2596,7 @@ function gtClick(id){if(has(id)){if(outd(id))return upd(id);const t=XID(id),ic=$
 async function syncOff(){if(!sb||!list||lerr||!offOK)return;
 const nw={};list.forEach(r=>{if(r.official)nw[r.id]=1});
 if(JSON.stringify(nw)!=JSON.stringify(S.off||{})){S.off=nw;save();renderHome()}
-for(const r of list.filter(x=>x.official&&!has(x.id))){try{const{data,error}=await sb.from('phone_apps').select('html').eq('id',r.id).eq('status','approved').single();if(!error&&data)fin(r.id,data.html)}catch(e){}}}
+for(const r of list.filter(x=>x.official&&!has(x.id)&&!(S.odel&&S.odel[x.id]))){try{const{data,error}=await sb.from('phone_apps').select('html').eq('id',r.id).eq('status','approved').single();if(!error&&data)fin(r.id,data.html)}catch(e){}}}
 async function setOff(id,nv){if(!sb)return false;if(!confirm(nv?'公式アプリにしますか?全員の端末に最初から入り、削除できなくなります':'公式アプリを解除しますか?(端末には残り、削除できるようになります)'))return false;
 const{data,error}=await sb.from('phone_apps').update({official:nv}).eq('id',id).select('id');
 if(error){alert('失敗しました: '+(/official/i.test(error.message)?'supabase_official.sql を実行してください':error.message));return false}
@@ -2890,7 +2899,7 @@ function camGate(){const f=$('#t7 iframe');if(!f)return;const on=S.view=='app'&&
 
 /* ===== 検索設定 ===== */
 const srC=()=>({hist:true,rel:true,imp:true,...(S.sr||{})}),srApp=t=>({s:true,g:true,...((S.sra||{})[t]||{})});
-const SETP=[['壁紙','wp'],['通知','ntf'],['集中モード','fcs'],['カメラ','cam'],['一般','gen'],['画面表示と明るさ','disp'],['スクリーンタイム','sct'],['検索','srch'],['ホーム画面とアプリライブラリ','hal'],['スタンバイ','sby'],['キーボード','gkb'],['情報','ginfo'],['日付と時刻','gdt'],['ピクチャインピクチャ','gpip'],['サウンドと触覚','snd'],['Face IDとパスコード','fid'],['アプリのバックグラウンド更新','gbg'],['フォント','gfont'],['言語と地域','glang']];
+const SETP=[['壁紙','wp'],['通知','ntf'],['集中モード','fcs'],['カメラ','cam'],['上部情報のカスタマイズ','sbc'],['一般','gen'],['画面表示と明るさ','disp'],['スクリーンタイム','sct'],['検索','srch'],['ホーム画面とアプリライブラリ','hal'],['スタンバイ','sby'],['キーボード','gkb'],['情報','ginfo'],['日付と時刻','gdt'],['ピクチャインピクチャ','gpip'],['サウンドと触覚','snd'],['Face IDとパスコード','fid'],['アプリのバックグラウンド更新','gbg'],['フォント','gfont'],['言語と地域','glang']];
 PGS.srch=()=>{const c=srC(),L=insA().sort(byN);return hd('検索')+`<div class="isx">検索と“調べる”</div><div class="ig"><div class="ir ni"><span class="il">検索履歴を表示</span>${swB('sr.hist',c.hist)}</div><div class="ir ni"><span class="il">関連コンテンツを表示</span>${swB('sr.rel',c.rel)}</div></div><p class="icp">ホーム画面で検索するときに、最近の検索や、関連する設定項目を表示します。</p><div class="ig"><div class="ir ni"><span class="il">検索結果の改善に協力</span>${swB('sr.imp',c.imp)}</div></div><p class="icp">オンにすると、検索結果をよく使うアプリ順に並べ替え、「Siriからの提案」にもよく使うアプリを表示します。</p><div class="ig">${L.map(t=>`<div class="ir" data-go="sra:${t}"><div class="sti">${APPS[t].i}</div><span class="il">${E(NM[t])}</span><span class="ich">›</span></div>`).join('')}</div>`};
 PGS.sra=t=>{if(!APPS[t])return hd('')+'<div class="ig"><div class="ir ni"><span class="il">このアプリはありません</span></div></div>';const a=srApp(t);return hd(E(NM[t]))+`<div class="isx">ホーム画面上</div><div class="ig"><div class="ir ni"><span class="il">検索で表示</span>${swB('sr.s:'+t,a.s)}</div><div class="ir ni"><span class="il">Appを提案</span>${swB('sr.g:'+t,a.g)}</div></div><p class="icp">「検索で表示」はホーム画面の検索結果に、「Appを提案」は検索画面の「Siriからの提案」に、このアプリを表示するかどうかを切り替えます。</p>`};
 function spot(){const c=srC();showAlo('<div class="alb2"><div class="als">'+SRCH+'<input id="spq" placeholder="検索" autocomplete="off"></div><div id="spr"></div></div>');
@@ -3504,7 +3513,7 @@ PH.insertAdjacentHTML('beforeend',`<div id="ccz"></div><div id="cc"><div class="
 function ccSync(){const s=sdh(),bell=$('#ccbell'),rot=$('#ccrot');
 bell.className='ccb '+(s.sil?'wh':'mute');bell.innerHTML=ccI(s.sil?'bell':'bell0');
 rot.className='ccb '+(S.rotLock?'wh':'mute');
-$('[data-sl=br] i').style.height=Math.max(5,Math.min(100,S.br??100))+'%';$('[data-sl=vol] i').style.height=s.vol+'%';
+$('[data-sl=br] i').style.height=Math.max(5,Math.min(100,S.br??100))+'%';$('[data-sl=vol] i').style.height=Math.max(0,Math.min(100,+s.vol||0))+'%';
 $('#ccfcb').classList.toggle('on',!!(S.fc&&S.fc.on));
 $('#ccst').textContent=$('#ccst2').textContent=PIP?'ピクチャインピクチャ':'再生停止中';$('#ccpx').style.display=PIP?'grid':'none';document.querySelectorAll('#cc [data-cc=play]').forEach(p=>{p.innerHTML=PIP&&!PIP.p?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M6 4l14 8-14 8z"/>'})}
 function ccFcRender(){const F=S.fc||{},cols=['#5e5ce6','#ff9f0a','#34c759','#5e5ce6'],ks=['dnd','work','per','sleep'];
@@ -3525,10 +3534,10 @@ z.addEventListener('pointerdown',e=>{if(S.view!='home'&&S.view!='app')return;e.s
 z.addEventListener('pointermove',e=>{if(!on)return;dy=Math.max(0,e.clientY-y0);if(dy>4){const p=Math.min(1,dy/110);cc.classList.add('drg');cc.style.setProperty('--p',p);cc.style.opacity=p;cc.style.backdropFilter=cc.style.webkitBackdropFilter='blur('+(p*30)+'px)'}});
 const zend=()=>{if(!on)return;on=0;if(dy>40)ccOpen();else cl();dy=0};
 z.addEventListener('pointerup',zend);z.addEventListener('pointercancel',zend);
-let cy0=0,cdy=0,con=0;
-cc.addEventListener('pointerdown',e=>{cy0=e.clientY;cdy=0;con=e.target.closest('.ccsl,.cx,#ccgal,#ccadd')?0:1});
-cc.addEventListener('pointermove',e=>{if(!con)return;cdy=e.clientY-cy0});
-const cend=e=>{if(!con)return;con=0;const t=e.target;if(cc.classList.contains('ccedit')){if(Math.abs(cdy)<8&&!t.closest('.ccw,.ccsl,.ccf,.cx,#ccadd,#ccgal'))ccEdit(0);return}if(Math.abs(cdy)>50){const pg=+(cc.dataset.pg||0);if(cdy<0&&cy0>PH.getBoundingClientRect().bottom-90)return ccClose();if(cdy<0)ccPg(Math.min(3,pg+1));else if(pg>0)ccPg(pg-1);else ccClose();return}if(Math.abs(cdy)<8&&!t.closest('.ccb,.ccw,.ccf,.ccsl,.ccpl,.cct span,.fpc,.fpr,.ccsd,.pgm,.ccpg .ccb')){if(cc.classList.contains('fcp')){cc.classList.remove('fcp')}else ccClose()}};
+let cy0=0,cdy=0,con=0,cs0=0,cmx=false;
+cc.addEventListener('pointerdown',e=>{cy0=e.clientY;cdy=0;con=(e.target.closest('.ccsl,#ccgal,#ccadd')||(ccE&&e.target.closest('.cx')))?0:1;const g=$('#ccg');cs0=g.scrollTop;cmx=g.scrollHeight>g.clientHeight+2});
+cc.addEventListener('pointermove',e=>{if(!con)return;cdy=e.clientY-cy0;if(cmx&&(cc.dataset.pg||'0')=='0'&&Math.abs(cdy)>6)$('#ccg').scrollTop=cs0-cdy});
+const cend=e=>{if(!con)return;con=0;const t=e.target;if(cc.classList.contains('ccedit')){if(Math.abs(cdy)<8&&!t.closest('.ccw,.ccsl,.ccf,.cx,#ccadd,#ccgal'))ccEdit(0);return}if(cmx&&(cc.dataset.pg||'0')=='0'&&Math.abs(cdy)>6){const g=$('#ccg');if(cdy<-50&&cy0>PH.getBoundingClientRect().bottom-90)return ccClose();if(cdy<-50&&cs0>=g.scrollHeight-g.clientHeight-2)ccPg(1);else if(cdy>50&&cs0<=2)ccClose();return}if(Math.abs(cdy)>50){const pg=+(cc.dataset.pg||0);if(cdy<0&&cy0>PH.getBoundingClientRect().bottom-90)return ccClose();if(cdy<0)ccPg(Math.min(3,pg+1));else if(pg>0)ccPg(pg-1);else ccClose();return}if(Math.abs(cdy)<8&&!t.closest('.ccb,.ccw,.ccf,.ccsl,.ccpl,.cct span,.fpc,.fpr,.ccsd,.pgm,.ccpg .ccb')){if(cc.classList.contains('fcp')){cc.classList.remove('fcp')}else ccClose()}};
 cc.addEventListener('pointerup',cend);cc.addEventListener('pointercancel',()=>{con=0});
 cc.addEventListener('click',e=>{const f=e.target.closest('[data-fcm]');if(f){const id=f.dataset.fcm,F=S.fc=S.fc||{};fcCfg(id);fcSet(F.on==id?null:id,'man');cc.classList.remove('fcp');ccSync();return}
 const b=e.target.closest('[data-cc]');if(!b)return;const k=b.dataset.cc;
@@ -3539,14 +3548,14 @@ else if(k=='fpx'){CCINTRO=0;ccFcRender()}
 else if(k=='play')ccPlay();else if(k=='pipx'){pipKill(1);ccSync()}});
 cc.querySelectorAll('.ccsl').forEach(el=>{let d=0;const fill=el.querySelector('i');
 const val=e=>{const r=el.getBoundingClientRect();return Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height))};
-const ap=v=>{if(el.dataset.sl=='br'){S.br=Math.max(5,Math.round(v*100));bright();fill.style.height=S.br+'%'}else{const vol=Math.round(v*100);S.sdh=Object.assign({},sdh(),{vol});fill.style.height=vol+'%'}};
+const ap=v=>{if(el.dataset.sl=='br'){S.br=Math.max(5,Math.round(v*100));bright();fill.style.height=S.br+'%'}else{const vol=Math.max(0,Math.min(100,Math.round(v*100)));S.sdh=Object.assign({},sdh(),{vol});fill.style.height=vol+'%'}};
 el.addEventListener('pointerdown',e=>{d=1;el.setPointerCapture(e.pointerId);el.classList.add('act');ap(val(e))});
 el.addEventListener('pointermove',e=>{if(d)ap(val(e))});
 const up=()=>{if(!d)return;d=0;el.classList.remove('act');sv();if(el.dataset.sl=='vol')try{sdTone()}catch(e){}};
 el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)})})();
 
 /* ===== v13: CC編集モード / QR / 拡大鏡 ===== */
-const CTL={fl:['fl','フラッシュライト'],tm:['tm','タイマー'],calc:['calc','計算機'],cam:['cam','カメラ'],mir:['mir','画面ミラーリング'],qr:['qr','コードスキャナ'],rec:['rec','画面収録'],mag:['mag','拡大鏡'],mk:['mk','クイックメモ'],alm:['alm','アラーム'],kb:['kb','キーボード'],sw:['sw','ストップウォッチ'],dm:['moon','ダークモード'],ms:['mus','ミュージック認識'],gl:['globe','翻訳']};
+const CTL={fl:['fl','フラッシュライト'],tm:['tm','タイマー'],calc:['calc','計算機'],cam:['cam','カメラ'],mir:['mir','画面ミラーリング'],qr:['qr','コードスキャナ'],rec:['rec','画面収録'],mag:['mag','拡大鏡'],mk:['mk','クイックメモ'],alm:['alm','アラーム'],kb:['kb','キーボード'],sw:['sw','ストップウォッチ'],dm:['moon','ダークモード'],ms:['mus','ミュージック認識'],gl:['globe','翻訳'],vm:['mk','ボイスメモ'],ts:['alm','テキストサイズ'],hr:['hp','聴覚']};
 const CCD=['fl','tm','calc','cam','mir','qr','rec','mag','mk','alm','kb','sw'];
 let ccE=0;const ccL=()=>S.ccl||CCD;
 function ccR(){const x=$('#ccx');x.innerHTML=ccL().filter(k=>CTL[k]).map(k=>k=='sw'?`<div class="cx ccpl" data-id="sw"><span class="mn">−</span>${ccI('sw')}<span>ストップ<br>ウォッチ</span></div>`:`<div class="cx ccb ${k=='rec'?'wh':'mute'}" data-id="${k}"><span class="mn">−</span>${ccI(CTL[k][0])}</div>`).join('')}
@@ -3568,7 +3577,7 @@ x.addEventListener('pointerup',up);x.addEventListener('pointercancel',up);
 x.addEventListener('click',e=>{const el=e.target.closest('.cx');if(!el||ccE||mv)return;const k=el.dataset.id;
 if(k=='cam'){ccClose(1);openApp(7,el)}else if(k=='qr')qrOpen();else if(k=='mag')mgOpen();else if(k=='dm'||k=='rec'||k=='fl'){el.classList.toggle('wh');el.classList.toggle('mute')}});
 cc.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a){S.ccl=[...ccL(),a.dataset.add];sv();ccR();ccGalR($('#ccgal input').value);return}
-if(e.target.closest('#ccadd'))ccGal(1)});
+if(e.target.closest('#ccadd'))ccGal(1);if(e.target.closest('.cct>span:first-child')){ccEdit(1);ccGal(1)}});
 cc.addEventListener('input',e=>{if(e.target.matches('#ccgal input'))ccGalR(e.target.value)})})();
 const _cco=window.ccOpen,_ccc=window.ccClose;window.ccClose=function(n){ccEdit(0);qrClose();mgClose();return _ccc(n)};
 /* カメラ共通 */
@@ -3576,7 +3585,7 @@ let CS=null;async function camGet(){CS&&CS.getTracks().forEach(t=>t.stop());CS=a
 function camOff(){CS&&CS.getTracks().forEach(t=>t.stop());CS=null}
 /* QR */
 let qT=0,qOn=0;
-async function qrOpen(){const q=$('#ccqr');q.innerHTML='<video playsinline muted></video><div class="qrf"></div><button class="qx" data-q="x">✕</button><div id="qrr"></div>';q.classList.add('on');
+async function qrOpen(){const q=$('#ccqr');q.innerHTML='<video playsinline muted></video><div class="qrf"></div><div class="hbar"></div><div id="qrr"></div>';q.classList.add('on');
 try{const v=q.querySelector('video');v.srcObject=await camGet();await v.play();qOn=1;qScan(v)}catch(e){q.insertAdjacentHTML('beforeend','<p style="position:absolute;top:45%;width:100%;text-align:center">カメラを使えません</p>')}}
 function qrClose(){qOn=0;clearTimeout(qT);$('#ccqr').classList.remove('on');if($('#ccmg').classList.contains('on')===false)camOff()}
 async function qScan(v){const bd=window.BarcodeDetector?new BarcodeDetector({formats:['qr_code']}):null,c=document.createElement('canvas');
@@ -3592,15 +3601,50 @@ document.addEventListener('click',e=>{const d=e.target.closest('.ccsd>*');if(d)c
 ccPg(0);
 setInterval(()=>PH.classList.toggle('pipcc',!!S.pipcc&&!!PIP),250);
 /* アプリ内ステータスバー */
-PH.insertAdjacentHTML('beforeend','<div id="gsb" aria-hidden="true"><span id="gst"></span><span style="flex:1"></span><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><span>au</span><svg class="wf" viewBox="0 0 24 18"><path d="M1.5 6.5a15 15 0 0 1 21 0M5 10.3a10 10 0 0 1 14 0M8.5 14a5 5 0 0 1 7 0"/></svg><b id="gsbt">100%</b></div>');
-const gsbT=()=>{const d=new Date();$('#gst').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');try{navigator.getBattery&&navigator.getBattery().then(b=>{$('#gsbt').textContent=Math.round(b.level*100)+'%'})}catch(e){}};gsbT();setInterval(gsbT,20000);
+PH.insertAdjacentHTML('beforeend','<div id="gsb" aria-hidden="true"><span id="gst"></span><span style="flex:1"></span><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><span>au</span><svg class="wf" viewBox="0 0 24 18"><path d="M1.5 6.5a15 15 0 0 1 21 0M5 10.3a10 10 0 0 1 14 0M8.5 14a5 5 0 0 1 7 0"/></svg></div>');
+const gsbT=()=>{const d=new Date();$('#gst').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};gsbT();setInterval(gsbT,20000);
 /* 拡大鏡 */
-async function mgOpen(){const m=$('#ccmg');m.innerHTML='<video playsinline muted></video><button class="qx" data-m="x">✕</button><div class="mgb"><div class="mgs"><span>🔍</span><input type="range" min="1" max="8" step=".1" value="1" id="mgz"><span>＋</span></div><div class="mgr"><div><i></i>アクティビティ</div><div data-m="snap"><i class="sh"></i>取り込み</div><div><i></i>設定</div></div></div>';m.classList.add('on');
+async function mgOpen(){const m=$('#ccmg');m.innerHTML='<video playsinline muted></video><div class="hbar"></div><div class="mgb"><div class="mgs"><span>🔍</span><input type="range" min="1" max="8" step=".1" value="1" id="mgz"><span>＋</span></div><div class="mgr"><div data-m="snap"><i class="sh"></i>取り込み</div></div></div>';m.classList.add('on');
 try{const v=m.querySelector('video');v.srcObject=await camGet();await v.play();const tr=CS.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{};
 $('#mgz').oninput=e=>{const z=+e.target.value;if(cp.zoom){tr.applyConstraints({advanced:[{zoom:Math.min(cp.zoom.max,Math.max(cp.zoom.min,z))}]}).catch(()=>{})}else v.style.transform='scale('+z+')'}}catch(e){}}
 function mgClose(){$('#ccmg').classList.remove('on');if(!$('#ccqr').classList.contains('on'))camOff()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;if(b.dataset.m=='x')mgClose();else{const v=$('#ccmg video');if(v.paused)v.play();else v.pause()}});
 
+/* ===== v15: 公式アプリ(拡大鏡/QR) + App Store + 公式アプリの編集 ===== */
+['ccqr','ccmg','qrin'].forEach(i=>PH.append($('#'+i)));
+regApp({id:8,name:'拡大鏡',bg:'#1c1c1e',icon:CCI.mag});regApp({id:9,name:'QRコード読み取り',bg:'#1c1c1e',icon:CCI.qr});
+const BI={6:{n:'写真',d:'写真と動画を整理して見返せます',c:'写真/ビデオ'},7:{n:'カメラ',d:'写真や動画を撮影します',c:'写真/ビデオ'},8:{n:'拡大鏡',d:'カメラで身の回りのものを拡大します',c:'ユーティリティ'},9:{n:'QRコード読み取り',d:'QRコードを読み取ってリンクを開きます',c:'ユーティリティ'}};
+function boApply(){for(const t in (S.bo||{})){const o=S.bo[t];if(!APPS[t])continue;if(o.name){APPS[t].n=o.name;NM[t]=o.name}if(o.icon&&okIcon(o.icon))APPS[t].i=ICOI(o.icon)}}
+if(S.bi89===undefined){S.bi89=1;[8,9].forEach(x=>{if(!S.inst.includes(x)){S.inst.push(x);(S.lo??={})[x]=1}});save()}
+boApply();renderHome();
+{const o=openApp;openApp=function(t,b){if(t==8){ccClose&&ccClose(1);return mgOpen()}if(t==9){ccClose&&ccClose(1);return qrOpen()}return o.apply(this,arguments)}}
+/* オーバーレイは下端から上スワイプで閉じる */
+{let y0=null;PH.addEventListener('pointerdown',e=>{const o=e.target.closest('#ccqr,#ccmg');y0=o&&e.clientY>PH.getBoundingClientRect().bottom-120?e.clientY:null});PH.addEventListener('pointerup',e=>{if(y0!=null&&(y0-e.clientY>40||(Math.abs(y0-e.clientY)<8&&e.target.closest('.hbar')))){qrClose();mgClose()}y0=null})}
+/* App Storeに公式アプリを表示 */
+const biRow=t=>{const o=(S.bo||{})[t]||{},b=BI[t],has=S.inst.includes(t);return `<div class="sr" data-bi="${t}"><div class="sa">${APPS[t]?APPS[t].i:''}</div><div class="tx"><b>${E(o.name||b.n)}</b><span class="mu">${E(o.desc||b.d)}</span><span class="mu">${E(b.c)} ・ 公式</span></div><button class="gt on" data-bb="${t}">${has?'開く':'入手'}</button></div>`};
+new MutationObserver(()=>{const v=$('#sdl');if(!v||v.querySelector('#bis')||!v.querySelector('#srec'))return;v.insertAdjacentHTML('beforeend','<div id="bis"><h3 class="sh3" style="cursor:default">公式アプリ</h3>'+Object.keys(BI).map(biRow).join('')+'</div>')}).observe($('#sdl'),{childList:true,subtree:true});
+$('#sdl').addEventListener('click',e=>{const r=e.target.closest('[data-bi]');if(!r)return;const x=+r.dataset.bi,btn=r.querySelector('button');
+if(!S.inst.includes(x)){S.inst.push(x);const l=S.hm.p[S.hm.p.length-1];l.length<20?l.push(x):S.hm.p.push([x]);if(S.lo)delete S.lo[x];save();renderHome();btn.textContent='開く';return}
+openApp(x,btn)});
+/* 審査タブ: 公式アプリの編集 */
+const oeRow=(id,n,sub,ic)=>`<div class="sr" data-oe="${id}"><div class="sa">${ic}</div><div class="tx"><b>${E(n)}</b><span class="mu">${E(sub)}</span></div><button class="gt">編集</button></div>`;
+new MutationObserver(async()=>{const v=$('#srv');if(!v||v.hidden||v.querySelector('#ofed')||!v.querySelector('h2'))return;
+if(!(window.ACCX&&ACCX.get().adm))return;
+v.insertAdjacentHTML('beforeend','<div id="ofed"><h2>公式アプリの編集</h2><p class="mu">削除できるか・説明・アイコン・ファイルを変更できます</p>'+Object.keys(BI).map(x=>oeRow('b'+x,((S.bo||{})[x]||{}).name||BI[x].n,'内蔵の公式アプリ',APPS[x]?APPS[x].i:'')).join('')+'<div id="ofs"></div></div>');
+try{const{data}=await sb.from('phone_apps').select('id,name,subtitle,description,icon,category').eq('status','approved').eq('official',true);const o=$('#ofs');if(o&&data)o.innerHTML=data.map(r=>oeRow(r.id,r.name,r.category||'',iconOf(r))).join('');window.OFD=data||[]}catch(e){}}).observe($('#srv'),{childList:true});
+const oIcon=f=>new Promise(r=>{const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;const s=Math.min(im.width,im.height)||1;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,128,128);r(c.toDataURL('image/jpeg',.85))};im.onerror=()=>r(null);im.src=rd.result};rd.readAsDataURL(f)});
+document.addEventListener('click',async e=>{const r=e.target.closest('[data-oe]');if(!r||!r.closest('#ofed'))return;const k=r.dataset.oe,bi=k[0]=='b',t=bi?+k.slice(1):0;
+const sv0=bi?((S.bo||{})[t]||{}):(window.OFD||[]).find(x=>x.id==k)||{};const del=bi?!!sv0.del:!!(S.odel&&S.odel[k]);
+const w=document.createElement('div');w.id='oed';w.innerHTML=`<div><b style="font-size:1.2em">公式アプリの編集</b><br><br><label>名前</label><input type="text" id="oen" value="${E((bi?(sv0.name||BI[t].n):sv0.name)||'')}">${bi?'':`<label>サブタイトル</label><input type="text" id="oes" value="${E(sv0.subtitle||'')}">`}<label>説明</label><textarea id="oed2" rows="3">${E((bi?(sv0.desc||BI[t].d):sv0.description)||'')}</textarea><label>アイコン</label><input type="file" id="oei" accept="image/*" style="margin:4px 0 12px">${bi?'':'<label>HTMLファイルの差し替え</label><input type="file" id="oeh" accept=".html,text/html" style="margin:4px 0 12px">'}<label style="opacity:1;font-size:1em;margin:6px 0 16px"><input type="checkbox" id="oedl" ${del?'checked':''}> ホーム画面の長押しで「アプリを削除」できる</label><button id="oec" style="background:#444;color:#fff">キャンセル</button><button id="oesv" style="background:#0a84ff;color:#fff">保存</button></div>`;PH.append(w);
+$('#oec').onclick=()=>w.remove();
+$('#oesv').onclick=async()=>{const nm=$('#oen').value.trim(),ds=$('#oed2').value.trim(),f=$('#oei').files[0],ic=f?await oIcon(f):null,dl=$('#oedl').checked;
+if(bi){S.bo=S.bo||{};S.bo[t]={...(S.bo[t]||{}),name:nm||BI[t].n,desc:ds,del:dl};if(ic)S.bo[t].icon=ic;boApply();save();renderHome();w.remove();return}
+const id=+k,up={name:nm,subtitle:$('#oes').value.trim(),description:ds};if(ic)up.icon=ic;const hf=$('#oeh').files[0];if(hf)up.html=await hf.text();
+const{data,error}=await sb.from('phone_apps').update(up).eq('id',id).select('id');if(error)return alert('保存できません: '+error.message);if(!data||!data.length)return alert('権限がありません');
+S.odel=S.odel||{};if(dl)S.odel[id]=1;else delete S.odel[id];try{await sb.from('phone_apps').update({deletable:dl}).eq('id',id)}catch(x){}save();renderHome();w.remove();alert('保存しました')}});
+
+PGS.sbc=()=>hd('上部情報のカスタマイズ')+`<div class="isx">表示する場所</div><div class="ig"><div class="ir ni"><span class="il">アプリ使用中に表示</span>${swB('sbA',S.sbA!==false)}</div><div class="ir ni"><span class="il">ホーム画面で表示</span>${swB('sbH',S.sbH!==false)}</div></div><p class="icp">時刻や電波などの上部情報を、アプリの使用中とホーム画面で表示するか選べます。アプリ使用中はバッテリーを表示しません。</p>`;
+setInterval(()=>{PH.classList.toggle('nosba',S.sbA===false);PH.classList.toggle('nosbh',S.sbH===false)},250);
 /* ---------- 起動時 ---------- */
 if(S.fc){fcM('dnd')}
 if(S.rotLock)rotApply();
