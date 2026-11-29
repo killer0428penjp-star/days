@@ -532,8 +532,29 @@ i img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;pointer-e
 #ccz{display:none;position:absolute;top:0;right:0;width:46%;height:calc(58px + var(--sat));z-index:7;touch-action:none}
 .phone[data-v=home] #ccz{display:block}
 /* コントロールセンター */
-#cc{position:absolute;inset:0;z-index:20;color:#fff;background:rgba(20,22,30,.55);backdrop-filter:blur(34px) saturate(1.5);-webkit-backdrop-filter:blur(34px) saturate(1.5);transform:translateY(-104%);opacity:0;pointer-events:none;transition:transform .45s var(--e),opacity .3s;touch-action:none;overflow:hidden;--u:calc((var(--w) - 76px - 36px) / 4)}
-#cc.on{transform:none;opacity:1;pointer-events:auto}
+#cc{position:absolute;inset:0;z-index:20;color:#fff;background:rgba(28,18,28,.4);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s,backdrop-filter .4s,-webkit-backdrop-filter .4s,visibility 0s .4s;touch-action:none;overflow:hidden;--u:calc((var(--w) - 76px - 36px) / 4);--p:0}
+#cc.on{opacity:1;visibility:visible;pointer-events:auto;backdrop-filter:blur(30px) saturate(1.35);-webkit-backdrop-filter:blur(30px) saturate(1.35);transition:opacity .3s,backdrop-filter .4s,-webkit-backdrop-filter .4s,visibility 0s}
+#cc.drg{visibility:visible;transition:none}
+#cc .ccg>*,#cc .cct>*,#cc .ccs>*,#cc .ccsd{opacity:0;transform:scale(.86);transform-origin:80% 0;transition:opacity .25s,transform .1s}
+#cc.on .ccg>*,#cc.on .cct>*,#cc.on .ccs>*,#cc.on .ccsd{opacity:1;transform:none;transition:opacity .35s calc(var(--i,0)*12ms + 60ms),transform .5s cubic-bezier(.2,.9,.25,1.1) calc(var(--i,0)*12ms + 40ms)}
+#cc.drg .ccg>*,#cc.drg .cct>*,#cc.drg .ccs>*,#cc.drg .ccsd{opacity:var(--p);transform:scale(calc(.86 + var(--p)*.14));transition:none}
+#cc .ccg,#cc .cct,#cc .ccs{transition:opacity .22s}
+#cc.fcp .ccg,#cc.fcp .cct,#cc.fcp .ccs,#cc.fcp .ccsd{opacity:0;pointer-events:none}
+#ccfp{position:absolute;inset:0;display:none;padding:calc(var(--sat) + 64px) 26px 0;flex-direction:column;gap:14px;align-items:stretch}
+#cc.fcp #ccfp{display:flex;animation:fpin .35s cubic-bezier(.2,.9,.25,1.05)}
+@keyframes fpin{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+.fpc{position:relative;background:rgba(255,255,255,.8);color:#222;border-radius:30px;padding:16px 18px 18px;text-align:center;backdrop-filter:blur(20px)}
+.fpc h3{font-size:1.25em;line-height:1.3;margin:10px 0 8px}.fpc p{font-size:.78em;color:#666;line-height:1.5;text-align:left}
+.fpx{position:absolute;top:12px;right:14px;border:0;background:none;color:#777;font-size:1.1em;padding:0;width:auto;min-width:0}
+.fpd{display:flex;justify-content:center;gap:2px}.fpd span{width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px rgba(255,255,255,.8)}
+.fpl{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.fpr{display:flex;align-items:center;gap:12px;min-height:54px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.25);cursor:pointer}
+.fpr.on{background:linear-gradient(100deg,rgba(60,150,90,.75),rgba(255,255,255,.2))}
+.fpi{width:26px;display:grid;place-items:center;flex:none}
+.fpt{flex:1;text-align:center;display:flex;flex-direction:column;line-height:1.25;min-width:0}.fpt b{font-size:.95em}.fpt small{font-size:.66em;opacity:.8}
+.fpm{width:26px;text-align:center;font-weight:700;flex:none}
+.ccsl{touch-action:none;transition:transform .2s}.ccsl.act{transform:scale(1.08)}
+.ccf.on{background:linear-gradient(100deg,rgba(60,170,100,.8),rgba(255,255,255,.18))}.ccf.on .mo{background:#4fcf7e}
 .cct{display:flex;justify-content:space-between;align-items:center;padding:calc(var(--sat) + 18px) 38px 0}
 .cct svg,.ccs svg{width:26px;height:26px}
 .ccs{display:flex;justify-content:space-between;align-items:center;padding:34px 38px 14px;font-weight:700}
@@ -562,6 +583,48 @@ i img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;pointer-e
 .ccpl svg{width:calc(var(--u) * .5);height:calc(var(--u) * .5);flex:none}
 .ccsd{position:absolute;right:6px;top:34%;display:flex;flex-direction:column;gap:22px;opacity:.85;align-items:center}.ccsd svg{width:20px;height:20px}.ccsd svg.f{fill:currentColor;stroke:none}
 .ccsd i{width:12px;height:12px;border-radius:50%;background:currentColor;opacity:.6;display:block}
+
+.ccx{display:contents}
+.cx{position:relative;touch-action:none}.cx.ccpl{grid-column:span 2}
+.ccg{grid-auto-flow:row dense}
+.cx .mn{display:none;position:absolute;left:-4px;top:-4px;width:22px;height:22px;border-radius:50%;background:rgba(90,90,95,.95);color:#fff;place-items:center;font-size:17px;line-height:1;font-weight:700;z-index:3;box-shadow:0 0 0 1px rgba(255,255,255,.3)}
+#cc.ccedit .cx .mn{display:grid}
+#cc.ccedit .cx:not(.dg){animation:jg .26s infinite alternate ease-in-out}
+#cc.ccedit .cx:nth-child(2n):not(.dg){animation-delay:-.13s}
+@keyframes jg{from{rotate:-1.8deg}to{rotate:1.8deg}}
+.cx.dg{z-index:9;opacity:.9;transition:none!important;scale:1.12}
+#ccadd{display:none;margin:18px auto 0;width:max-content;font-weight:700;opacity:.9;padding:10px 16px}
+#cc.ccedit #ccadd{display:block}
+#ccgal{position:absolute;left:0;right:0;bottom:0;height:72%;z-index:30;background:rgba(30,30,34,.96);border-radius:26px 26px 0 0;padding:14px 18px;transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.9,.25,1);overflow:auto}
+#ccgal.on{transform:none}
+#ccgal input{width:100%;box-sizing:border-box;border:0;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;padding:11px 14px;font-size:1em;margin:6px 0 14px;outline:0}
+.gr{display:flex;align-items:center;gap:14px;padding:10px 4px;border-bottom:1px solid rgba(255,255,255,.1)}
+.gr .ccb{width:46px;height:46px;flex:none}.gr b{flex:1}.gr u{text-decoration:none;color:#34c759;font-size:1.5em;padding:0 8px}
+#ccqr,#ccmg{position:absolute;inset:0;z-index:40;background:#000;color:#fff;display:none;overflow:hidden}
+#ccqr.on,#ccmg.on{display:block}
+#ccqr video,#ccmg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.qrf{position:absolute;left:50%;top:44%;width:58%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:24px;border:3px solid rgba(255,255,255,.9);box-shadow:0 0 0 100vmax rgba(0,0,0,.35)}
+.qx{position:absolute;top:calc(var(--sat) + 16px);right:16px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(60,60,60,.7);color:#fff;font-size:20px;z-index:3}
+#qrr{position:absolute;left:14px;right:14px;bottom:calc(30px + var(--sat));background:rgba(40,40,44,.92);border-radius:22px;padding:16px;display:none;z-index:3}
+#qrr p{margin:0 0 12px;word-break:break-all;font-size:.9em}#qrr button{border:0;border-radius:12px;padding:11px 14px;margin-right:8px;background:#0a84ff;color:#fff;font-weight:700}
+#qrin{position:absolute;inset:0;z-index:50;background:#fff;display:none;flex-direction:column}#qrin.on{display:flex}#qrin iframe{flex:1;border:0}#qrin .qx{top:auto;bottom:16px;right:16px}
+.mgb{position:absolute;left:12px;right:12px;bottom:calc(14px + var(--sat));background:rgba(50,40,38,.88);border-radius:26px;padding:14px;z-index:3;backdrop-filter:blur(20px)}
+.mgs{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.14);border-radius:18px;padding:10px 12px}.mgs input{flex:1;accent-color:#ffc400}
+.mgr{display:flex;justify-content:space-around;margin-top:14px;font-size:.7em;text-align:center}.mgr i{display:block;width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.16);margin:0 auto 4px;border:0}.mgr i.sh{border:4px solid #fff;background:none}
+
+#cc .ccg,#cc .cct,#cc .ccs{transition:opacity .22s,transform .45s cubic-bezier(.2,.9,.25,1)}
+#cc:not([data-pg="0"]) :is(.cct,.ccs,.ccg){transform:translateY(-112vh);pointer-events:none}
+.ccpg{position:absolute;inset:0;transform:translateY(112vh);transition:transform .45s cubic-bezier(.2,.9,.25,1);pointer-events:none;z-index:2}
+#cc[data-pg="1"] #ccp1,#cc[data-pg="2"] #ccp2,#cc[data-pg="3"] #ccp3{transform:none;pointer-events:auto}
+.pgm{position:absolute;left:12%;right:12%;top:calc(var(--sat) + 90px);height:56%;padding:22px;display:flex;flex-direction:column;gap:14px;border-radius:34px}
+.pgm .alb{flex:1;border-radius:18px;background:rgba(255,255,255,.16)}.pgm .bar{height:4px;border-radius:2px;background:rgba(255,255,255,.3)}
+.pgm .ct2{display:flex;justify-content:space-around;align-items:center}.pgm .ct2 svg{width:34px;height:34px;fill:currentColor;stroke:none}
+.ccsd>*{cursor:pointer;opacity:.45}.ccsd>.pa{opacity:1}
+.ccm .px{position:absolute;right:14px;top:62px;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.25);display:none;place-items:center;font-size:13px;z-index:2}
+.phone.pipcc .app.pip{visibility:hidden;pointer-events:none}
+.phone[data-v=app] #ccz{display:block}
+#gsb{display:none;position:absolute;top:calc(14px + var(--sat));left:9%;right:9%;z-index:7;pointer-events:none;align-items:center;gap:6px;font-weight:700;color:#fff;mix-blend-mode:difference;height:1.6em}
+.phone[data-v=app] #gsb{display:flex}#gsb svg{height:.95em;width:auto;fill:currentColor;stroke:none}#gsb svg.wf{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 </style></head><body>
 <div class="phone" data-v="lock"><div id="isl"></div><div id="slp"></div><div id="wp"><svg viewBox="0 0 100 200" preserveAspectRatio="none"><defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a8ca0"/><stop offset=".35" stop-color="#4f8ba5"/><stop offset=".75" stop-color="#1c4a70"/><stop offset="1" stop-color="#0a2236"/></linearGradient></defs><path d="M100 18C70 24 58 50 58 90 58 140 32 160 0 196V200H100Z" fill="url(#wg)" stroke="none"/></svg></div>
 <div id="home" class="scr"><div id="hz"></div><div class="hs" id="ht"></div></div>
@@ -1656,7 +1719,7 @@ const svp=()=>{if(!lp||!lp.value)return;ps({pw:'save',u:lu?lu.value:'',p:lp.valu
 document.addEventListener('change',e=>{if(isP(e.target)){lp=e.target;lu=userOf(lp);clearTimeout(tm);tm=setTimeout(svp,600)}},true);
 document.addEventListener('submit',e=>{const p=e.target.querySelector&&e.target.querySelector('input[type=password]');if(p&&p.value){lp=p;lu=userOf(p);svp()}},true);
 addEventListener('message',e=>{const d=e.data;if(e.source!==parent||!d)return;
-if(d.xpip=='on')pipOn();else if(d.xpip=='off')pipOff();else if(d.xpip=='stop'){const v=pipOff();v&&v.pause()}
+if(d.xpip=='on')pipOn();else if(d.xpip=='off')pipOff();else if(d.xpip=='stop'){const v=pipOff();v&&v.pause()}else if(d.xpip=='pause'){const v=pst&&pst.v;if(v&&v.pause)v.pause()}else if(d.xpip=='play'){const v=pst&&pst.v;if(v&&v.play)v.play()}
 else if(d.xpw&&lp){if(lu&&d.xpw.u!=null)setV(lu,d.xpw.u);setV(lp,d.xpw.p)}})}catch(e){}
 try{let susp=0;const q=[],_st=window.setTimeout,_si=window.setInterval,_raf=window.requestAnimationFrame,pz=[],meds=new Set(),acs=new Set();let sst=null;
 window.setTimeout=function(f,d){const a=[].slice.call(arguments,2);if(typeof f!='function')return _st.apply(window,arguments);return _st.call(window,function(){if(susp)q.push(function(){f.apply(null,a)});else f.apply(null,a)},d)};
@@ -2048,7 +2111,7 @@ gst:()=>{const a=appsInfo(),d=devInfo(),ap=a.reduce((x,y)=>x+y.app+y.data,0),use
 return hd('iPhoneストレージ')+`<div class="ig" style="padding:16px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span>iPhone</span><span class="mu">使用済み: ${fB(used)} / ${fB(CAP)}</span></div><div class="sbar"><i style="width:${pc(ap)};background:#e84c4c"></i><i style="width:0;background:#f09a40"></i><i style="width:${pc(d.ios)};background:#aeaeb2"></i><i style="width:${pc(d.sysd)};background:#c7c7cc"></i></div><div class="sleg"><span><i style="background:#e84c4c"></i>アプリケーション</span><span><i style="background:#f09a40"></i>写真</span><span><i style="background:#aeaeb2"></i>iOS</span><span><i style="background:#c7c7cc"></i>システムデータ</span></div></div><div style="text-align:right;margin:0 8px 10px"><button class="nlk" data-a="gsort"><span>${lab}</span> ⇅</button></div>`+(a.length?`<div class="ig">${[...a].sort(srt).map(x=>`<div class="ir" data-go="gsa:${x.t}" style="min-height:64px"><div class="sti">${APPS[x.t].i}</div><div class="il">${E(x.n)}<div class="mu" style="font-size:.85em">${x.ol?'アプリは取り除かれています':'最後に使用した日: '+luT(x.lu)}</div></div><span class="iv">${fB(x.app+x.data)}</span><span class="ich">›</span></div>`).join('')}</div>`:`<div class="ig"><div class="ir ni"><span class="il mu">ダウンロードしたアプリはありません</span></div></div>`)},
 gsa:t=>{const id=t-1000,r=loadX(id);if(!r||!APPS[t])return hd('')+`<div class="ig"><div class="ir ni"><span class="il">このアプリはありません</span></div></div>`;const a=appsInfo().find(x=>x.t==t)||{app:0,data:0,ol:false};
 return hd(E(NM[t]))+`<div class="ig"><div class="ir" style="min-height:96px;gap:16px"><div class="sti" style="width:72px;height:72px">${APPS[t].i}</div><div class="il"><b>${E(NM[t])}</b><div class="mu">${E((S.xv||{})[id]||'')}</div><div class="mu">${E(r.subtitle||'')}</div></div></div></div><div class="ig">${row2('アプリのサイズ',fB(a.app))}${row2('書類とデータ',fB(a.data))}</div>`+(a.ol?`<div class="ig"><div class="ir ni" data-ap="re" data-t="${t}" style="justify-content:center;color:#0a84ff"><span>アプリを再インストール</span></div></div>`:`<div class="ig"><div class="ir ni" data-ap="off" data-t="${t}" style="justify-content:center;color:#0a84ff"><span>アプリを取り除く</span></div></div><p class="icp">この操作を行うとアプリのサイズ分の容量は解放されますが、その書類とデータは保持されます。アプリがまだダウンロード可能な場合は再インストールするとデータは元に戻ります。</p>`)+`<div class="ig"><div class="ir ni" data-ap="del" data-t="${t}" style="justify-content:center;color:#ff3b30"><span>アプリを削除</span></div></div><p class="icp">この操作を行うとこのアプリとそれに関連するすべてのデータがこのスマホから削除されます。この操作は取り消せません。</p>`},
-gpip:()=>hd('ピクチャインピクチャ')+`<div class="isx">ピクチャインピクチャ</div><div class="ig"><div class="ir ni"><span class="il">ピクチャインピクチャを自動的に開始</span>${swB('pip',S.pip!==false)}</div></div><p class="icp">上にスワイプしてホーム画面に移動すると、アプリ内のビデオ再生は自動的にピクチャインピクチャで継続されます。</p>`,
+gpip:()=>hd('ピクチャインピクチャ')+`<div class="isx">ピクチャインピクチャ</div><div class="ig"><div class="ir ni"><span class="il">ピクチャインピクチャを自動的に開始</span>${swB('pip',S.pip!==false)}</div><div class="ir ni"><span class="il">コントロールセンターで表示</span>${swB('pipcc',!!S.pipcc)}</div></div><p class="icp">上にスワイプしてホーム画面に移動すると、アプリ内のビデオ再生は自動的にピクチャインピクチャで継続されます。</p>`,
 gfont:()=>hd('フォント')+`<div class="ig">${rw('システムフォント','','gfsys')}${rw('マイフォント','','gfmy')}</div><p class="icp">デバイスで使用するためにあらかじめインストールされているフォントと追加したフォントを表示します。</p><div class="ig">${rw('その他のフォント','','gfoth')}</div><p class="icp">インストール可能な追加のフォントを表示します。インターネットからフォントを追加できます。</p>`,
 gfsys:()=>hd('システムフォント')+`<div class="ig">${SYSF.filter(f=>!f[0]||['sans','serif','mono'].includes(f[0])||hasF(f[2])).map(f=>`<div class="ir ni" data-fsel="${f[0]}"><span class="il" style="${f[2]?'font-family:'+f[2]:''}">${f[1]}</span>${(S.fnt||'')==f[0]?'<span style="color:#0a84ff;font-weight:700">✓</span>':''}</div>`).join('')}</div>`,
 gfmy:()=>{const L=S.fts||[];return hdR('マイフォント',FEDIT?'完了':'編集','fedit')+(L.length?`<div class="ig">${L.map(f=>`<div class="ir ni" data-fsel="my:${f.id}"><span class="il" style="font-family:'${f.f}'">${E(f.n)}</span>${FEDIT?`<button class="nlk" data-fdel="${f.id}" style="color:#ff3b30">削除</button>`:((S.fnt||'')=='my:'+f.id?'<span style="color:#0a84ff;font-weight:700">✓</span>':'')}</div>`).join('')}</div>`:`<div class="ig"><div class="ir ni"><span class="il mu">追加したフォントはありません</span></div></div>`)+`<div class="ig"><div class="ir ni" data-a="fadd" style="color:#0a84ff"><span class="il">フォントを追加…</span></div></div>`},
@@ -2475,7 +2538,7 @@ else if(k=='tt')S.tt=!S.tt;
 else if(k=='bold')S.bold=!S.bold;
 else if(k=='tilt'){S.tilt=!S.tilt;if(S.tilt&&window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission=='function'){try{if(await DeviceOrientationEvent.requestPermission()!='granted'){S.tilt=false;alert('モーションと画面の向きの許可が必要です')}}catch(x){S.tilt=false}}}
 else if(k.startsWith('kb.')){const kk=k.slice(3),c=kbCfg();S.kb={...c,[kk]:kk=='hap'?!c.hap:c[kk]===false};kbPush()}else if(k.startsWith('bg:')){const id=k.slice(3);S.bga??={};S.bga[id]=S.bga[id]===false;bgSync()}
-else if(k.startsWith('sb.')){const x=k.slice(3),c=sbc();S.sb={...c,[x]:c[x]?0:1}}else if(k=='ntg')S.nt0=S.nt0===false;else if(k=='nlk')S.nlk=S.nlk===false;else if(k=='hlb')S.hlb=!S.hlb;else if(k=='hsp')S.hsp=S.hsp===false;else if(k=='camon')S.cam=S.cam===false;else if(/^a[nl]:/.test(k)){const x=k[1]=='n'?'n':'l',t=+k.slice(3);S.ap=S.ap||{};const p=S.ap[t]=S.ap[t]||{};p[x]=p[x]===false;if(x=='n'&&p.n===false)S.ntl=(S.ntl||[]).filter(z=>z.t!=t)}else if(k.startsWith('sr.')){const x=k.slice(3);if(x.includes(':')){const[a,id]=x.split(':');S.sra??={};S.sra[id]={...srApp(+id),[a]:!srApp(+id)[a]}}else S.sr={...srC(),[x]:!srC()[x]}}else if(k.startsWith('cc.')){const x=k.slice(3);S.cc={...ccC(),[x]:!ccC()[x]}}else if(k=='pip')S.pip=S.pip===false;else if(k=='paf')S.paf=S.paf===false;else if(k=='h24'){S.h24=S.h24===false;clk()}
+else if(k.startsWith('sb.')){const x=k.slice(3),c=sbc();S.sb={...c,[x]:c[x]?0:1}}else if(k=='ntg')S.nt0=S.nt0===false;else if(k=='nlk')S.nlk=S.nlk===false;else if(k=='hlb')S.hlb=!S.hlb;else if(k=='hsp')S.hsp=S.hsp===false;else if(k=='pipcc')S.pipcc=!S.pipcc;else if(k=='camon')S.cam=S.cam===false;else if(/^a[nl]:/.test(k)){const x=k[1]=='n'?'n':'l',t=+k.slice(3);S.ap=S.ap||{};const p=S.ap[t]=S.ap[t]||{};p[x]=p[x]===false;if(x=='n'&&p.n===false)S.ntl=(S.ntl||[]).filter(z=>z.t!=t)}else if(k.startsWith('sr.')){const x=k.slice(3);if(x.includes(':')){const[a,id]=x.split(':');S.sra??={};S.sra[id]={...srApp(+id),[a]:!srApp(+id)[a]}}else S.sr={...srC(),[x]:!srC()[x]}}else if(k.startsWith('cc.')){const x=k.slice(3);S.cc={...ccC(),[x]:!ccC()[x]}}else if(k=='pip')S.pip=S.pip===false;else if(k=='paf')S.paf=S.paf===false;else if(k=='h24'){S.h24=S.h24===false;clk()}
 else if(k=='ns.on'){S.ns={...(S.ns||{}),on:!(S.ns&&S.ns.on)}}
 else if(k=='ns.man'){const d=new Date();d.setDate(d.getDate()+1);d.setHours(7,0,0,0);const o=S.ns||{};S.ns={...o,man:o.man&&o.man>Date.now()?0:d.getTime()}}
 sv();theme();warmTint();applyTS();lnRender();sbyUp();libRender();pillUp();return setRr()}
@@ -3229,7 +3292,10 @@ function xAv(A){return okIcon(A.icon)?`<img src="${A.icon}" alt="">`:E([...(A.nm
 const AGES=['13歳未満','13〜17歳','18歳以上'];
 function xDate(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?`${+m[1]}年${+m[2]}月${+m[3]}日`:'設定'}
 function xGenKey(){const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',a=new Uint8Array(28);(window.crypto||{getRandomValues:x=>x.forEach((_,i)=>x[i]=Math.random()*256)}).getRandomValues(a);return [...a].map(v=>c[v%c.length]).join('').match(/.{4}/g).join('-')}
+var MLI=0;
 Object.assign(PGS,{
+acml:()=>{const A=ACCX.get();if(!A.me)return xNeed();const L=[A.email,...((S.acc&&S.acc.emails)||[])];return xHd('メールと電話番号')+`<div class="ig">${L.map((m,i)=>xRow(E(m),'mlo:'+i,i?'':'主要')).join('')}<div class="ir ni" data-ac="mladd" style="color:#0a84ff;cursor:pointer"><span class="il">メールを追加</span></div></div><p class="icp">これらのメールアドレスは、サインイン、本人確認、アカウントの復旧に使用できます。</p>`},
+acme:()=>{const A=ACCX.get(),L=[A.email,...((S.acc&&S.acc.emails)||[])],m=L[MLI];if(!m)return xHd('メール');return xHd('メールと電話番号')+`<div class="ig"><div class="ir ni" style="display:block;padding:18px 16px"><div style="font-size:1.4em;font-weight:700;word-break:break-all">${E(m)}</div><p class="icp" style="margin:8px 0 0;padding:0">このメールアドレスは、サインイン、本人確認、アカウントの復旧に使用できます。</p></div><div class="ir ni"><span class="il">主要メール</span>${xSw('mlpri',MLI==0)}</div></div><p class="icp">主要メールアドレスは、Appleからのメールを受信するために使用されます。別のアドレスを主要メールアドレスとして選択することもできます。</p><div class="ig"><div class="ir ni" data-ac="mldel" style="color:#0a84ff;cursor:pointer"><span class="il">アカウントから削除</span></div></div>`},
 acpi:()=>{const A=ACCX.get();if(!A.me)return xNeed();const a=S.acc||{};
 return xHd('個人情報')+`<div class="acav big" data-ac="icon">${xAv(A)}</div><div style="text-align:center;margin:0 0 20px"><button class="wpill" data-ac="icon" style="font-size:1em;padding:.35em 1.3em">変更</button></div>
 <div class="ig">${xRow('氏名','go:acnm',E(A.nm))}</div>
@@ -3240,7 +3306,7 @@ return `<div class="ihd"><button class="cb" data-back="1" aria-label="閉じる"
 <div class="ig"><div class="ir ni acfld"><span class="il" style="flex:none;width:92px">姓</span><input id="acsn" maxlength="10" value="${E(s.sn)}" autocomplete="family-name"></div><div class="ir ni acfld"><span class="il" style="flex:none;width:92px">名</span><input id="acgn" maxlength="10" value="${E(s.gn)}" autocomplete="given-name"></div></div>`},
 acbd:()=>{const a=S.acc||{};return xHd('生年月日')+`<div class="ig"><div class="ir ni"><span class="il">生年月日</span><input type="date" id="acbdi" value="${E(a.bd||'')}" max="${new Date().toISOString().slice(0,10)}"></div></div><p class="icp">生年月日はアプリの年齢確認などに使われます。</p>`},
 acage:()=>{const a=S.acc||{};return xHd('アプリ用の年齢範囲')+`<div class="ig">${AGES.map((t,i)=>xChk(t,'age:'+i,a.age===i)).join('')}</div><p class="icp">アプリにあなたの年齢範囲を知らせたいときに使用します。正確な生年月日は共有されません。</p>`},
-acsec:()=>{const a=S.acc||{};return xHd('サインインとセキュリティ')+`<div class="isx">セキュリティ</div><div class="ig"><div class="ir ni" data-ac="pw" style="color:#0a84ff;cursor:pointer"><span class="il">パスワードの変更</span></div>${xGo('2ファクタ認証','ac2fa')}</div><p class="icp">信頼できるデバイスと電話番号は、サインイン時の本人確認のために使用されます。</p>
+acsec:()=>{const a=S.acc||{};return xHd('サインインとセキュリティ')+`<div class="isx">メールと電話番号</div><div class="ig">${xGo(E(ACCX.get().email||'メールを追加'),'acml','')}</div><p class="icp">これらのメールアドレスは、サインイン、本人確認、アカウントの復旧に使用できます。</p><div class="isx">セキュリティ</div><div class="ig"><div class="ir ni" data-ac="pw" style="color:#0a84ff;cursor:pointer"><span class="il">パスワードの変更</span></div>${xGo('2ファクタ認証','ac2fa')}</div><p class="icp">信頼できるデバイスと電話番号は、サインイン時の本人確認のために使用されます。</p>
 <div class="isx">復旧方法</div><div class="ig">${xGo('復旧キー','acrk',a.rk?'オン':'設定')}</div><p class="icp">パスワードやデバイスのパスコードを忘れた場合、アカウントやデータへのアクセスを回復します。</p>
 <div class="ig">${xGo('自動認証','acauto',a.auto===false?'オフ':'オン')}</div>`},
 ac2fa:()=>{const a=S.acc||{};return xHd('2ファクタ認証')+`<div class="ig"><div class="ir ni"><span class="il">2ファクタ認証</span>${xSw('tg:tfa',a.tfa!==false)}</div></div><p class="icp">2ファクタ認証は、あなたのアカウントを保護するための追加のセキュリティです。オンにすると、新しい場所からサインインするときに確認が必要になります。</p>`},
@@ -3339,6 +3405,10 @@ ntsa:()=>{const sm=S.nsum||{};return xHd('アプリ')+`<div class="ig">${insA().
 /* ---------- 操作ハンドラ ---------- */
 $('#setp').addEventListener('click',async e=>{const el=e.target.closest('[data-ac]');if(!el)return;const p=el.dataset.ac.split(':'),a=p[0];S.acc=S.acc||{};const F=(S.fc=S.fc||{});
 if(a=='icon')return $('#pfif').click();
+if(a=='mlo'){MLI=+p[1];return setNav('acme')}
+if(a=='mladd'){const m=(prompt('追加するメールアドレス')||'').trim();if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){const L=S.acc.emails=S.acc.emails||[];if(!L.includes(m)&&m!=ACCX.get().email)L.push(m);sv();setRr()}else if(m)alert('メールアドレスの形式が正しくありません');return}
+if(a=='mlpri'){if(MLI==0)return;const m=S.acc.emails[MLI-1],B=(typeof sb!='undefined')?sb:null;if(!B)return alert('サーバーに接続できません');const r=await B.auth.updateUser({email:m});if(r.error)return alert('変更できません: '+r.error.message);S.acc.emails[MLI-1]=ACCX.get().email;sv();alert('確認メールを送信しました。承認すると主要メールが切り替わります');MLI=0;return setNav('acml')}
+if(a=='mldel'){if(MLI==0)return alert('主要メールアドレスは削除できません。先に別のアドレスを主要に設定してください');S.acc.emails.splice(MLI-1,1);sv();MLI=0;return setNav('acml')}
 if(a=='tg'){const x=p[1];if(x=='share')S.acc.share=!S.acc.share;else if(x=='tfa')S.acc.tfa=S.acc.tfa===false;else if(x=='auto')S.acc.auto=S.acc.auto===false;else if(x=='nss')S.nss=!S.nss;sv();return setRr()}
 if(a=='age'){S.acc.age=+p[1];sv();return setNav('acpi',1)}
 if(a=='nmok'){const sn=$('#acsn').value.trim(),gn=$('#acgn').value.trim(),full=(sn&&gn)?sn+gn:(sn||gn);if(!full)return alert('名前を入力してください');if(await ACCX.setName(full,sn,gn))setNav('acpi',1);return}
@@ -3416,37 +3486,123 @@ sun:'<circle cx="12" cy="12" r="4" fill="#f5c84b" stroke="#f5c84b"/><path d="M12
 heart:'<path d="M12 20.5s-8-4.9-8-10.6A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.9c0 5.7-8 10.6-8 10.6z" fill="currentColor" stroke="none"/>',
 mus:'<path d="M9 18V5l11-2v13M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM20 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z"/>',
 ant:'<circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 13.5V21M8.6 8.6a4.8 4.8 0 0 0 0 6.8M15.4 8.6a4.8 4.8 0 0 1 0 6.8M5.7 5.7a8.9 8.9 0 0 0 0 12.6M18.3 5.7a8.9 8.9 0 0 1 0 12.6"/>',
-pl:'<path d="M6 4l14 8-14 8z" fill="currentColor" stroke="none"/>'};
+pl:'<path d="M6 4l14 8-14 8z" fill="currentColor" stroke="none"/>',bell0:'<path d="M6 17h12l-1.5-2.2V11a4.5 4.5 0 0 0-9 0v3.8zM10 20h4"/>',sp:'<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>'};
 const ccI=(k,x)=>`<svg viewBox="0 0 24 24"${x||''}>${CCI[k]}</svg>`;
 $('#home').insertAdjacentHTML('beforeend','<div id="hsr" aria-hidden="true"><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><span>au</span><svg class="wf" viewBox="0 0 24 18"><path d="M1.5 6.5a15 15 0 0 1 21 0M5 10.3a10 10 0 0 1 14 0M8.5 14a5 5 0 0 1 7 0"/><circle cx="12" cy="17" r=".6"/></svg></div>');
+var CCINTRO=1;
+const CCSUB={dnd:'通知をすべて通知しない',personal:'仕事から離れて、自分の時間を過ごしましょう',work:'仕事を片付けましょう',sleep:'リラックスして休みましょう'};
 PH.insertAdjacentHTML('beforeend',`<div id="ccz"></div><div id="cc"><div class="cct"><span>${ccI('plus')}</span><span>${ccI('pow')}</span></div>
 <div class="ccs"><span>${ccI('cell',' style="width:22px"')}au${ccI('wifi')}</span><span><b id="ccb">100%</b>${ccI('bat',' style="width:28px;height:20px"')}</span></div>
-<div class="ccg">
+<div class="ccg" id="ccg">
 <div class="ccw ccn"><div class="ccb mute">${ccI('air')}</div><div class="ccb blue">${ccI('drop')}</div><div class="ccb blue">${ccI('wifi')}</div><div class="sm"><div class="ccb green">${ccI('cell')}</div><div class="ccb blue">${ccI('bt')}</div><div class="ccb mute">${ccI('link')}</div><div class="ccb mute">${ccI('globe')}</div></div></div>
-<div class="ccw ccm"><div class="ar"></div><div class="hp">${ccI('hp')}</div><div class="st">再生停止中</div><div class="ct"><svg viewBox="0 0 24 24"><path d="M12 6v12L3 12zM21 6v12l-9-6z"/></svg><svg viewBox="0 0 24 24" style="width:34px;height:34px"><path d="M6 4l14 8-14 8z"/></svg><svg viewBox="0 0 24 24"><path d="M12 6v12l9-6zM3 6v12l9-6z"/></svg></div></div>
-<div class="ccb mute">${ccI('rot')}</div><div class="ccb wh">${ccI('bell')}</div>
-<div class="ccsl"><i style="height:45%"></i>${ccI('sun',' style="stroke-width:2"')}</div><div class="ccsl"><i style="height:45%"></i><svg viewBox="0 0 24 24" style="color:#4cc3e8">${CCI.hp}</svg></div>
-<div class="ccf"><span class="mo"><svg viewBox="0 0 24 24">${CCI.moon}</svg></span>集中モード<svg class="ch" viewBox="0 0 24 24"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg></div>
-<div class="ccb mute">${ccI('fl')}</div><div class="ccb mute">${ccI('tm')}</div><div class="ccb mute">${ccI('calc')}</div><div class="ccb mute">${ccI('cam')}</div>
-<div class="ccb mute">${ccI('mir')}</div><div class="ccb mute">${ccI('qr')}</div><div class="ccb mute">${ccI('bat')}</div><div class="ccb mute">${ccI('rec')}</div>
-<div class="ccb mute">${ccI('mag')}</div><div class="ccb mute">${ccI('mk')}</div><div class="ccb mute">${ccI('alm')}</div><div class="ccb mute"></div>
-<div class="ccb mute">${ccI('kb')}</div><div class="ccpl">${ccI('sw')}<span>ストップ<br>ウォッチ</span></div>
-</div><div class="ccsd">${ccI('heart',' class="f"')}<i></i>${ccI('mus')}${ccI('ant')}</div></div>`);
+<div class="ccw ccm"><div class="ar"></div><div class="hp">${ccI('hp')}</div><div class="st" id="ccst">再生停止中</div><span class="px" id="ccpx" data-cc="pipx">✕</span><div class="ct"><svg viewBox="0 0 24 24"><path d="M12 6v12L3 12zM21 6v12l-9-6z"/></svg><svg viewBox="0 0 24 24" data-cc="play" style="width:34px;height:34px;cursor:pointer"><path d="M6 4l14 8-14 8z"/></svg><svg viewBox="0 0 24 24"><path d="M12 6v12l9-6zM3 6v12l9-6z"/></svg></div></div>
+<div class="ccb mute" id="ccrot" data-cc="rot">${ccI('rot')}</div><div class="ccb mute" id="ccbell" data-cc="bell">${ccI('bell0')}</div>
+<div class="ccsl" data-sl="br"><i></i>${ccI('sun',' style="stroke-width:2"')}</div><div class="ccsl" data-sl="vol"><i></i><svg viewBox="0 0 24 24" style="color:#2aa6d8;stroke-width:2.2">${CCI.sp}</svg></div>
+<div class="ccf" id="ccfcb" data-cc="fc"><span class="mo"><svg viewBox="0 0 24 24">${CCI.moon}</svg></span>集中モード<svg class="ch" viewBox="0 0 24 24"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg></div>
+<div class="ccx" id="ccx"></div></div><div class="ccsd">${ccI('heart',' class="f"')}<i></i>${ccI('mus')}${ccI('ant')}</div><div id="ccfp"></div><div class="ccpg" id="ccp1"><div class="ccb mute" style="position:absolute;left:38px;top:calc(var(--sat) + 64px);width:var(--u);height:var(--u)"><svg viewBox="0 0 24 24"><path d="M8 15c0-4 1-5 2-6.5a4 4 0 0 1 7 2c0 3-3 3-3 6.5a2.5 2.5 0 0 1-5 0"/></svg></div></div><div class="ccpg" id="ccp2"><div class="ccw pgm"><div class="alb"></div><b id="ccst2">再生停止中</b><div class="bar"></div><div class="ct2"><svg viewBox="0 0 24 24"><path d="M12 6v12L3 12zM21 6v12l-9-6z"/></svg><svg viewBox="0 0 24 24" data-cc="play"><path d="M6 4l14 8-14 8z"/></svg><svg viewBox="0 0 24 24"><path d="M12 6v12l9-6zM3 6v12l9-6z"/></svg></div><div class="bar" style="width:80%;align-self:center"></div></div></div><div class="ccpg" id="ccp3"><div class="ccw" style="position:absolute;left:11%;right:11%;top:calc(var(--sat) + 90px);padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:14px"><div class="ccb mute" style="height:var(--u)">${ccI('air')}</div><div class="ccb blue" style="height:var(--u)">${ccI('drop')}</div><div class="ccb blue" style="height:var(--u)">${ccI('wifi')}</div><div class="ccb green" style="height:var(--u)">${ccI('cell')}</div><div class="ccb blue" style="height:var(--u)">${ccI('bt')}</div><div class="ccb mute" style="height:var(--u)">${ccI('link')}</div></div></div><div id="ccadd" data-cc="gal">コントロールを追加</div><div id="ccgal"></div><div id="ccqr"></div><div id="ccmg"></div><div id="qrin"></div></div>`);
+(()=>{const cc=$('#cc');let i=0;[...cc.querySelectorAll('.cct>*,.ccs>*,.ccg>*,.ccsd')].forEach(e=>{e.style.setProperty('--i',i++)})})();
+function ccSync(){const s=sdh(),bell=$('#ccbell'),rot=$('#ccrot');
+bell.className='ccb '+(s.sil?'wh':'mute');bell.innerHTML=ccI(s.sil?'bell':'bell0');
+rot.className='ccb '+(S.rotLock?'wh':'mute');
+$('[data-sl=br] i').style.height=Math.max(5,Math.min(100,S.br??100))+'%';$('[data-sl=vol] i').style.height=s.vol+'%';
+$('#ccfcb').classList.toggle('on',!!(S.fc&&S.fc.on));
+$('#ccst').textContent=$('#ccst2').textContent=PIP?'ピクチャインピクチャ':'再生停止中';$('#ccpx').style.display=PIP?'grid':'none';document.querySelectorAll('#cc [data-cc=play]').forEach(p=>{p.innerHTML=PIP&&!PIP.p?'<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>':'<path d="M6 4l14 8-14 8z"/>'})}
+function ccFcRender(){const F=S.fc||{},cols=['#5e5ce6','#ff9f0a','#34c759','#5e5ce6'],ks=['dnd','work','per','sleep'];
+const rows=fcAll().map(m=>{const on=F.on==m.id;return `<div class="fpr${on?' on':''}" data-fcm="${m.id}"><span class="fpi" style="color:${on?'#fff':m.c}">${fcIc(m.k,22)}</span><span class="fpt"><b>${E(m.n)}</b><small>${E(CCSUB[m.id]||'')}</small></span><span class="fpm">${on?'…':''}</span></div>`}).join('');
+$('#ccfp').innerHTML=(CCINTRO?`<div class="fpc"><button class="fpx" data-cc="fpx" aria-label="閉じる">✕</button><div class="fpd">${ks.map((k,i)=>`<span style="color:${cols[i]}">${fcIc(k,16)}</span>`).join('')}</div><h3>気が散らないための<br>集中モード</h3><p>通知を選別したり、友達に応対可能かどうかを知らせたり、不急な通知をなくし重要なものを見逃さないようにすることができます。</p></div>`:'')+`<div class="fpl">${rows}</div>`}
+function rotFix(){const land=innerWidth>innerHeight&&matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<700,st=PH.style;
+if(S.rotLock&&land){const a=(screen.orientation&&screen.orientation.angle)||window.orientation||0,deg=(a==90)?-90:90;st.position='fixed';st.top='50%';st.left='50%';st.width=innerHeight+'px';st.height=innerWidth+'px';st.transform=`translate(-50%,-50%) rotate(${deg}deg)`}
+else{['position','top','left','width','height','transform'].forEach(k=>st.removeProperty(k))}
+PH.style.setProperty('--w',PH.clientWidth+'px');setTimeout(()=>PH.style.setProperty('--w',PH.clientWidth+'px'),250)}
+function rotApply(){try{const o=screen.orientation;if(S.rotLock){o&&o.lock&&o.lock('portrait-primary').catch(()=>{})}else{o&&o.unlock&&o.unlock()}}catch(e){}rotFix()}
+addEventListener('resize',rotFix);addEventListener('orientationchange',()=>setTimeout(rotFix,120));
+function ccPlay(){if(!PIP)return;const t=PIP.t,pl=!!PIP.p;PIP.p=!pl;try{if(t==6){const v=PHP&&PHP.v;v&&(pl?v.play():v.pause())}else{const f=$('#t'+t+' iframe');f&&f.contentWindow.postMessage({xpip:pl?'play':'pause'},'*')}}catch(e){}ccSync()}
 (()=>{const cc=$('#cc'),z=$('#ccz');let y0=0,dy=0,on=0;
-const reset=()=>{cc.style.transition='';cc.style.transform='';cc.style.opacity=''};
-window.ccOpen=()=>{reset();cc.classList.add('on');try{navigator.getBattery&&navigator.getBattery().then(b=>{$('#ccb').textContent=Math.round(b.level*100)+'%'})}catch(e){}};
-window.ccClose=now=>{if(now){cc.style.transition='none'}else cc.style.transition='';cc.classList.remove('on');cc.style.transform='';cc.style.opacity='';if(now)requestAnimationFrame(()=>{cc.style.transition=''})};
-z.addEventListener('pointerdown',e=>{if(S.view!='home')return;e.stopPropagation();y0=e.clientY;dy=0;on=1;z.setPointerCapture(e.pointerId)});
-z.addEventListener('pointermove',e=>{if(!on)return;dy=Math.max(0,e.clientY-y0);if(dy>4){const H=cc.offsetHeight||600;cc.style.transition='none';cc.style.transform=`translateY(${Math.min(0,-H*1.04+dy*1.6)}px)`;cc.style.opacity=String(Math.min(1,dy/110))}});
-const zend=()=>{if(!on)return;on=0;if(dy>40)ccOpen();else{reset()}dy=0};
+const cl=()=>{cc.classList.remove('drg');cc.style.opacity='';cc.style.backdropFilter='';cc.style.webkitBackdropFilter=''};
+window.ccOpen=()=>{cl();ccSync();cc.classList.remove('fcp');cc.classList.add('on');try{navigator.getBattery&&navigator.getBattery().then(b=>{$('#ccb').textContent=Math.round(b.level*100)+'%'})}catch(e){}};
+window.ccClose=now=>{cl();if(now){cc.style.transition='none'}cc.classList.remove('on','fcp');if(now)requestAnimationFrame(()=>{cc.style.transition=''})};
+z.addEventListener('pointerdown',e=>{if(S.view!='home'&&S.view!='app')return;e.stopPropagation();y0=e.clientY;dy=0;on=1;z.setPointerCapture(e.pointerId)});
+z.addEventListener('pointermove',e=>{if(!on)return;dy=Math.max(0,e.clientY-y0);if(dy>4){const p=Math.min(1,dy/110);cc.classList.add('drg');cc.style.setProperty('--p',p);cc.style.opacity=p;cc.style.backdropFilter=cc.style.webkitBackdropFilter='blur('+(p*30)+'px)'}});
+const zend=()=>{if(!on)return;on=0;if(dy>40)ccOpen();else cl();dy=0};
 z.addEventListener('pointerup',zend);z.addEventListener('pointercancel',zend);
 let cy0=0,cdy=0,con=0;
-cc.addEventListener('pointerdown',e=>{cy0=e.clientY;cdy=0;con=1});
+cc.addEventListener('pointerdown',e=>{cy0=e.clientY;cdy=0;con=e.target.closest('.ccsl,.cx,#ccgal,#ccadd')?0:1});
 cc.addEventListener('pointermove',e=>{if(!con)return;cdy=e.clientY-cy0});
-const cend=e=>{if(!con)return;con=0;const t=e.target;if(cdy<-50)return ccClose();if(Math.abs(cdy)<8&&!t.closest('.ccb,.ccw,.ccf,.ccsl,.ccpl,.cct span'))ccClose()};
-cc.addEventListener('pointerup',cend);cc.addEventListener('pointercancel',()=>{con=0})})();
+const cend=e=>{if(!con)return;con=0;const t=e.target;if(cc.classList.contains('ccedit')){if(Math.abs(cdy)<8&&!t.closest('.ccw,.ccsl,.ccf,.cx,#ccadd,#ccgal'))ccEdit(0);return}if(Math.abs(cdy)>50){const pg=+(cc.dataset.pg||0);if(cdy<0&&cy0>PH.getBoundingClientRect().bottom-90)return ccClose();if(cdy<0)ccPg(Math.min(3,pg+1));else if(pg>0)ccPg(pg-1);else ccClose();return}if(Math.abs(cdy)<8&&!t.closest('.ccb,.ccw,.ccf,.ccsl,.ccpl,.cct span,.fpc,.fpr,.ccsd,.pgm,.ccpg .ccb')){if(cc.classList.contains('fcp')){cc.classList.remove('fcp')}else ccClose()}};
+cc.addEventListener('pointerup',cend);cc.addEventListener('pointercancel',()=>{con=0});
+cc.addEventListener('click',e=>{const f=e.target.closest('[data-fcm]');if(f){const id=f.dataset.fcm,F=S.fc=S.fc||{};fcCfg(id);fcSet(F.on==id?null:id,'man');cc.classList.remove('fcp');ccSync();return}
+const b=e.target.closest('[data-cc]');if(!b)return;const k=b.dataset.cc;
+if(k=='bell'){S.sdh=Object.assign({},sdh(),{sil:!sdh().sil});silApply();sdHap(14,true);sv();ccSync()}
+else if(k=='rot'){S.rotLock=!S.rotLock;sv();rotApply();ccSync();sdHap(10,true)}
+else if(k=='fc'){ccFcRender();cc.classList.add('fcp')}
+else if(k=='fpx'){CCINTRO=0;ccFcRender()}
+else if(k=='play')ccPlay();else if(k=='pipx'){pipKill(1);ccSync()}});
+cc.querySelectorAll('.ccsl').forEach(el=>{let d=0;const fill=el.querySelector('i');
+const val=e=>{const r=el.getBoundingClientRect();return Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height))};
+const ap=v=>{if(el.dataset.sl=='br'){S.br=Math.max(5,Math.round(v*100));bright();fill.style.height=S.br+'%'}else{const vol=Math.round(v*100);S.sdh=Object.assign({},sdh(),{vol});fill.style.height=vol+'%'}};
+el.addEventListener('pointerdown',e=>{d=1;el.setPointerCapture(e.pointerId);el.classList.add('act');ap(val(e))});
+el.addEventListener('pointermove',e=>{if(d)ap(val(e))});
+const up=()=>{if(!d)return;d=0;el.classList.remove('act');sv();if(el.dataset.sl=='vol')try{sdTone()}catch(e){}};
+el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)})})();
+
+/* ===== v13: CC編集モード / QR / 拡大鏡 ===== */
+const CTL={fl:['fl','フラッシュライト'],tm:['tm','タイマー'],calc:['calc','計算機'],cam:['cam','カメラ'],mir:['mir','画面ミラーリング'],qr:['qr','コードスキャナ'],rec:['rec','画面収録'],mag:['mag','拡大鏡'],mk:['mk','クイックメモ'],alm:['alm','アラーム'],kb:['kb','キーボード'],sw:['sw','ストップウォッチ'],dm:['moon','ダークモード'],ms:['mus','ミュージック認識'],gl:['globe','翻訳']};
+const CCD=['fl','tm','calc','cam','mir','qr','rec','mag','mk','alm','kb','sw'];
+let ccE=0;const ccL=()=>S.ccl||CCD;
+function ccR(){const x=$('#ccx');x.innerHTML=ccL().filter(k=>CTL[k]).map(k=>k=='sw'?`<div class="cx ccpl" data-id="sw"><span class="mn">−</span>${ccI('sw')}<span>ストップ<br>ウォッチ</span></div>`:`<div class="cx ccb ${k=='rec'?'wh':'mute'}" data-id="${k}"><span class="mn">−</span>${ccI(CTL[k][0])}</div>`).join('')}
+function ccEdit(v){ccE=v;$('#cc').classList.toggle('ccedit',!!v);if(!v)ccGal(0)}
+function ccGal(v){const g=$('#ccgal');g.classList.toggle('on',!!v);if(v)ccGalR('')}
+function ccGalR(q){const g=$('#ccgal');if(!g.firstChild)g.innerHTML='<input placeholder="コントロールを検索"><div id="ccgl"></div>';
+$('#ccgl').innerHTML=Object.keys(CTL).filter(k=>!ccL().includes(k)&&CTL[k][1].includes(q)).map(k=>`<div class="gr"><span class="ccb mute">${ccI(CTL[k][0])}</span><b>${CTL[k][1]}</b><u data-add="${k}">＋</u></div>`).join('')||'<p style="opacity:.6;text-align:center;margin-top:40px">追加できるコントロールはありません</p>'}
+ccR();
+(()=>{const cc=$('#cc'),x=$('#ccx');let lp=0,dg=null,sx=0,sy=0,mv=0;
+const sv2=()=>{S.ccl=[...x.children].map(e=>e.dataset.id);sv()};
+x.addEventListener('pointerdown',e=>{const el=e.target.closest('.cx');if(!el)return;sx=e.clientX;sy=e.clientY;mv=0;
+if(e.target.closest('.mn')){S.ccl=ccL().filter(k=>k!=el.dataset.id);sv();ccR();return}
+if(!ccE){lp=setTimeout(()=>{lp=0;ccEdit(1);sdHap&&sdHap(10,true)},480)}else{dg=el;el.classList.add('dg');el.setPointerCapture(e.pointerId)}});
+x.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>8){mv=1;if(lp){clearTimeout(lp);lp=0}}
+if(!dg)return;dg.style.translate=(e.clientX-sx)+'px '+(e.clientY-sy)+'px';dg.style.pointerEvents='none';const o=document.elementFromPoint(e.clientX,e.clientY),t=o&&o.closest('.cx');dg.style.pointerEvents='';
+if(t&&t!==dg){const r=[...x.children],i=r.indexOf(dg),j=r.indexOf(t);const s0=dg.getBoundingClientRect();x.insertBefore(dg,i<j?t.nextSibling:t);const s1=dg.getBoundingClientRect();sx+=s1.left-s0.left;sy+=s1.top-s0.top;dg.style.translate=(e.clientX-sx)+'px '+(e.clientY-sy)+'px'}});
+const up=()=>{if(lp){clearTimeout(lp);lp=0}if(dg){dg.classList.remove('dg');dg.style.translate='';dg=null;sv2()}};
+x.addEventListener('pointerup',up);x.addEventListener('pointercancel',up);
+x.addEventListener('click',e=>{const el=e.target.closest('.cx');if(!el||ccE||mv)return;const k=el.dataset.id;
+if(k=='cam'){ccClose(1);openApp(7,el)}else if(k=='qr')qrOpen();else if(k=='mag')mgOpen();else if(k=='dm'||k=='rec'||k=='fl'){el.classList.toggle('wh');el.classList.toggle('mute')}});
+cc.addEventListener('click',e=>{const a=e.target.closest('[data-add]');if(a){S.ccl=[...ccL(),a.dataset.add];sv();ccR();ccGalR($('#ccgal input').value);return}
+if(e.target.closest('#ccadd'))ccGal(1)});
+cc.addEventListener('input',e=>{if(e.target.matches('#ccgal input'))ccGalR(e.target.value)})})();
+const _cco=window.ccOpen,_ccc=window.ccClose;window.ccClose=function(n){ccEdit(0);qrClose();mgClose();return _ccc(n)};
+/* カメラ共通 */
+let CS=null;async function camGet(){CS&&CS.getTracks().forEach(t=>t.stop());CS=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});return CS}
+function camOff(){CS&&CS.getTracks().forEach(t=>t.stop());CS=null}
+/* QR */
+let qT=0,qOn=0;
+async function qrOpen(){const q=$('#ccqr');q.innerHTML='<video playsinline muted></video><div class="qrf"></div><button class="qx" data-q="x">✕</button><div id="qrr"></div>';q.classList.add('on');
+try{const v=q.querySelector('video');v.srcObject=await camGet();await v.play();qOn=1;qScan(v)}catch(e){q.insertAdjacentHTML('beforeend','<p style="position:absolute;top:45%;width:100%;text-align:center">カメラを使えません</p>')}}
+function qrClose(){qOn=0;clearTimeout(qT);$('#ccqr').classList.remove('on');if($('#ccmg').classList.contains('on')===false)camOff()}
+async function qScan(v){const bd=window.BarcodeDetector?new BarcodeDetector({formats:['qr_code']}):null,c=document.createElement('canvas');
+if(!bd&&!window.jsQR)await new Promise(r=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js';s.onload=s.onerror=r;document.head.appendChild(s)});
+const tick=async()=>{if(!qOn)return;let val=null;try{if(bd){const r=await bd.detect(v);val=r[0]&&r[0].rawValue}else if(window.jsQR&&v.videoWidth){c.width=v.videoWidth/2;c.height=v.videoHeight/2;const g=c.getContext('2d');g.drawImage(v,0,0,c.width,c.height);const d=g.getImageData(0,0,c.width,c.height),r=jsQR(d.data,c.width,c.height);val=r&&r.data}}catch(e){}
+if(val){qOn=0;qShow(val);return}qT=setTimeout(tick,250)};tick()}
+function qShow(s){const r=$('#qrr'),isU=/^https?:\/\//i.test(s);r.style.display='block';r.innerHTML=`<p>${E(s)}</p>`+(isU?'<button data-q="ext">リンクを開く</button><button data-q="in">アプリ内で開く</button>':'')+'<button data-q="re" style="background:#555">再スキャン</button>';r.dataset.u=s}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const k=b.dataset.q,u=($('#qrr')||{dataset:{}}).dataset.u;
+if(k=='x')qrClose();else if(k=='ext')window.open(u,'_blank','noopener');else if(k=='in'){const w=$('#qrin');w.innerHTML=`<iframe src="${E(u)}"></iframe><button class="qx" data-q="xin">✕</button>`;w.classList.add('on')}else if(k=='xin'){$('#qrin').classList.remove('on');$('#qrin').innerHTML=''}else if(k=='re'){$('#qrr').style.display='none';qOn=1;qScan($('#ccqr video'))}});
+function ccPg(n){const c=$('#cc');c.dataset.pg=n;[...document.querySelectorAll('#cc .ccsd>*')].forEach((e,i)=>{e.dataset.pg=i;e.classList.toggle('pa',i==n)})}
+document.addEventListener('click',e=>{const d=e.target.closest('.ccsd>*');if(d)ccPg(+d.dataset.pg)});
+{const o=window.ccOpen;window.ccOpen=function(){ccPg(0);return o.apply(this,arguments)}}
+ccPg(0);
+setInterval(()=>PH.classList.toggle('pipcc',!!S.pipcc&&!!PIP),250);
+/* アプリ内ステータスバー */
+PH.insertAdjacentHTML('beforeend','<div id="gsb" aria-hidden="true"><span id="gst"></span><span style="flex:1"></span><svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><span>au</span><svg class="wf" viewBox="0 0 24 18"><path d="M1.5 6.5a15 15 0 0 1 21 0M5 10.3a10 10 0 0 1 14 0M8.5 14a5 5 0 0 1 7 0"/></svg><b id="gsbt">100%</b></div>');
+const gsbT=()=>{const d=new Date();$('#gst').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');try{navigator.getBattery&&navigator.getBattery().then(b=>{$('#gsbt').textContent=Math.round(b.level*100)+'%'})}catch(e){}};gsbT();setInterval(gsbT,20000);
+/* 拡大鏡 */
+async function mgOpen(){const m=$('#ccmg');m.innerHTML='<video playsinline muted></video><button class="qx" data-m="x">✕</button><div class="mgb"><div class="mgs"><span>🔍</span><input type="range" min="1" max="8" step=".1" value="1" id="mgz"><span>＋</span></div><div class="mgr"><div><i></i>アクティビティ</div><div data-m="snap"><i class="sh"></i>取り込み</div><div><i></i>設定</div></div></div>';m.classList.add('on');
+try{const v=m.querySelector('video');v.srcObject=await camGet();await v.play();const tr=CS.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{};
+$('#mgz').oninput=e=>{const z=+e.target.value;if(cp.zoom){tr.applyConstraints({advanced:[{zoom:Math.min(cp.zoom.max,Math.max(cp.zoom.min,z))}]}).catch(()=>{})}else v.style.transform='scale('+z+')'}}catch(e){}}
+function mgClose(){$('#ccmg').classList.remove('on');if(!$('#ccqr').classList.contains('on'))camOff()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;if(b.dataset.m=='x')mgClose();else{const v=$('#ccmg video');if(v.paused)v.play();else v.pause()}});
 
 /* ---------- 起動時 ---------- */
 if(S.fc){fcM('dnd')}
+if(S.rotLock)rotApply();
 setInterval(fcTick,15000);fcTick();fcApply();
 </script></body></html>
