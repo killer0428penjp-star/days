@@ -2610,9 +2610,9 @@ const autTxt=id=>AUT[id]?' ・ 開発者: '+E(AUT[id].name)+(AUT[id].show?'':'(�
 function rat(d){RAT={};d.forEach(x=>{const o=RAT[x.app_key]||(RAT[x.app_key]={n:0,s:0});o.n++;o.s+=x.stars});for(const k in RAT)RAT[k].avg=RAT[k].s/RAT[k].n}
 function autSet(d){AUT={};d.forEach(x=>AUT[x.app_id]={name:x.name,show:x.show,uid:x.user_id})}
 async function loadAut(){try{const{data}=await sb.from('phone_app_authors').select('app_id,name,show,user_id').limit(3000);if(data)autSet(data)}catch(e){}}
-async function loadRatings(){if(!sb)return;try{const{data}=await sb.from('phone_reviews').select('app_key,stars').limit(8000);if(data)rat(data)}catch(e){}}
+async function loadRatings(){if(!sb)return;try{const{data}=await sb.from('phone_app_reviews').select('app_key,stars').limit(8000);if(data)rat(data)}catch(e){}}
 async function loadExtra(){if(!sb)return;const t=p=>Promise.resolve(p).then(x=>x,()=>({}));
-const[a,r,c]=await Promise.all([t(sb.from('phone_app_authors').select('app_id,name,show,user_id').limit(3000)),t(sb.from('phone_reviews').select('app_key,stars').limit(8000)),t(sb.from('phone_app_cfg').select('app_key,category,reviews').limit(500))]);
+const[a,r,c]=await Promise.all([t(sb.from('phone_app_authors').select('app_id,name,show,user_id').limit(3000)),t(sb.from('phone_app_reviews').select('app_key,stars').limit(8000)),t(sb.from('phone_app_config').select('app_key,category,reviews').limit(500))]);
 if(a&&a.data)autSet(a.data);if(r&&r.data)rat(r.data);
 if(c&&c.data){BCFG={};c.data.forEach(x=>BCFG[x.app_key]={category:x.category,reviews:x.reviews});S.bcfg=BCFG}}
 async function authSet(id,show,quiet){if(!sb||!me){if(!quiet)alert('ログインしてください');return false}
@@ -2626,23 +2626,23 @@ const box=me?`<div class="card"><div class="mu" style="margin-bottom:6px">${my?'
 el.innerHTML='<h2>評価とレビュー</h2>'+sum+box+d.map(revItem).join('')}
 async function loadRv(k){const el=$('#rvx');if(!el||el.dataset.k!=k)return;if(!bOn(k)||!sb){el.innerHTML='';return}
 el.innerHTML='<h2>評価とレビュー</h2><p class="mu">読み込み中…</p>';
-const{data,error}=await sb.from('phone_reviews').select('id,user_id,author,stars,title,body,created_at,updated_at').eq('app_key',k).order('updated_at',{ascending:false}).limit(100);
+const{data,error}=await sb.from('phone_app_reviews').select('id,user_id,author,stars,title,body,created_at,updated_at').eq('app_key',k).order('updated_at',{ascending:false}).limit(100);
 const e2=$('#rvx');if(!e2||e2.dataset.k!=k)return;
-if(error){e2.innerHTML='<h2>評価とレビュー</h2><p class="mu">'+(noTbl(error)?'レビュー機能の準備ができていません(supabase_v19.sql を実行してください)':E(error.message))+'</p>';return}
+if(error){e2.innerHTML='<h2>評価とレビュー</h2><p class="mu">'+(noTbl(error)?'レビュー機能の準備ができていません。supabase_v19.sql を実行済みなら、SQL Editor で notify pgrst, \'reload schema\'; を実行してください。':E(error.message))+'<br><span style="font-size:.8em;opacity:.7">'+E((error.code||'')+' '+(error.message||''))+'</span></p>';return}
 if(me&&!data.some(x=>x.user_id==me.id)){const m=(S.rev||{})[rk(k)];if(m&&m.n&&!RVMIG[k]){RVMIG[k]=1;if(await rvPost(k,m.n,m.t,m.b,1))return loadRv(k)}}
 RVC[k]=data;rvDraw(k)}
 async function rvPost(k,n,t,b,quiet){if(!sb||!me){if(!quiet)alert('ログインしてください');return false}
-const{error}=await sb.from('phone_reviews').upsert({app_key:k,user_id:me.id,author:myName(),stars:n,title:t||null,body:b||null,updated_at:new Date().toISOString()},{onConflict:'app_key,user_id'});
+const{error}=await sb.from('phone_app_reviews').upsert({app_key:k,user_id:me.id,author:myName(),stars:n,title:t||null,body:b||null,updated_at:new Date().toISOString()},{onConflict:'app_key,user_id'});
 if(error){if(!quiet)alert('送信できませんでした: '+(noTbl(error)?'supabase_v19.sql を実行してください':error.message));return false}
 S.rev??={};S.rev[rk(k)]={n,t:t||'',b:b||'',d:Date.now()};save();loadRatings();return true}
-async function rvDel(k){if(!sb||!me)return false;const{error}=await sb.from('phone_reviews').delete().eq('app_key',k).eq('user_id',me.id);if(error){alert('削除できませんでした: '+error.message);return false}if(S.rev)delete S.rev[rk(k)];save();loadRatings();return true}
-const rvDelCloud=k=>{if(sb&&me)sb.from('phone_reviews').delete().eq('app_key',k).eq('user_id',me.id).then(()=>loadRatings())};
+async function rvDel(k){if(!sb||!me)return false;const{error}=await sb.from('phone_app_reviews').delete().eq('app_key',k).eq('user_id',me.id);if(error){alert('削除できませんでした: '+error.message);return false}if(S.rev)delete S.rev[rk(k)];save();loadRatings();return true}
+const rvDelCloud=k=>{if(sb&&me)sb.from('phone_app_reviews').delete().eq('app_key',k).eq('user_id',me.id).then(()=>loadRatings())};
 function bbClick(x){if(!S.inst.includes(x)){S.inst.push(x);const l=S.hm.p[S.hm.p.length-1];l.length<20?l.push(x):S.hm.p.push([x]);if(S.lo)delete S.lo[x];save();renderHome();$$('[data-bb="'+x+'"]').forEach(b=>{b.textContent='開く';b.classList.remove('on')});return}
 openApp(x,$('[data-bb="'+x+'"]'))}
 async function subSave(m){if(!sb||!me)return false;const x=SUBX[m.id]||{};
-const{error}=await sb.from('phone_submissions').upsert({app_id:m.id,user_id:me.id,edit_key:m.key,name:m.name,subtitle:m.sub||'',description:m.desc||'',category:m.cat||'',icon:x.icon||null,size:x.size||null,status:m.st||'pending',reason:m.msg||null,created_at:m.at||new Date().toISOString(),updated_at:new Date().toISOString()},{onConflict:'app_id'});return !error}
+const{error}=await sb.from('phone_app_submissions').upsert({app_id:m.id,user_id:me.id,edit_key:m.key,name:m.name,subtitle:m.sub||'',description:m.desc||'',category:m.cat||'',icon:x.icon||null,size:x.size||null,status:m.st||'pending',reason:m.msg||null,created_at:m.at||new Date().toISOString(),updated_at:new Date().toISOString()},{onConflict:'app_id'});return !error}
 window.APPX={CATS,bcat,bOn,
-async saveCfg(k,cat,on){if(!sb)return false;const{error}=await sb.from('phone_app_cfg').upsert({app_key:k,category:cat||null,reviews:on,updated_at:new Date().toISOString()},{onConflict:'app_key'});
+async saveCfg(k,cat,on){if(!sb)return false;const{error}=await sb.from('phone_app_config').upsert({app_key:k,category:cat||null,reviews:on,updated_at:new Date().toISOString()},{onConflict:'app_key'});
 if(error){alert('公式アプリの設定を保存できませんでした: '+(noTbl(error)?'supabase_v19.sql を実行してください':error.message));return false}
 BCFG[k]={category:cat||null,reviews:on};S.bcfg=BCFG;save();if(tabS=='dl'&&S.tab==5&&!pv)dlView();return true},
 reload(){list=undefined;loadList().then(()=>{refresh();if(tabS=='dl'&&S.tab==5&&!pv)dlView()})}};
@@ -2732,7 +2732,7 @@ if(e.target.closest('#srec')){SST.push($('main').scrollTop);sub='all';dlView();$
 const rs=e.target.closest('.rs');if(rs){const n=+rs.dataset.s;$$('#rvst .rs').forEach(b=>b.classList.toggle('on',+b.dataset.s<=n));$('#rvst').dataset.n=n;return}
 if(e.target.closest('#rvs')){const n=+$('#rvst').dataset.n;if(!n)return alert('星をタップして評価してください');const k=$('#rvx').dataset.k;rvPost(k,n,$('#rvt').value.trim(),$('#rvb').value.trim()).then(ok=>{if(ok)loadRv(k)});return}
 if(e.target.closest('#rvd')){if(confirm('このレビューを削除しますか?')){const k=$('#rvx').dataset.k;rvDel(k).then(ok=>{if(ok)loadRv(k)})}return}
-const rx=e.target.closest('.rvx[data-rid]');if(rx){if(confirm('このレビューを削除しますか?(管理者)')){const k=$('#rvx').dataset.k;sb.from('phone_reviews').delete().eq('id',+rx.dataset.rid).then(({error})=>{if(error)alert('削除できませんでした: '+error.message);else{loadRv(k);loadRatings()}})}return}
+const rx=e.target.closest('.rvx[data-rid]');if(rx){if(confirm('このレビューを削除しますか?(管理者)')){const k=$('#rvx').dataset.k;sb.from('phone_app_reviews').delete().eq('id',+rx.dataset.rid).then(({error})=>{if(error)alert('削除できませんでした: '+error.message);else{loadRv(k);loadRatings()}})}return}
 const bb=e.target.closest('[data-bb]');if(bb){bbClick(+bb.dataset.bb);return}
 const g=e.target.closest('.gt[data-g]'),r=e.target.closest('.sr[data-t]');
 if(g){gtClick(+g.dataset.g);return}
@@ -2754,19 +2754,19 @@ return `<div class="trow" style="flex-wrap:wrap"><div class="row" style="gap:10p
 
 $('#dvm').onclick=async e=>{const x=e.target.closest('.mx'),w=e.target.closest('.mw'),a2=e.target.closest('.ma');
 if(a2){const id=+a2.dataset.a2,cur=AUT[id]&&AUT[id].show;a2.disabled=true;const ok=await authSet(id,!cur);a2.disabled=false;if(ok)mineRender();return}
-if(x){if(!confirm('この申請の記録を消しますか?'))return;const id=+x.dataset.x;S.mine=S.mine.filter(m=>m.id!=id);save();if(me&&sb)sb.from('phone_submissions').delete().eq('app_id',id).then(()=>{});mineRender();return}
+if(x){if(!confirm('この申請の記録を消しますか?'))return;const id=+x.dataset.x;S.mine=S.mine.filter(m=>m.id!=id);save();if(me&&sb)sb.from('phone_app_submissions').delete().eq('app_id',id).then(()=>{});mineRender();return}
 if(!w)return;const m=S.mine.find(k=>k.id==+w.dataset.w);if(!m||!sb)return;
 if(!confirm(m.st=='approved'?'このアプリの公開を中止しますか?(App Storeから消えます。すでにダウンロードした人の端末には残ります)':'この申請を取り下げますか?'))return;
 w.disabled=true;const{data,error}=await sb.rpc('phone_withdraw_app',{p_id:m.id,p_key:m.key});
 if(error){w.disabled=false;return alert('失敗しました: '+error.message)}
 if(!data){alert('できませんでした。すでに状態が変わっています');return mineSync()}
-m.st='withdrawn';m.msg='';save();if(me)sb.from('phone_submissions').update({status:'withdrawn',reason:null,updated_at:new Date().toISOString()}).eq('app_id',m.id).then(()=>{});list=undefined;mineRender()};
+m.st='withdrawn';m.msg='';save();if(me)sb.from('phone_app_submissions').update({status:'withdrawn',reason:null,updated_at:new Date().toISOString()}).eq('app_id',m.id).then(()=>{});list=undefined;mineRender()};
 async function mineLoad(force){if(!sb||!me)return;if(!force&&Date.now()-mlT<30000)return;mlT=Date.now();
 let gst=[];try{gst=JSON.parse(localStorage.getItem('mine_guest')||'[]')}catch(e){}
-const{data,error}=await sb.from('phone_submissions').select('*').order('created_at',{ascending:false}).limit(60);if(error||!data)return;
+const{data,error}=await sb.from('phone_app_submissions').select('*').order('created_at',{ascending:false}).limit(60);if(error||!data)return;
 const srv=new Map(data.map(x=>[x.app_id,x]));gst.forEach(g=>{if(g&&g.key&&!S.mine.some(m=>m.id==g.id))S.mine.push(g)});
 const up=S.mine.filter(m=>m.key&&!srv.has(m.id));
-if(up.length){const r=await sb.from('phone_submissions').upsert(up.map((m,i)=>({app_id:m.id,user_id:me.id,edit_key:m.key,name:m.name||'',subtitle:m.sub||'',description:m.desc||'',category:m.cat||'',status:m.st||'pending',reason:m.msg||null,created_at:m.at||new Date(Date.now()-i*1000).toISOString()})),{onConflict:'app_id'});if(!r.error){try{localStorage.removeItem('mine_guest')}catch(e){}}}else{try{localStorage.removeItem('mine_guest')}catch(e){}}
+if(up.length){const r=await sb.from('phone_app_submissions').upsert(up.map((m,i)=>({app_id:m.id,user_id:me.id,edit_key:m.key,name:m.name||'',subtitle:m.sub||'',description:m.desc||'',category:m.cat||'',status:m.st||'pending',reason:m.msg||null,created_at:m.at||new Date(Date.now()-i*1000).toISOString()})),{onConflict:'app_id'});if(!r.error){try{localStorage.removeItem('mine_guest')}catch(e){}}}else{try{localStorage.removeItem('mine_guest')}catch(e){}}
 const loc=new Map(S.mine.map(m=>[m.id,m])),fin=s=>s&&s!='pending';
 const mg=data.map(x=>{const m=loc.get(x.app_id)||{};SUBX[x.app_id]={icon:x.icon||'',size:x.size};const useL=fin(m.st)&&!fin(x.status);return{id:x.app_id,key:x.edit_key,name:x.name||m.name||'',sub:x.subtitle||'',desc:x.description||'',cat:x.category||'',st:useL?m.st:x.status,msg:useL?(m.msg||''):(x.reason||''),at:x.created_at}});
 S.mine.forEach(m=>{if(!srv.has(m.id))mg.push(m)});
@@ -2777,7 +2777,7 @@ if(st.length)Promise.all(st.map(([id])=>sb.from('phone_app_authors').update({nam
 async function mineSync(){mineRender();if(!sb||!S.mine.length||msyn)return;msyn=1;try{const{data}=await sb.rpc('phone_app_status',{ids:S.mine.map(m=>m.id)});if(!data)return;let ch=0;const up=[];
 data.forEach(d=>{const m=S.mine.find(x=>x.id==d.id);if(m&&(m.st!=d.status||(m.msg||'')!=(d.reason||''))){if(m.st!=d.status&&d.status!='pending')pushNtf(5,'「'+m.name+'」が'+({approved:'許可されました',rejected:'拒否されました',removed:'公開停止になりました',withdrawn:'公開中止になりました'}[d.status]||'更新されました'),d.reason||'');m.st=d.status;m.msg=d.reason||'';ch=1;up.push(m)}});
 if(ch){save();mineRender();list=undefined}
-if(me&&up.length)await Promise.all(up.map(m=>sb.from('phone_submissions').update({status:m.st,reason:m.msg||null,updated_at:new Date().toISOString()}).eq('app_id',m.id)))}catch(e){}finally{msyn=0}}
+if(me&&up.length)await Promise.all(up.map(m=>sb.from('phone_app_submissions').update({status:m.st,reason:m.msg||null,updated_at:new Date().toISOString()}).eq('app_id',m.id)))}catch(e){}finally{msyn=0}}
 
 const draft=()=>({name:$('#dvn').value.trim(),subtitle:$('#dvt').value.trim(),description:$('#dvd').value.trim(),category:$('#dvc').value,icon:dvs.icon,html:dvs.html,size:dvs.size,created_at:new Date().toISOString()});
 $('#dvp').onclick=()=>{const d=draft();if(!d.html)return alert('HTMLファイルを選んでください');d.name||='(名前なし)';pv=d;view()};
@@ -2794,10 +2794,10 @@ function simShow(v,r,mode){v.innerHTML=`<button class="ib" id="xbk">‹</button>
 <p class="mu" style="margin-top:12px">上: App Storeでの見え方 ／ 下: ダウンロード後の動き</p>
 <div class="simw"><div class="sim" id="sim"><iframe id="simf" sandbox="${SBX}" allow="${ALW}"></iframe><button class="simx" id="simx">閉じる</button></div></div>
 <div class="row"><button id="simfs" style="flex:1">全画面で試す</button></div>
-<h2>説明</h2><p style="white-space:pre-wrap">${E(r.description)||'<span class="mu">説明はありません</span>'}</p><p class="mu" style="margin-top:8px">${kb(r.size)} ・ ${date(r.created_at)}${autTxt(r.id)}</p>
+<h2>説明</h2><p style="white-space:pre-wrap">${E(r.description)||'<span class="mu">説明はありません</span>'}</p><p class="mu" style="margin-top:8px">${kb(r.size)} ・ ${date(r.created_at)}${autTxt(r.id)}</p><div id="fxbox"></div>
 ${mode=='rv'||mode=='ap'?'<label class="fld">申請者へのメッセージ('+(mode=='rv'?'拒否するときは理由を書きます':'公開停止の理由など・任意')+')</label><textarea id="rvm" rows="3" maxlength="300" placeholder="例: 起動しないので直して、もう一度出してください"></textarea>':''}
 ${mode=='rv'?'<div class="act"><button id="rng" style="flex:1">拒否</button><button id="rok" class="on" style="flex:1">許可</button></div><div class="act" style="margin-top:8px"><button id="rof" style="flex:1">公式アプリとして許可</button></div>':mode=='ap'?'<div class="act"><button id="rof2" style="flex:1">'+(r.official?'公式を解除':'公式アプリにする')+'</button><button id="rst" class="on" style="flex:1">公開停止</button></div>':''}`;
-$('#simf').srcdoc=frameDoc(r.html||'',{},0);
+$('#simf').srcdoc=frameDoc(r.html||'',{},0);if(mode=='rv'||mode=='ap')$('#fxbox').innerHTML=fxPanel(r.name,r.html||'');
 $('#xbk').onclick=()=>{if(mode=='rv'||mode=='ap'){rv=null;rvView()}else{pv=null;view()}};
 $('#simfs').onclick=()=>$('#sim').classList.add('full');$('#simx').onclick=()=>$('#sim').classList.remove('full');
 if(mode=='rv'){$('#rof').onclick=()=>decide(true,true);$('#rok').onclick=()=>decide(true);$('#rng').onclick=()=>decide(false)}
@@ -2991,7 +2991,7 @@ function view(){const P=!!pv;if(!adm&&tabS=='rv')tabS='dl';
 $$('#snav button').forEach(b=>b.classList.toggle('on',b.dataset.s==tabS));$('#srvb').hidden=!adm;
 ['dl','dv','my','rv'].forEach(k=>$('#s'+k).hidden=P||tabS!=k);$('#spv').hidden=!P;if(P)simShow($('#spv'),pv,'pv');ttl()}
 function enter(keep){view();if(pv)return;
-if(tabS=='dl')dlView();else if(tabS=='dv')dvBanner();else if(tabS=='my'){mineRender();mineLoad().then(()=>mineSync())}else if(tabS=='rv'){if(!keep||!rv)rvView();if(!keep)loadPend()}}
+if(tabS=='dl')dlView();else if(tabS=='dv')dvBanner();else if(tabS=='my'){mineRender();mineLoad(1).then(()=>mineSync())}else if(tabS=='rv'){if(!keep||!rv)rvView();if(!keep)loadPend()}}
 $('#snav').onclick=e=>{const b=e.target.closest('button[data-s]');if(!b)return;SST.length=0;tabS=b.dataset.s;det=null;rv=null;if(tabS=='dl')sub=null;enter();$('main').scrollTo(0,0)};
 const after=()=>{baseline();syncOff();if(list)pickRec();refresh();notif();if(tabS=='dl'&&S.tab==5&&!pv)dlView();autoRun()};
 OPEN[5]=()=>{SST.length=0;pv=null;sub=null;if(list)pickRec();enter();if(S.mine.length&&tabS!='dv'&&tabS!='my')mineLoad().then(()=>mineSync());if(list===undefined||Date.now()-lt>20000)loadList().then(after)};
@@ -3738,6 +3738,38 @@ boApply();renderHome();
 {let y0=null;PH.addEventListener('pointerdown',e=>{const o=e.target.closest('#ccqr,#ccmg');y0=o&&e.clientY>PH.getBoundingClientRect().bottom-120?e.clientY:null});PH.addEventListener('pointerup',e=>{if(y0!=null&&(y0-e.clientY>40||(Math.abs(y0-e.clientY)<8&&e.target.closest('.hbar')))){qrClose();mgClose()}y0=null})}
 /* App Storeに公式アプリを表示 */
 /* v19: App Store内で公式アプリ(内蔵)を一覧・おすすめ・検索・カテゴリーに表示するようにしたので、旧の差し込み処理は廃止 */
+/* ===== v19: 管理者向け「ファイル」の確認・コピー・端末(スマホ本体)へ保存 ===== */
+const FXS={};let fxN=0;
+const fxKb=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
+const fxExt=m=>({'image/png':'png','image/jpeg':'jpg','image/gif':'gif','image/webp':'webp','image/svg+xml':'svg','image/x-icon':'ico','audio/mpeg':'mp3','audio/wav':'wav','audio/ogg':'ogg','video/mp4':'mp4','video/webm':'webm','font/woff2':'woff2','font/woff':'woff','application/json':'json','text/plain':'txt','text/css':'css','text/html':'html','text/javascript':'js','application/javascript':'js','application/pdf':'pdf'}[m]||'bin');
+function fxScan(html){const o={bytes:new Blob([html]).size,data:[],ext:[],hosts:[],js:0,jsB:0,css:0,cssB:0};let m;
+const rd=/data:([\w.+-]+\/[\w.+-]+)((?:;[\w.+=-]+)*),([^"'`)\s<>\\]*)/g;
+while((m=rd.exec(html))&&o.data.length<60){const b64=/;base64/.test(m[2]),p=m[3];let sz;if(b64)sz=Math.max(0,Math.floor(p.length*3/4)-(p.endsWith('==')?2:p.endsWith('=')?1:0));else{try{sz=new Blob([decodeURIComponent(p)]).size}catch(e){sz=p.length}}if(sz>=200)o.data.push({mime:m[1],b64,p,sz})}
+const seen=new Set(),add=(u,k)=>{u=(u||'').trim();if(!u||/^(data:|#|javascript:|blob:|mailto:|tel:|about:)/i.test(u)||seen.has(u))return;seen.add(u);o.ext.push({u,k,rel:!/^(https?:)?\/\//i.test(u)})};
+const r1=/<(script|img|link|source|iframe|video|audio|embed|object|track|input)\b[^>]*?\s(?:src|href|data|poster)\s*=\s*["']([^"']+)["']/gi;while((m=r1.exec(html)))add(m[2],m[1].toLowerCase());
+const r2=/url\(\s*["']?([^"')\s]+)/gi;while((m=r2.exec(html)))add(m[1],'css');
+const r3=/@import\s+["']([^"']+)/gi;while((m=r3.exec(html)))add(m[1],'css');
+const r4=/(?:fetch|import|Worker)\s*\(\s*["'`]([^"'`]+)["'`]/gi;while((m=r4.exec(html)))add(m[1],'js');
+const hs=new Set(),r5=/https?:\/\/([a-z0-9.-]+)/gi;while((m=r5.exec(html)))hs.add(m[1].toLowerCase());o.hosts=[...hs].slice(0,30);
+const rs=/<script\b([^>]*)>([\s\S]*?)<\/script>/gi;while((m=rs.exec(html))){if(!/\ssrc\s*=/.test(m[1])){o.js++;o.jsB+=new Blob([m[2]]).size}}
+const rc=/<style\b[^>]*>([\s\S]*?)<\/style>/gi;while((m=rc.exec(html))){o.css++;o.cssB+=new Blob([m[1]]).size}
+return o}
+function fxPanel(name,html,note,dark){const k='f'+(++fxN),sc=fxScan(html),fn=(name||'app').replace(/[\\/:*?"<>|]/g,'_');FXS[k]={fn,html,sc};
+const bs=dark?'background:#444;color:#fff;':'';const btn=(a,t,x)=>`<button class="fxb" data-fxa="${a}" data-k="${k}"${x||''} style="${bs}font-size:.85em;padding:7px 11px;margin:0 6px 6px 0">${t}</button>`;
+return `<h2${dark?' style="font-size:1.05em;margin:12px 0 6px"':''}>ファイル</h2><div class="card fxp" style="${dark?'background:#2c2c2e;border:0;color:#fff;padding:12px;':''}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b style="min-width:0;overflow:hidden;text-overflow:ellipsis">${E(fn)}.html</b><span class="mu">${fxKb(sc.bytes)}</span></div><div class="mu" style="margin:4px 0 8px;font-size:.85em">${E(note||'このアプリは1つのHTMLファイルです')}。内訳: スクリプト ${sc.js}個(${fxKb(sc.jsB)}) ・ スタイル ${sc.css}個(${fxKb(sc.cssB)}) ・ 埋め込みデータ ${sc.data.length}個</div>${btn('copy','コピー')}${btn('save','スマホ本体に保存')}`
++(sc.data.length?`<div class="mu" style="margin-top:8px">埋め込まれているファイル</div>`+sc.data.map((d,i)=>`<div class="trow" style="padding:6px 0"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:.9em">${E(fn)}_${i+1}.${fxExt(d.mime)} <span class="mu">${E(d.mime)} ・ ${fxKb(d.sz)}</span></span>${btn('data','保存',' data-i="'+i+'"')}</div>`).join(''):'')
++(sc.ext.length?`<div class="mu" style="margin-top:8px">外部・参照しているファイル</div>`+sc.ext.map((x,i)=>`<div class="trow" style="padding:6px 0"><span style="min-width:0;word-break:break-all;font-size:.85em">${E(x.k)} ・ ${E(x.u)}${x.rel?' <span style="color:#ff9f0a">(同梱されていません)</span>':''}</span>${btn('url','URLをコピー',' data-i="'+i+'"')}</div>`).join(''):'<div class="mu" style="margin-top:8px">外部ファイルの参照はありません</div>')
++(sc.hosts.length?`<div class="mu" style="margin-top:8px;word-break:break-all">通信先・リンク先ドメイン: ${sc.hosts.map(E).join(', ')}</div>`:'')+'</div>'}
+async function fxCopy(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(x){}a.remove();if(!ok)throw new Error('コピーできません')}}
+function fxSave(n,b){const a=document.createElement('a'),u=URL.createObjectURL(b);a.href=u;a.download=n;a.style.display='none';document.body.append(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},4000)}
+function fxFlash(b,t){const o=b.textContent;b.textContent=t;setTimeout(()=>{b.textContent=o},1300)}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-fxa]');if(!b)return;e.stopPropagation();const d=FXS[b.dataset.k];if(!d)return;const a=b.dataset.fxa,i=+b.dataset.i;
+try{if(a=='copy'){await fxCopy(d.html);fxFlash(b,'コピーしました')}
+else if(a=='save'){fxSave(d.fn+'.html',new Blob([d.html],{type:'text/html'}));fxFlash(b,'保存しました')}
+else if(a=='data'){const x=d.sc.data[i];let bl;if(x.b64){const bin=atob(x.p),u=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)u[j]=bin.charCodeAt(j);bl=new Blob([u],{type:x.mime})}else bl=new Blob([decodeURIComponent(x.p)],{type:x.mime});fxSave(d.fn+'_'+(i+1)+'.'+fxExt(x.mime),bl);fxFlash(b,'保存しました')}
+else if(a=='url'){await fxCopy(d.sc.ext[i].u);fxFlash(b,'コピーしました')}}catch(err){alert('できませんでした: '+err.message)}},true);
+const CALCSRC=()=>$('#calcsrc').textContent.split('<\\/script').join('</script');
+const FXB={6:()=>PHO(),7:()=>CAMD(),10:()=>CALCSRC()};
 
 
 
@@ -3751,8 +3783,8 @@ try{const{data}=await sb.from('phone_apps').select('id,name,subtitle,description
 const oIcon=f=>new Promise(r=>{const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;const s=Math.min(im.width,im.height)||1;c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,128,128);r(c.toDataURL('image/jpeg',.85))};im.onerror=()=>r(null);im.src=rd.result};rd.readAsDataURL(f)});
 document.addEventListener('click',async e=>{const r=e.target.closest('[data-oe]');if(!r||!r.closest('#ofed'))return;const k=r.dataset.oe,bi=k[0]=='b',t=bi?+k.slice(1):0;
 const sv0=bi?((S.bo||{})[t]||{}):(window.OFD||[]).find(x=>x.id==k)||{};const del=bi?!!sv0.del:!!(S.odel&&S.odel[k]);
-const cur=bi?APPX.bcat(t):(sv0.category||'その他'),on=APPX.bOn(bi?'b:'+t:'x:'+k),w=document.createElement('div');w.id='oed';w.innerHTML=`<div><b style="font-size:1.2em">公式アプリの編集</b><br><br><label>名前</label><input type="text" id="oen" value="${E((bi?(sv0.name||BI[t].n):sv0.name)||'')}">${bi?'':`<label>サブタイトル</label><input type="text" id="oes" value="${E(sv0.subtitle||'')}">`}<label>説明</label><textarea id="oed2" rows="3">${E((bi?(sv0.desc||BI[t].d):sv0.description)||'')}</textarea><label>アイコン</label><input type="file" id="oei" accept="image/*" style="margin:4px 0 12px">${bi?'':'<label>HTMLファイルの差し替え</label><input type="file" id="oeh" accept=".html,text/html" style="margin:4px 0 12px">'}<label>カテゴリー</label><select id="oecat" style="width:100%;box-sizing:border-box;background:#2c2c2e;color:#fff;border:0;border-radius:10px;padding:10px;margin:4px 0 12px;font:inherit">${APPX.CATS.map(c=>`<option${c==cur?' selected':''}>${E(c)}</option>`).join('')}</select><label style="opacity:1;font-size:1em;margin:6px 0 12px"><input type="checkbox" id="oerv" ${on?'checked':''}> 評価とレビューを使えるようにする</label><label style="opacity:1;font-size:1em;margin:6px 0 16px"><input type="checkbox" id="oedl" ${del?'checked':''}> ホーム画面の長押しで「アプリを削除」できる</label><button id="oec" style="background:#444;color:#fff">キャンセル</button><button id="oesv" style="background:#0a84ff;color:#fff">保存</button></div>`;PH.append(w);
-$('#oec').onclick=()=>w.remove();
+const cur=bi?APPX.bcat(t):(sv0.category||'その他'),on=APPX.bOn(bi?'b:'+t:'x:'+k),w=document.createElement('div');w.id='oed';w.innerHTML=`<div><b style="font-size:1.2em">公式アプリの編集</b><br><br><label>名前</label><input type="text" id="oen" value="${E((bi?(sv0.name||BI[t].n):sv0.name)||'')}">${bi?'':`<label>サブタイトル</label><input type="text" id="oes" value="${E(sv0.subtitle||'')}">`}<label>説明</label><textarea id="oed2" rows="3">${E((bi?(sv0.desc||BI[t].d):sv0.description)||'')}</textarea><label>アイコン</label><input type="file" id="oei" accept="image/*" style="margin:4px 0 12px">${bi?'':'<label>HTMLファイルの差し替え</label><input type="file" id="oeh" accept=".html,text/html" style="margin:4px 0 12px">'}<label>カテゴリー</label><select id="oecat" style="width:100%;box-sizing:border-box;background:#2c2c2e;color:#fff;border:0;border-radius:10px;padding:10px;margin:4px 0 12px;font:inherit">${APPX.CATS.map(c=>`<option${c==cur?' selected':''}>${E(c)}</option>`).join('')}</select><label style="opacity:1;font-size:1em;margin:6px 0 12px"><input type="checkbox" id="oerv" ${on?'checked':''}> 評価とレビューを使えるようにする</label><label style="opacity:1;font-size:1em;margin:6px 0 16px"><input type="checkbox" id="oedl" ${del?'checked':''}> ホーム画面の長押しで「アプリを削除」できる</label><div id="oefx" style="margin:0 0 14px"><button id="oefb" style="background:#444;color:#fff">ファイルを確認・保存</button></div><button id="oec" style="background:#444;color:#fff">キャンセル</button><button id="oesv" style="background:#0a84ff;color:#fff">保存</button></div>`;PH.append(w);
+$('#oec').onclick=()=>w.remove();$('#oefb').onclick=async()=>{const b=$('#oefb');let html,note;if(bi){const f=FXB[t];if(!f){$('#oefx').innerHTML='<p style="opacity:.8;margin:0">このアプリはスマホ本体に直接組み込まれていて、別のファイルはありません。</p>';return}html=f();note='スマホ本体に組み込まれているファイルです'}else{b.disabled=true;const{data,error}=await sb.from('phone_apps').select('html').eq('id',+k).single();b.disabled=false;if(error||!data)return alert('取得できません: '+(error?error.message:''));html=data.html||''}$('#oefx').innerHTML=fxPanel(bi?((S.bo||{})[t]&&S.bo[t].name||BI[t].n):sv0.name,html,note,1)};
 $('#oesv').onclick=async()=>{const nm=$('#oen').value.trim(),ds=$('#oed2').value.trim(),f=$('#oei').files[0],ic=f?await oIcon(f):null,dl=$('#oedl').checked,cat=$('#oecat').value,rvOn=$('#oerv').checked;
 if(bi){S.bo=S.bo||{};S.bo[t]={...(S.bo[t]||{}),name:nm||BI[t].n,desc:ds,del:dl};if(ic)S.bo[t].icon=ic;boApply();save();renderHome();APPX.saveCfg('b:'+t,cat,rvOn);w.remove();return}
 const id=+k,up={name:nm,subtitle:$('#oes').value.trim(),description:ds,category:cat};if(ic)up.icon=ic;const hf=$('#oeh').files[0];if(hf)up.html=await hf.text();
