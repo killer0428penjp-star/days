@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GameHub</title>
+<style>
+:root{--bg:#fff;--fg:#1b2a4a;--card:#f3f6fb;--ac:#3f8fe8;--mu:#8a9ab5}
+[data-theme=dark]{--bg:#10151f;--fg:#e8edf7;--card:#1b2331;--mu:#7d8ba3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Hiragino Sans",sans-serif}
+.auth,.pg{max-width:460px;margin:0 auto;padding:24px 16px}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid var(--mu);background:var(--card);color:var(--fg);font-size:16px}
+button{font-size:16px;border:0;border-radius:12px;padding:12px;cursor:pointer;color:var(--fg);background:var(--card)}
+.pri{background:var(--ac);color:#fff;width:100%;font-weight:700;margin:6px 0}.pri:disabled{opacity:.4}
+.ghost{width:100%;margin:6px 0}.sm{width:auto;padding:6px 12px;margin:0}
+#c{padding:16px 16px 100px;max-width:560px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);padding-bottom:env(safe-area-inset-bottom);border-top:1px solid #8883}
+nav button{flex:1;border-radius:0;background:none;font-size:12px}nav b{display:block;font-size:22px}nav .on{color:var(--ac)}
+.av{width:140px;height:140px;border-radius:50%;object-fit:cover}.av.s{width:44px;height:44px;margin-right:12px}
+.ctr{text-align:center}
+canvas{display:none;width:160px;height:160px;border-radius:50%;margin:8px auto}
+.li{display:flex;align-items:center;padding:12px;margin:8px 0;background:var(--card);border-radius:12px}
+.li>span,.li>button{margin-left:auto}.li small{display:block;color:var(--mu);font-size:12px}.col{flex-direction:column;align-items:flex-start}
+.mu{color:var(--mu)}.err{color:#e04;min-height:1.2em}
+.accts{display:flex;justify-content:center;gap:16px}.ac{text-align:center;font-size:12px;cursor:pointer}
+.ac img{width:56px;height:56px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 4px}
+.tabs{display:flex;gap:8px}.tabs button{flex:1}.tabs .on{background:var(--ac);color:#fff}
+.row{display:flex;gap:8px;align-items:center}
+.mq{overflow:hidden}.trk{display:flex;width:max-content}.mv{animation:mv 24s linear infinite}
+@keyframes mv{to{transform:translateX(-50%)}}
+.g{width:84px;margin-right:12px;text-align:center;font-size:12px;flex:none;cursor:pointer}
+.gt{width:84px;height:84px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:40px;position:relative;margin-bottom:4px}
+.gt i{position:absolute;top:2px;left:8px;font-size:14px;color:#fff;font-style:normal}
+.grid{display:grid;grid-template-columns:repeat(3,84px);gap:16px 12px}.grid .g{margin:0}
+#sh .bk{position:fixed;inset:0;background:#0006;z-index:5}
+.sd{position:fixed;left:0;right:0;bottom:0;top:12%;background:var(--bg);border-radius:24px 24px 0 0;padding:16px;overflow:auto;z-index:6}
+.x{float:right;cursor:pointer;font-size:22px}
+.hero{height:140px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:64px}
+.sel{padding:8px 14px;margin-left:auto}.sel.on,.on{color:var(--ac)}.sel:disabled{opacity:.4}
+.cpu{width:44px;height:44px;border-radius:50%;background:#2ecc71;display:flex;align-items:center;justify-content:center;margin-right:12px}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 16px;border-radius:20px;opacity:0;transition:.3s;z-index:9;pointer-events:none}
+.back{cursor:pointer;color:var(--ac);padding:4px 0}
+</style></head><body>
+<div id="app"></div><div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/appwrite@16.0.2/dist/iife/sdk.js"></script>
+<script>
+// ===== 設定(ここだけ書き換える) =====
+const CFG={ENDPOINT:'https://nyc.cloud.appwrite.io/v1',PROJECT:'6b11f0cc000d6af9cde2'};
+const DB='gamehub',BK='icons';
+// ====================================
+const {Client,Account,Databases,Storage,Query,ID}=Appwrite;
+const cl=new Client().setEndpoint(CFG.ENDPOINT).setProject(CFG.PROJECT);
+const acc=new Account(cl),db=new Databases(cl),st=new Storage(cl);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEF='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#cfd9df"/><rect x="31" y="21" width="38" height="44" rx="19" fill="#667b8f"/><circle cx="50" cy="122" r="48" fill="#667b8f"/></svg>');
+const app=$('#app');
+let me,prof,tab='lobby',IMG=null,FR=[],SR=[],PK,goBack;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.opacity=1;setTimeout(()=>t.style.opacity=0,2600)};
+const err=e=>toast(e&&e.message?e.message:String(e));
+const ico=p=>p&&p.iconId?String(st.getFileView(BK,p.iconId)):DEF;
+const theme=()=>localStorage.theme||'light';
+document.documentElement.dataset.theme=theme();
+function toggleTheme(){localStorage.theme=theme()=='dark'?'light':'dark';document.documentElement.dataset.theme=theme();settingsView()}
+
+// ---------- 過去3アカウント ----------
+const accts=()=>{try{return JSON.parse(localStorage.accts||'[]')}catch(e){return[]}};
+function saveAcct(thumb){
+  const old=accts().find(x=>x.id===me.$id);
+  const a=accts().filter(x=>x.id!==me.$id);
+  a.unshift({id:me.$id,name:prof.name,thumb:thumb||ico(prof),fb:localStorage.cookieFallback||''});
+  localStorage.accts=JSON.stringify(a.slice(0,3));
+}
+
+// ---------- 認証 ----------
+function authView(mode,msg){
+  mode=mode||'login';
+  const a=accts();
+  app.innerHTML=`<div class="auth"><h1 class="ctr">GameHub</h1>
+  <div class="accts">${a.map((x,i)=>`<div class="ac" onclick="quick(${i})"><img src="${esc(x.thumb||DEF)}">${esc(x.name)}</div>`).join('')}</div>
+  <p class="err ctr">${esc(msg||'')}</p>
+  <input id="em" type="email" placeholder="メールアドレス" autocomplete="email">
+  <input id="pw" type="password" placeholder="パスワード(8文字以上)" autocomplete="current-password">
+  <button class="pri" onclick="doAuth('${mode}')">${mode=='login'?'ログイン':'新規作成'}</button>
+  <button class="ghost" onclick="authView('${mode=='login'?'signup':'login'}')">${mode=='login'?'アカウントを新規作成':'ログインへ戻る'}</button></div>`;
+}
+async function mkSession(e,p){
+  const f=(acc.createEmailPasswordSession||acc.createEmailSession).bind(acc);
+  try{await f(e,p)}catch(x){
+    if(/active/i.test(x.message||'')){await acc.deleteSession('current');await f(e,p)}else throw x;
+  }
+}
+async function doAuth(mode){
+  const e=$('#em').value.trim(),p=$('#pw').value;
+  if(!e||p.length<8)return authView(mode,'メールと8文字以上のパスワードを入力してください');
+  try{
+    localStorage.removeItem('cookieFallback');
+    if(mode=='signup')await acc.create(ID.unique(),e,p);
+    await mkSession(e,p);
+    await boot();
+  }catch(x){authView(mode,x.message)}
+}
+async function quick(i){
+  localStorage.cookieFallback=accts()[i].fb;
+  await boot('セッションの期限が切れました。再ログインしてください');
+}
+function logout(){localStorage.removeItem('cookieFallback');me=prof=null;authView()}
+async function boot(failMsg){
+  if(/YOUR_/.test(CFG.PROJECT+CFG.ENDPOINT)){app.innerHTML='<div class="auth">index.html の CFG に Endpoint と Project ID を設定してください</div>';return}
+  try{me=await acc.get()}catch(e){me=null;return authView('login',failMsg||'')}
+  try{prof=await db.getDocument(DB,'profiles',me.$id)}catch(e){prof=null}
+  if(!prof)return profileForm(true);
+  saveAcct();mainView();
+}
+
+// ---------- プロフィール ----------
+function profileForm(isNew){
+  const p=prof||{};IMG=null;
+  app.innerHTML=`<div class="pg"><h2>${isNew?'プロフィール設定':'プロフィール編集'}</h2>
+  <div class="ctr"><img id="pv" class="av" src="${ico(p)}"><canvas id="cv" width="256" height="256"></canvas></div>
+  <div id="crop" style="display:none" class="mu">拡大<input type="range" id="z" min="1" max="3" step=".01" value="1">左右<input type="range" id="px" min="-1" max="1" step=".01" value="0">上下<input type="range" id="py" min="-1" max="1" step=".01" value="0"></div>
+  <button class="ghost" onclick="$('#fi').click()">写真を選択</button><input type="file" id="fi" accept="image/*" hidden>
+  <input id="nm" placeholder="名前(必須)" maxlength="30" value="${esc(p.name)}">
+  <input id="ag" type="number" placeholder="年齢(任意)" min="0" max="120" value="${p.age==null?'':p.age}">
+  <select id="gd"><option value="">性別(必須)</option>${['男性','女性','その他'].map(g=>`<option ${p.gender==g?'selected':''}>${g}</option>`).join('')}</select>
+  <textarea id="bi" placeholder="説明(任意)" maxlength="500" rows="3">${esc(p.bio)}</textarea>
+  <button class="pri" onclick="saveProf(${isNew})">保存</button>
+  ${isNew?'<button class="ghost" onclick="saveProf(true,true)">アイコンは後で追加</button>':'<button class="ghost" onclick="mainView()">戻る</button>'}</div>`;
+  $('#fi').onchange=e=>{
+    const f=e.target.files[0];if(!f)return;
+    const im=new Image();
+    im.onload=()=>{IMG=im;$('#pv').style.display='none';$('#cv').style.display='block';$('#crop').style.display='block';drawCv()};
+    im.src=URL.createObjectURL(f);
+  };
+  ['z','px','py'].forEach(i=>$('#'+i).oninput=drawCv);
+}
+function drawCv(){
+  const c=$('#cv').getContext('2d'),w=IMG.width,h=IMG.height,s=Math.min(w,h)/+$('#z').value;
+  c.drawImage(IMG,(w-s)/2*(1+ +$('#px').value),(h-s)/2*(1+ +$('#py').value),s,s,0,0,256,256);
+}
+async function saveProf(isNew,skip){
+  const name=$('#nm').value.trim(),gender=$('#gd').value;
+  if(!name||!gender)return toast('名前と性別は必須です');
+  if(isNew&&!IMG&&!skip)return toast('アイコンを選ぶか「後で追加」を押してください');
+  try{
+    let iconId=(prof&&prof.iconId)||'',thumb;
+    if(IMG){
+      const b=await new Promise(r=>$('#cv').toBlob(r,'image/jpeg',.85));
+      const f=await st.createFile(BK,ID.unique(),new File([b],'icon.jpg',{type:'image/jpeg'}));
+      if(iconId)st.deleteFile(BK,iconId).catch(()=>{});
+      iconId=f.$id;
+      const t=document.createElement('canvas');t.width=t.height=64;
+      t.getContext('2d').drawImage($('#cv'),0,0,64,64);thumb=t.toDataURL('image/jpeg',.7);
+    }
+    const ag=$('#ag').value;
+    const data={name,nameLower:name.toLowerCase(),gender,bio:$('#bi').value,iconId,age:ag===''?null:+ag};
+    prof=prof?await db.updateDocument(DB,'profiles',me.$id,data):await db.createDocument(DB,'profiles',me.$id,data);
+    IMG=null;saveAcct(thumb);mainView();
+  }catch(e){err(e)}
+}
+function profView(p,own){
+  goBack=own?()=>mainView('settings'):()=>friendsView('list');
+  $('#c').innerHTML=`<div class="back" onclick="goBack()">‹ 戻る</div>
+  <div class="ctr"><img class="av" src="${ico(p)}"></div><h2 class="ctr">${esc(p.name)}</h2>
+  <div class="li">年齢<span>${p.age==null?'未設定':esc(p.age)}</span></div>
+  <div class="li">性別<span>${esc(p.gender)}</span></div>
+  <div class="li col">説明<span style="margin:6px 0 0">${esc(p.bio)||'なし'}</span></div>
+  ${own?'<button class="pri" onclick="profileForm(false)">編集</button>':''}`;
+}
+
+// ---------- メイン ----------
+function mainView(t){
+  if(t)tab=t;
+  app.innerHTML=`<div id="c"></div><nav>${[['settings','⚙️','設定'],['lobby','🏠','ロビー'],['call','📞','通話']].map(([k,i,n])=>
+    `<button class="${tab==k?'on':''}" onclick="${k=='call'?"toast('通話は準備中です')":`mainView('${k}')`}"><b>${i}</b>${n}</button>`).join('')}</nav>`;
+  (tab=='settings'?settingsView:lobbyView)();
+}
+function settingsView(){
+  $('#c').innerHTML=`<h2>設定</h2>
+  <div class="li" onclick="profView(prof,true)"><img class="av s" src="${ico(prof)}"><div>${esc(prof.name)}<small>プロフィール</small></div></div>
+  <div class="li" onclick="friendsView('list')">👥&nbsp;フレンド</div>
+  <div class="li" onclick="toggleTheme()">🌓&nbsp;ダークモード<span>${theme()=='dark'?'ダーク':'ホワイト'}</span></div>
+  <div class="li" onclick="logout()">🚪&nbsp;ログアウト</div>`;
+}
+
+// ---------- フレンド ----------
+async function names(ids){
+  ids=[...new Set(ids)];if(!ids.length)return{};
+  const r=await db.listDocuments(DB,'profiles',[Query.equal('$id',ids),Query.limit(100)]);
+  return Object.fromEntries(r.documents.map(d=>[d.$id,d]));
+}
+async function getFriends(){
+  const q=k=>db.listDocuments(DB,'friends',[Query.equal(k,[me.$id]),Query.limit(100)]);
+  const [a,b]=await Promise.all([q('fromId'),q('toId')]);
+  const ids=[...a.documents.filter(d=>d.status=='accepted').map(d=>d.toId),...b.documents.filter(d=>d.status=='accepted').map(d=>d.fromId)];
+  const m=await names(ids);return ids.map(i=>m[i]).filter(Boolean);
+}
+async function friendsView(t){
+  $('#c').innerHTML=`<div class="back" onclick="mainView('settings')">‹ 設定</div><h2>フレンド</h2>
+  <div class="tabs">${[['list','一覧'],['req','申請'],['ok','承認']].map(([k,n])=>`<button class="${t==k?'on':''}" onclick="friendsView('${k}')">${n}</button>`).join('')}</div>
+  <div id="fb" class="mu">読み込み中…</div>`;
+  try{await({list:fList,req:fReq,ok:fOk})[t]()}catch(e){err(e)}
+}
+async function fList(){
+  FR=await getFriends();
+  $('#fb').innerHTML=FR.length?FR.map((p,i)=>`<div class="li" onclick="profView(FR[${i}],false)">${esc(p.name)}</div>`).join(''):'フレンドはまだいません';
+}
+async function fReq(){
+  $('#fb').innerHTML=`<div class="row"><input id="sq" placeholder="名前で検索(完全一致)"><button class="pri sm" onclick="fSearch()">検索</button></div><div id="sr"></div><h3>申請中</h3><div id="sent"></div>`;
+  const r=await db.listDocuments(DB,'friends',[Query.equal('fromId',[me.$id]),Query.limit(100)]);
+  const l=r.documents.filter(d=>d.status=='pending'),m=await names(l.map(d=>d.toId));
+  $('#sent').innerHTML=l.map(d=>`<div class="li">${esc(m[d.toId]?m[d.toId].name:'?')}<span class="mu">申請中</span></div>`).join('')||'<span class="mu">なし</span>';
+}
+async function fSearch(){
+  const q=$('#sq').value.trim().toLowerCase();if(!q)return;
+  try{
+    const r=await db.listDocuments(DB,'profiles',[Query.equal('nameLower',[q]),Query.limit(20)]);
+    SR=r.documents.filter(p=>p.$id!==me.$id);
+    $('#sr').innerHTML=SR.map((p,i)=>`<div class="li"><img class="av s" src="${ico(p)}">${esc(p.name)}<button class="pri sm" onclick="fSend(${i})">申請</button></div>`).join('')||'<p class="mu">見つかりません</p>';
+  }catch(e){err(e)}
+}
+async function fSend(i){
+  const p=SR[i];
+  try{
+    const ex=await Promise.all([[me.$id,p.$id],[p.$id,me.$id]].map(([f,t])=>
+      db.listDocuments(DB,'friends',[Query.equal('fromId',[f]),Query.equal('toId',[t]),Query.limit(1)])));
+    if(ex.some(r=>r.total))return toast('すでに申請済み、またはフレンドです');
+    await db.createDocument(DB,'friends',ID.unique(),{fromId:me.$id,toId:p.$id,status:'pending'});
+    toast('申請しました');friendsView('req');
+  }catch(e){err(e)}
+}
+async function fOk(){
+  const r=await db.listDocuments(DB,'friends',[Query.equal('toId',[me.$id]),Query.limit(100)]);
+  const l=r.documents.filter(d=>d.status=='pending'),m=await names(l.map(d=>d.fromId));
+  $('#fb').innerHTML=l.map(d=>`<div class="li">${esc(m[d.fromId]?m[d.fromId].name:'?')}<span><button class="pri sm" onclick="fAns('${d.$id}',1)">承認</button> <button class="sm" onclick="fAns('${d.$id}',0)">拒否</button></span></div>`).join('')||'承認待ちはありません';
+}
+async function fAns(id,ok){
+  try{ok?await db.updateDocument(DB,'friends',id,{status:'accepted'}):await db.deleteDocument(DB,'friends',id);friendsView('ok')}catch(e){err(e)}
+}
+
+// ---------- ロビー ----------
+const GAMES=[
+ {id:'chinchiro',n:'チンチロ',e:'🎲',c:'#c0392b',min:1,max:6,cpu:1,d:'サイコロ3つで役を競う。親子制で勝負!'},
+ {id:'daifugo',n:'大富豪',e:'🃏',c:'#16335f',min:2,max:6,cpu:0,d:'状況を見定め勝利を掴もう！強いカードも革命で弱くなる！？'},
+ {id:'othello',n:'オセロ',e:'⚫',c:'#1e7a46',min:2,max:2,cpu:0,d:'石を挟んでひっくり返し、多く取った方が勝ち。'},
+ {id:'daruma',n:'だるま落とし',e:'🔨',c:'#d35400',min:1,max:1,cpu:0,d:'ハンマーの力加減で段を飛ばそう。強すぎると崩れる！(無限)'}];
+const G=id=>GAMES.find(g=>g.id==id);
+const mq=a=>`<div class="trk${a.length>3?' mv':''}">${a.join('')}${a.length>3?a.join(''):''}</div>`;
+const gcard=(g,extra,sub)=>`<div class="g" onclick="gameView('${g.id}')"><div class="gt" style="background:${g.c}">${g.e}${extra||''}</div>${g.n}${sub||''}</div>`;
+async function lobbyView(){
+  $('#c').innerHTML=`<h2>ロビー</h2><h3>プレイ履歴</h3><div id="hs" class="mq mu">読み込み中…</div>
+  <h3>人気ランキング</h3><div id="rk" class="mq mu">読み込み中…</div><h3>ゲーム</h3>
+  <div class="grid">${GAMES.map(g=>gcard(g)).join('')}</div>`;
+  try{
+    const [h,...c]=await Promise.all([
+      db.listDocuments(DB,'plays',[Query.equal('userId',[me.$id]),Query.orderDesc('$createdAt'),Query.limit(10)]),
+      ...GAMES.map(g=>db.listDocuments(DB,'plays',[Query.equal('game',[g.id]),Query.limit(1)]))]);
+    const hs=h.documents.filter(d=>G(d.game));
+    $('#hs').innerHTML=hs.length?mq(hs.map(d=>gcard(G(d.game)))):'まだ履歴がありません';
+    const rk=GAMES.map((g,i)=>({g,t:c[i].total})).sort((a,b)=>b.t-a.t);
+    $('#rk').innerHTML=mq(rk.map((r,i)=>gcard(r.g,`<i>${i+1}</i>`,`<br><small class="mu">${r.t}回</small>`)));
+  }catch(e){err(e)}
+}
+
+// ---------- ゲーム詳細・参加者選択 ----------
+function sheet(h){
+  let s=$('#sh');
+  if(h===undefined){if(s)s.remove();return}
+  if(!s){s=document.createElement('div');s.id='sh';document.body.append(s)}
+  s.innerHTML=`<div class="bk" onclick="sheet()"></div><div class="sd"><span class="x" onclick="sheet()">✕</span>${h}</div>`;
+}
+const rng=g=>g.min==g.max?g.min:g.min+'〜'+g.max;
+function gameView(id){
+  const g=G(id);
+  sheet(`<div class="hero" style="background:${g.c}">${g.e}</div><h2 class="ctr">${g.n}</h2>
+  <p class="ctr mu">👤 ${rng(g)}人</p><p>${g.d}</p>
+  <button class="pri" onclick="pickView('${id}')">→ 参加者選択</button>`);
+}
+async function pickView(id){
+  const g=G(id);let fr=[];
+  if(g.max>1){try{fr=await getFriends()}catch(e){err(e)}}
+  PK={g,fr,s:new Set(),c:new Set()};pickR();
+}
+const tg=(on,f,dis)=>`<button class="sel${on?' on':''}" ${dis&&!on?'disabled':''} onclick="${f}">${on?'✔ 選択中':'選択'}</button>`;
+function pickR(){
+  const {g,fr,s,c}=PK,n=1+s.size+c.size,ok=n>=g.min&&n<=g.max;
+  const slots=g.cpu?Array.from({length:g.max-1},(_,i)=>i+1):[];
+  sheet(`<h3>参加者を選択（${n}人）</h3><p class="mu">参加可能人数：${rng(g)}人</p>
+  <div class="li"><img class="av s" src="${ico(prof)}">${esc(prof.name)}<span class="on">✔ 選択中</span></div>
+  ${fr.map((p,i)=>`<div class="li"><img class="av s" src="${ico(p)}">${esc(p.name)}${tg(s.has(p.$id),'ts('+i+')',c.size>0||n>=g.max)}</div>`).join('')}
+  ${slots.map(k=>`<div class="li"><div class="cpu">🤖</div><div>CPU${k}<small>フレンドと一緒に選択はできません</small></div>${tg(c.has(k),'tc('+k+')',s.size>0||n>=g.max)}</div>`).join('')}
+  <button class="pri" ${ok?'':'disabled'} onclick="startGame()">プレイ</button>`);
+}
+function ts(i){const id=PK.fr[i].$id;PK.s.has(id)?PK.s.delete(id):PK.s.add(id);pickR()}
+function tc(k){PK.c.has(k)?PK.c.delete(k):PK.c.add(k);pickR()}
+function startGame(){toast('ゲーム本体は第2弾で実装します')}
+
+boot();
+</script></body></html>
