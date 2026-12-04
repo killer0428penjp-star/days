@@ -841,7 +841,7 @@ input{font:inherit;color:inherit;border:0;background:none;outline:0}
 .mnu hr{border:0;border-top:7px solid rgba(255,255,255,.07)}
 #more,#done{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.4);display:grid;place-items:center;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 #more svg{width:20px;height:20px;fill:#fff}#done{display:none}#done svg{width:20px;height:20px;stroke:#fff;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}.ed #more{display:none}.ed #done{display:grid}
-#pvc{position:absolute;inset:0}#pvc .pg{width:100%;height:100%;flex:none}
+#pvc{position:absolute;inset:0}.mverr{position:absolute;left:0;right:0;top:44%;text-align:center;color:#556;font-size:13px;line-height:1.6;padding:0 20px;z-index:2}#pvc .pg{width:100%;height:100%;flex:none}
 #prev{background:#000;transform:translateY(100%);border-radius:44px 44px 0 0;overflow:hidden}#prev.on{transform:none}
 #prev .pb{position:absolute;top:calc(var(--st) - 4px);z-index:6;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 #prev .pb svg{width:20px;height:20px;stroke:#fff;stroke-width:2.2;fill:none;stroke-linecap:round}#pvx{left:14px}#pva{right:14px;background:#2b7cf0}
@@ -1065,20 +1065,26 @@ const pages=$('#pages'),dots=$('#dots'),lb=$('#lb'),sh=$('#sh'),bk=$('#bk');
 const ld={};            // key -> data
 let cur=Math.min(W.cur||0,W.locs.length-1),prevLoc=null,prevD=null,mapv=null;
 /* ---------- タイル地図 ---------- */
+const BASES=[{u:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',s:'abcd',mz:18},{u:'https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',s:'a',mz:18},{u:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',s:'a',mz:19},{u:'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',s:'a',mz:16}];
+let BP=(+localStorage.getItem('wxbp')||0)%BASES.length;
+function baseErr(p){const B=BASES[p];B.err=(B.err||0)+1;if(p!=BP||B.ok||B.err<2)return;
+ if(BP<BASES.length-1){BP++;try{localStorage.setItem('wxbp',BP)}catch(e){}TM.all.forEach(m=>{if(m.el.isConnected)m.reset();else TM.all.delete(m)})}else TM.all.forEach(m=>{if(m.el.isConnected)m.fail()})}
 class TM{
  constructor(el,o){this.el=el;this.lat=o.lat;this.lon=o.lon;this.z=o.z;this.layers=[];this.tiles=new Map();this.pins=[];this.mn=o.mn||3;this.mx=o.mx||10;
-  this.root=document.createElement('div');this.root.className='tl';el.prepend(this.root);if(o.i)this.bind();this.draw()}
+  this.root=document.createElement('div');this.root.className='tl';el.prepend(this.root);TM.all.add(this);if(o.i)this.bind();this.draw()}
+ reset(){this.tiles.forEach(i=>i.remove());this.tiles.clear();const e=this.el.querySelector('.mverr');if(e)e.remove();this.draw()}
+ fail(){if(!this.el.querySelector('.mverr')){const d=document.createElement('div');d.className='mverr';d.textContent='地図を読み込めません。ネットワーク接続を確認してください。';this.el.append(d)}}
  px(lat,lon,z){const n=256*2**z,s=Math.sin(lat*Math.PI/180);return[(lon+180)/360*n,(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n]}
  ll(x,y,z){const n=256*2**z;return[Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI,x/n*360-180]}
  draw(){
   const w=this.el.clientWidth,h=this.el.clientHeight;if(!w||!h)return;
-  const z=this.z,Zb=Math.round(z),want=new Set(),specs=[{k:'b',u:'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png',o:1,mz:18},...this.layers];
+  const z=this.z,Zb=Math.round(z),want=new Set(),B=BASES[BP],specs=[{k:'b'+BP,b:1,u:B.u,s:B.s,o:1,mz:B.mz},...this.layers];
   for(const L of specs){
    const Z=Math.min(Zb,L.mz||18),sc=2**(z-Z),[cx,cy]=this.px(this.lat,this.lon,Z),hw=w/2/sc,hh=h/2/sc,n=2**Z;
    const x0=Math.floor((cx-hw)/256),x1=Math.floor((cx+hw)/256),y0=Math.max(0,Math.floor((cy-hh)/256)),y1=Math.min(n-1,Math.floor((cy+hh)/256));
    for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){
     const k=L.k+Z+'/'+x+'/'+y;want.add(k);let im=this.tiles.get(k);
-    if(!im){im=new Image();im.draggable=false;im.decoding='async';im.style.opacity=L.o;im.onerror=()=>{im.style.visibility='hidden'};im.src=L.u.replace('{s}','abc'[(x+y)&1]).replace('{z}',Z).replace('{x}',((x%n)+n)%n).replace('{y}',y);im.style.zIndex=L.k=='b'?0:1;this.root.append(im);this.tiles.set(k,im)}
+    if(!im){im=new Image();im.draggable=false;im.decoding='async';im.style.opacity=L.o;im.onload=()=>{if(L.b)B.ok=1};im.onerror=()=>{im.style.visibility='hidden';if(L.b)baseErr(BP)};const sv=L.s||'a';im.src=L.u.replace('{s}',sv[(x+y)%sv.length]).replace('{z}',Z).replace('{x}',((x%n)+n)%n).replace('{y}',y);im.style.zIndex=L.k=='b'?0:1;this.root.append(im);this.tiles.set(k,im)}
     im.style.transform=`translate(${w/2+(x*256-cx)*sc}px,${h/2+(y*256-cy)*sc}px) scale(${sc})`}}
   for(const[k,im]of this.tiles)if(!want.has(k)){im.remove();this.tiles.delete(k)}
   const[cx,cy]=this.px(this.lat,this.lon,z);this.pins.forEach(p=>{const[px,py]=this.px(p.lat,p.lon,z);p.el.style.left=w/2+(px-cx)+'px';p.el.style.top=h/2+(py-cy)+'px'})}
@@ -1097,15 +1103,26 @@ class TM{
   el.addEventListener('wheel',e=>{e.preventDefault();const r=el.getBoundingClientRect();this.zoom(-e.deltaY/400,e.clientX-r.left,e.clientY-r.top)},{passive:false});
   el.addEventListener('dblclick',e=>{const r=el.getBoundingClientRect();this.zoom(1,e.clientX-r.left,e.clientY-r.top)})}
 }
-/* RainViewer */
-let RV=null;
-async function rv(){if(RV&&Date.now()-RV.t<3e5)return RV;const j=await J('https://api.rainviewer.com/public/weather-maps.json');
- RV={t:Date.now(),host:j.host||'https://tilecache.rainviewer.com',radar:[...(j.radar&&j.radar.past||[]),...(j.radar&&j.radar.nowcast||[])],sat:(j.satellite&&j.satellite.infrared)||[]};return RV}
-const rvLayer=(fr,typ)=>({k:'r'+typ+fr.time+'/',u:`${RV.host}${fr.path}/256/{z}/{x}/{y}/${typ=='sat'?'0/0_0':'2/1_1'}.png`,o:typ=='sat'?.8:.75,mz:7});
+TM.all=new Set();
+/* 降水レーダー: 日本は気象庁、それ以外・予備はRainViewer */
+const RV={};
+const JP=(la,lo)=>la>20&&la<47&&lo>122&&lo<148,jt=s=>Date.UTC(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6,8),+s.slice(8,10),+s.slice(10,12),+s.slice(12,14));
+async function rv(l){
+ const jp=!!l&&JP(l.lat,l.lon),k=jp?'jp':'gl';if(RV[k]&&Date.now()-RV[k].t<3e5)return RV[k];
+ let radar=[],sat=[];
+ if(jp){try{const[a,b]=await Promise.all([J('https://www.jma.go.jp/bosai/jmatile/data/nowc/targetTimes_N1.json'),J('https://www.jma.go.jp/bosai/jmatile/data/nowc/targetTimes_N2.json')]);const seen={};
+  radar=[...a,...b].filter(x=>x&&x.validtime&&x.basetime&&!seen[x.validtime]&&(seen[x.validtime]=1)).map(x=>({ms:jt(x.validtime),u:`https://www.jma.go.jp/bosai/jmatile/data/nowc/${x.basetime}/none/${x.validtime}/surface/hrpns/{z}/{x}/{y}.png`,mz:10,o:.82,id:'j'+x.validtime})).sort((p,q)=>p.ms-q.ms)}catch(e){radar=[]}}
+ try{const j=await J('https://api.rainviewer.com/public/weather-maps.json'),host=j.host||'https://tilecache.rainviewer.com';
+  const mk=(f,t)=>({ms:f.time*1e3,u:`${host}${f.path}/256/{z}/{x}/{y}/${t=='sat'?'0/0_0':'2/1_1'}.png`,mz:7,o:t=='sat'?.8:.75,id:t+f.time});
+  if(!radar.length)radar=[...(j.radar&&j.radar.past||[]),...(j.radar&&j.radar.nowcast||[])].map(f=>mk(f,'r'));
+  sat=((j.satellite&&j.satellite.infrared)||[]).map(f=>mk(f,'sat'))}catch(e){}
+ if(!radar.length&&!sat.length)throw new Error('rv');
+ return RV[k]={t:Date.now(),radar,sat}}
+const rvLayer=f=>({k:'r'+f.id+'/',u:f.u,o:f.o,mz:f.mz});
 /* ---------- ページ ---------- */
 function mkPin(l,D){const I=info(D);const p=document.createElement('div');p.className='pin';p.innerHTML=T(I.tmp)+ico(I.w.k,18);return p}
 function initMini(pg){$$('.mm:not(.in)',pg).forEach(m=>{m.classList.add('in');const lat=+m.dataset.lat,lon=+m.dataset.lon,t=new TM(m,{lat,lon,z:4.6});const p=document.createElement('div');p.className='pin';p.style.cssText='width:24px;height:24px;margin:-12px 0 0 -12px;font-size:12px;line-height:24px';p.textContent=m.dataset.t;m.append(p);t.pins.push({lat,lon,el:p});t.draw();
-  rv().then(()=>{if(RV.radar.length){const fr=RV.radar[Math.max(0,RV.radar.length-1-(RV.radar.filter(f=>f.time>Date.now()/1e3).length))];t.layers=[rvLayer(fr,'radar')];t.draw()}}).catch(()=>{})})}
+  rv({lat,lon}).then(R=>{const o=R.radar.filter(f=>f.ms<=Date.now()+60e3),f=o[o.length-1]||R.radar[0];if(f){t.layers=[rvLayer(f)];t.draw()}}).catch(()=>{})})}
 function bindPage(pg,l){
  const sc=$('.sc',pg);if(!sc)return;const hero=$('.hero',pg);
  sc.addEventListener('scroll',()=>{sc.classList.toggle('m',sc.scrollTop>4);pg.classList.toggle('hs',sc.scrollTop>(hero?hero.offsetHeight-150:80))},{passive:true});
@@ -1184,10 +1201,14 @@ q.addEventListener('keydown',e=>{if(e.key=='Enter'){clearTimeout(qt);const s=q.v
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let sres=[];
 async function search(s){const id=++qs;res.innerHTML='<div class="em">検索中…</div>';
- try{const j=await J(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(s)}&count=8&language=ja&format=json`);if(id!=qs)return;sres=(j.results||[]);
-  res.innerHTML=sres.length?sres.map((r,i)=>{const nm=esc(r.name),a=[r.admin1,r.country].filter(x=>x&&x!=r.name).join(' ');const m=nm.toLowerCase().indexOf(esc(s).toLowerCase());return`<div data-i="${i}">${m==0?`<b>${nm.slice(0,s.length)}</b>${nm.slice(s.length)}`:`<b>${nm}</b>`} ${esc(a)}</div>`}).join(''):'<div class="em">結果なし</div>'}
+ try{const j=await J(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(s)}&count=20&language=ja&format=json`);if(id!=qs)return;
+  const seen=[],out=[];(j.results||[]).slice().sort((a,b)=>(b.population||0)-(a.population||0)).forEach(r=>{if(r.latitude==null)return;if(seen.some(x=>x.name==r.name&&x.admin1==r.admin1&&Math.abs(x.latitude-r.latitude)<.08&&Math.abs(x.longitude-r.longitude)<.08))return;seen.push(r);out.push(r)});
+  sres=out.slice(0,10);
+  res.innerHTML=sres.length?sres.map((r,i)=>{const nm=esc(r.name),a=[r.admin2&&r.admin2!=r.name?r.admin2:'',r.admin1&&r.admin1!=r.name?r.admin1:'',r.country_code&&r.country_code!='JP'?r.country:''].filter(Boolean).join(' ');const m=nm.toLowerCase().indexOf(esc(s).toLowerCase());return`<div data-i="${i}">${m==0?`<b>${nm.slice(0,s.length)}</b>${nm.slice(s.length)}`:`<b>${nm}</b>`} <span style="opacity:.7">${esc(a)}</span></div>`}).join(''):'<div class="em">結果なし</div>'}
  catch(e){if(id==qs)res.innerHTML='<div class="em">検索できません。ネットワークを確認してください。</div>'}}
-res.addEventListener('click',e=>{const d=e.target.closest('[data-i]');if(!d)return;const r=sres[+d.dataset.i];if(!r)return;q.blur();openPrev({id:'p'+Date.now(),name:r.name,sub:'',lat:r.latitude,lon:r.longitude})});
+res.addEventListener('click',e=>{const d=e.target.closest('[data-i]');if(!d)return;const r=sres[+d.dataset.i];if(!r)return;q.blur();
+ const dup=sres.some(x=>x!==r&&x.name==r.name)||W.locs.some(x=>x.name==r.name);
+ openPrev({id:'p'+Date.now(),name:r.name,sub:dup?(r.admin1||r.country||''):'',lat:r.latitude,lon:r.longitude})});
 const pvc=$('#pvc'),pv=$('#prev');
 async function openPrev(l){prevLoc=l;pvc.innerHTML=`<div class="pg" style="height:100%">${pageHTML(l,null)}</div>`;pv.classList.add('on');
  try{const D=await load(l);ld[key(l)]=D;prevD=D;const pg=pvc.firstChild;pg.innerHTML=pageHTML(l,D);bindPage(pg,l);initMini(pg)}catch(e){pvc.firstChild.innerHTML=`<div class="sky" style="background:${SKY.cloud[0]}"></div><div class="er">天気データを取得できません。</div>`}}
@@ -1196,16 +1217,17 @@ $('#pva').onclick=()=>{if(!prevLoc)return;if(W.locs.some(x=>key(x)==key(prevLoc)
  W.locs.push(prevLoc);save();pv.classList.remove('on');closeSearch();buildPages();listR();fetchAll();setTimeout(()=>{lb.scrollTop=lb.scrollHeight},50)};
 /* ---------- マップ ---------- */
 const mv=$('#mv'),mvEl=$('#mapv');let fr=[],fi=0,pl=0,ptm=0,rng=12,typ='radar',mpin=null;
-function frames(){if(!RV)return[];const all=(typ=='sat'?RV.sat:RV.radar).map(f=>({...f,ms:f.time*1e3})),now=Date.now();const w=rng*3600e3;return all.filter(f=>Math.abs(f.ms-now)<=w).length?all.filter(f=>Math.abs(f.ms-now)<=w):all}
+let RVc=null;
+function frames(){if(!RVc)return[];const all=(typ=='sat'?RVc.sat:RVc.radar),now=Date.now();const w=rng*3600e3;return all.filter(f=>Math.abs(f.ms-now)<=w).length?all.filter(f=>Math.abs(f.ms-now)<=w):all}
 const fmtD=ms=>{const d=new Date(ms+((ldoff())||0)*1000);return`${d.getUTCFullYear()}年${d.getUTCMonth()+1}月${d.getUTCDate()}日 ${WD2[d.getUTCDay()]}曜日`},WD2='日月火水木金土';
 const ldoff=()=>{const D=ld[key(W.locs[cur]||{lat:0,lon:0})];return D?D.off:9*3600};
-function showFrame(){const f=fr[fi];if(!f||!mapv)return;mapv.layers=[rvLayer(f,typ=='sat'?'sat':'radar')];mapv.draw();$('#mdt').textContent=fmtD(f.ms);const n=fr.length;$('#tfi').style.width=n>1?(fi/(n-1)*100)+'%':'100%'}
+function showFrame(){const f=fr[fi];if(!f||!mapv)return;mapv.layers=[rvLayer(f)];mapv.draw();$('#mdt').textContent=fmtD(f.ms);const n=fr.length;$('#tfi').style.width=n>1?(fi/(n-1)*100)+'%':'100%'}
 function ticks(){const n=fr.length;if(n<2){$('#tks').innerHTML='';return}const t0=fr[0].ms,t1=fr[n-1].ms,sp=t1-t0,off=ldoff()*1000,out=[],H=36e5;
  const place=(ms,lb)=>{const f=(ms-t0)/sp*100;if(f<2||f>98)return;out.push(`<span style="left:${f}%">${lb}</span>`)};
  let step=sp>8*H?2:1;for(let t=Math.ceil((t0+off)/H)*H-off;t<=t1;t+=H){const hr=new Date(t+off).getUTCHours();if(hr%step==0&&Math.abs(t-Date.now())>H*.6)place(t,hr+'時')}
  place(Date.now(),'現在');$('#tks').innerHTML=out.join('')}
 function setPlay(v){pl=v;clearInterval(ptm);$('#mpp').innerHTML=v?'<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>':'<svg viewBox="0 0 24 24"><path d="M7 4.500v15l12-7.500z"/></svg>';if(v)ptm=setInterval(()=>{fi=(fi+1)%Math.max(fr.length,1);showFrame()},700)}
-async function loadFrames(){try{await rv();fr=frames();let near=0,nd=1e18;fr.forEach((f,i)=>{const d=Math.abs(f.ms-Date.now());if(d<nd){nd=d;near=i}});fi=near;ticks();showFrame()}catch(e){toast('レーダー画像を取得できません')}}
+async function loadFrames(){try{RVc=await rv(W.locs[cur]);fr=frames();let near=0,nd=1e18;fr.forEach((f,i)=>{const d=Math.abs(f.ms-Date.now());if(d<nd){nd=d;near=i}});fi=near;ticks();showFrame()}catch(e){toast('レーダー画像を取得できません')}}
 function openMap(){const l=W.locs[cur];if(!l)return;mvEl.classList.add('on');listEl.classList.remove('on');
  requestAnimationFrame(()=>{mv.innerHTML='';mapv=new TM(mv,{lat:l.lat,lon:l.lon,z:4.6,i:1,mn:3,mx:10});const D=ld[key(l)];if(D){mpin=mkPin(l,D);mv.append(mpin);mapv.pins.push({lat:l.lat,lon:l.lon,el:mpin});mapv.draw()}loadFrames();setPlay(0)})}
 function closeMap(){mvEl.classList.remove('on');setPlay(0);$('#mlay').classList.remove('on')}
