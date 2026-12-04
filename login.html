@@ -34,10 +34,15 @@ async function make(label,fn){
 const PERM=['create("users")','read("users")','update("users")','delete("users")'];
 // [型,名前,サイズ,必須]
 const SCHEMA={
-  profiles:{cols:[['s','name',30,1],['s','nameLower',30,1],['i','age',0,0],['s','gender',10,1],['s','bio',500,0],['s','iconId',40,0]],idx:[['nameLower']]},
+  profiles:{cols:[['s','name',30,1],['s','nameLower',30,1],['i','age',0,0],['s','gender',10,1],['s','bio',500,0],['s','iconId',40,0],['s','lastSeen',30,0]],idx:[['nameLower']]},
   friends:{cols:[['s','fromId',40,1],['s','toId',40,1],['s','status',10,1]],idx:[['fromId'],['toId']]},
   rooms:{cols:[['s','game',20,1],['s','hostId',40,1],['s','status',10,1],['s','data',20000,0]],idx:[['game']]},
-  plays:{cols:[['s','userId',40,1],['s','game',20,1]],idx:[['game'],['userId']]}
+  plays:{cols:[['s','userId',40,1],['s','game',20,1]],idx:[['game'],['userId']]},
+  groups:{cols:[['s','name',40,1],['s','type',10,1],['s','ownerId',40,1]],idx:[['type'],['ownerId']]},
+  gm:{cols:[['s','groupId',40,1],['s','userId',40,1]],idx:[['groupId'],['userId']]},
+  msgs:{cols:[['s','roomId',40,1],['s','userId',40,1],['s','text',500,1]],idx:[['roomId']]},
+  sigs:{cols:[['s','roomId',40,1],['s','fromId',40,1],['s','toId',40,1],['s','kind',10,1],['s','data',9000,1]],idx:[['roomId']]},
+  presence:{cols:[['s','roomId',40,1],['s','userId',40,1],['s','t',20,1]],idx:[['roomId']]}
 };
 async function run(){
   EP=$('ep').value.trim().replace(/\/$/,'');PID=$('pid').value.trim();KEY=$('key').value.trim();
