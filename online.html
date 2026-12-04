@@ -56,6 +56,16 @@ nav button{flex:1;border:0;background:none;font-size:11px;padding:8px 0;border-r
 .pc em{position:absolute;top:-8px;right:-4px;background:#fbbf24;color:#000;border-radius:10px;padding:0 8px;font-style:normal;font-size:12px}
 #dc{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;font-size:88px;line-height:1}#dc.sk span{animation:rk .16s infinite}@keyframes rk{50%{transform:rotate(18deg) translateY(-8px)}}
 #rl{text-align:center;font-size:28px;font-weight:800;min-height:36px;color:#fde68a}#ms{text-align:center;min-height:42px;opacity:.9}
+
+.fst{display:flex;gap:14px;overflow-x:auto;padding:4px 0}.fp{flex:none;width:72px;text-align:center;font-size:12px}.fp img{width:62px;height:62px;border-radius:50%;object-fit:cover;border:3px solid transparent;box-shadow:var(--sh)}.fp.on img{border-color:#22c55e}.fp b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}.fp small{color:var(--mu)}.fp.on small{color:#22c55e;font-weight:700}
+#rm{position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));background-image:radial-gradient(700px 400px at 50% 0,#5b6cff2e,transparent)}
+.rh{display:flex;align-items:center;gap:10px}.rh button{width:44px;height:44px;border-radius:50%;padding:0;color:#e11d48;font-size:20px}.rh b{flex:1;background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:11px 16px}
+#rp{flex:1;display:flex;flex-wrap:wrap;gap:22px;align-content:center;justify-content:center;overflow:auto;padding:10px}.pp{text-align:center;font-size:13px;font-weight:700}.pp img{width:92px;height:92px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 6px;box-shadow:var(--sh)}
+#mh{color:var(--mu);font-size:13px;padding:6px 4px;cursor:pointer}#ml{max-height:34vh;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:10px}#ml.hd{display:none}
+.mg{display:flex;gap:8px;margin:6px 0;align-items:flex-start}.mg img{width:28px;height:28px;border-radius:50%;object-fit:cover}.mg small{display:block;color:var(--mu);font-size:11px}.sy{color:var(--mu);font-size:12px;margin:6px 0}
+.rb{display:flex;gap:8px;margin-top:10px;align-items:center}.rb input{margin:0;flex:1}.rb button{padding:12px 14px}.rb .mon{background:#22c55e;color:#fff}
+.gb{display:flex;align-items:center;gap:12px;padding:12px;margin:8px 0;background:var(--card);border:1px solid var(--bd);border-radius:18px;cursor:pointer}.gb .ge{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#5b6cff33,#22b8e833);display:flex;align-items:center;justify-content:center;font-size:26px}.gb small{display:block;color:var(--mu)}
+.nc{display:flex;gap:12px;align-items:center;padding:16px;margin:10px 0;background:var(--card);border:1px solid var(--bd);border-radius:18px;cursor:pointer}.nc span{font-size:34px}.nc small{display:block;color:var(--mu)}
 </style></head><body>
 <div id="app"></div><div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/appwrite@16.0.2/dist/iife/sdk.js"></script>
@@ -126,7 +136,7 @@ async function boot(failMsg){
   try{me=await acc.get()}catch(e){me=null;return authView('login',failMsg||'')}
   try{prof=await db.getDocument(DB,'profiles',me.$id)}catch(e){prof=null}
   if(!prof)return profileForm(true);
-  saveAcct();mainView();
+  saveAcct();beat();mainView();
 }
 
 // ---------- プロフィール ----------
@@ -188,8 +198,8 @@ function profView(p,own){
 function mainView(t){
   if(t)tab=t;
   app.innerHTML=`<div id="c"></div><nav>${[['settings','⚙️','設定'],['lobby','🏠','ロビー'],['call','📞','通話']].map(([k,i,n])=>
-    `<button class="${tab==k?'on':''}" onclick="${k=='call'?"toast('通話は準備中です')":`mainView('${k}')`}"><b>${i}</b>${n}</button>`).join('')}</nav>`;
-  (tab=='settings'?settingsView:lobbyView)();
+    `<button class="${tab==k?'on':''}" onclick="mainView('${k}')"><b>${i}</b>${n}</button>`).join('')}</nav>`;
+  ({settings:settingsView,call:callView,lobby:lobbyView})[tab]();
 }
 function settingsView(){
   const dk=theme()=='dark';
@@ -303,7 +313,7 @@ async function pickView(id){
   if(g.max>1){try{fr=await getFriends()}catch(e){err(e)}}
   PK={g,fr,s:new Set(),c:new Set()};pickR();
 }
-const tg=(on,f,dis)=>`<button class="sel${on?' on':''}" ${dis&&!on?'disabled':''} onclick="${f}">${on?'✔ 選択中':'選択'}</button>`;
+const tg=(on,f,dis,a,b)=>`<button class="sel${on?' on':''}" ${dis&&!on?'disabled':''} onclick="${f}">${on?(a||'✔ 選択中'):(b||'選択')}</button>`;
 function pickR(){
   const {g,fr,s,c}=PK,n=1+s.size+c.size,ok=n>=g.min&&n<=g.max;
   const slots=g.cpu?Array.from({length:g.max-1},(_,i)=>i+1):[];
@@ -394,6 +404,122 @@ async function chinchiro(n){
   }
   gm.remove();
 }
+
+// ---------- 通話(Appwrite Realtime + WebRTC) ----------
+const ago=t=>{if(!t)return'1ヶ月以上前';const m=(Date.now()-new Date(t))/6e4;return m<2.5?'オンライン':m<60?Math.floor(m)+'分前':m<1440?Math.floor(m/60)+'時間前':m<43200?Math.floor(m/1440)+'日前':'1ヶ月以上前'};
+let beatT,R=null,GF;
+function beat(){clearInterval(beatT);const f=()=>db.updateDocument(DB,'profiles',me.$id,{lastSeen:new Date().toISOString()}).catch(()=>{});f();beatT=setInterval(f,60000)}
+async function callView(){
+  $('#c').innerHTML=`<h2>通話</h2><div id="fs" class="fst mu">読み込み中…</div><h3>ロビー</h3><div id="fr" class="mu">読み込み中…</div>
+  <div class="row"><h3 style="flex:1">プライベート</h3><button class="sm" onclick="newSheet()">作成</button></div><div id="gl" class="mu">読み込み中…</div>`;
+  try{
+    const fr=await getFriends(),ids=[me.$id,...fr.map(p=>p.$id)];
+    $('#fs').innerHTML=[{...prof,lastSeen:new Date().toISOString()},...fr].map(p=>{const a=ago(p.lastSeen);return`<div class="fp${a=='オンライン'?' on':''}"><img src="${ico(p)}"><b>${esc(p.name)}</b><small>${a}</small></div>`}).join('');
+    const fg=await db.listDocuments(DB,'groups',[Query.equal('type',['free']),Query.limit(50)]);
+    const fl=fg.documents.filter(g=>ids.includes(g.ownerId)),own=await names(fl.map(g=>g.ownerId));
+    window.FG=fl;
+    $('#fr').innerHTML=fl.map((g,i)=>`<div class="gb" onclick="openRoom(FG[${i}])"><img class="av s" style="margin:0" src="${ico(own[g.ownerId])}"><div>${esc(g.name)}<small>フリールーム</small></div><button class="sm" style="margin-left:auto;color:#16a34a">開く</button></div>`).join('')||'いま開いているルームはありません';
+    const mm=await db.listDocuments(DB,'gm',[Query.equal('userId',[me.$id]),Query.limit(100)]);
+    const gids=mm.documents.map(d=>d.groupId);
+    const gs=gids.length?(await db.listDocuments(DB,'groups',[Query.equal('$id',gids),Query.limit(100)])).documents:[];
+    const cn=await Promise.all(gs.map(g=>db.listDocuments(DB,'gm',[Query.equal('groupId',[g.$id]),Query.limit(1)])));
+    window.PG=gs;
+    $('#gl').innerHTML=gs.map((g,i)=>`<div class="gb" onclick="openRoom(PG[${i}])"><div class="ge">👥</div>${esc(g.name)}(${cn[i].total})</div>`).join('')||'グループはまだありません。右上の「作成」から追加できます';
+  }catch(e){err(e)}
+}
+function newSheet(){sheet(`<h3 class="ctr">作成</h3><div class="nc" onclick="groupForm()"><span>👥</span><div><b>グループ</b><small>特定の友達と固定で話す</small></div></div><div class="nc" onclick="makeFree()"><span>🚪</span><div><b>フリールーム</b><small>いま遊べる友達と話す</small></div></div>`)}
+async function groupForm(){try{GF={fr:await getFriends(),s:new Set(),nm:''};gfR()}catch(e){err(e)}}
+function gfR(){sheet(`<h3>グループを作成</h3><input id="gn" placeholder="グループ名" maxlength="30" value="${esc(GF.nm)}"><p class="mu">メンバーを追加</p>${GF.fr.map((p,i)=>`<div class="li"><img class="av s" src="${ico(p)}">${esc(p.name)}${tg(GF.s.has(p.$id),'gt('+i+')',false,'✔ 追加済み','追加')}</div>`).join('')||'<p class="mu">フレンドがいません</p>'}<button class="pri" onclick="gfMake()">作成</button>`)}
+function gt(i){GF.nm=$('#gn').value;const id=GF.fr[i].$id;GF.s.has(id)?GF.s.delete(id):GF.s.add(id);gfR()}
+async function gfMake(){
+  const nm=$('#gn').value.trim();if(!nm)return toast('グループ名を入力してください');
+  try{const g=await db.createDocument(DB,'groups',ID.unique(),{name:nm,type:'group',ownerId:me.$id});
+    await Promise.all([me.$id,...GF.s].map(u=>db.createDocument(DB,'gm',ID.unique(),{groupId:g.$id,userId:u})));sheet();callView()}catch(e){err(e)}
+}
+async function makeFree(){try{const g=await db.createDocument(DB,'groups',ID.unique(),{name:prof.name+'のルーム',type:'free',ownerId:me.$id});sheet();openRoom(g)}catch(e){err(e)}}
+
+const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
+const need=async ids=>{const m=ids.filter(i=>!R.mem[i]);if(m.length)Object.assign(R.mem,await names(m))};
+const sig=(to,kind,d)=>db.createDocument(DB,'sigs',ID.unique(),{roomId:R.g.$id,fromId:me.$id,toId:to,kind,data:JSON.stringify(d)}).catch(()=>{});
+const flush=pc=>(pc.q||[]).splice(0).forEach(c=>pc.addIceCandidate(c).catch(()=>{}));
+function peer(uid){
+  if(R.pcs[uid])return R.pcs[uid];
+  const pc=new RTCPeerConnection(ICE);pc.tr=pc.addTransceiver('audio',{direction:'sendrecv'});
+  if(R.mic)pc.tr.sender.replaceTrack(R.stream.getAudioTracks()[0]);
+  pc.onicecandidate=e=>e.candidate&&sig(uid,'ice',e.candidate);
+  pc.ontrack=e=>{let a=$('#au'+uid);if(!a){a=document.createElement('audio');a.id='au'+uid;a.autoplay=true;$('#rm').append(a)}a.srcObject=e.streams[0]||new MediaStream([e.track]);a.play().catch(()=>{})};
+  return R.pcs[uid]=pc;
+}
+async function offerTo(uid){const pc=peer(uid);await pc.setLocalDescription(await pc.createOffer());sig(uid,'offer',pc.localDescription)}
+async function onSig(p){
+  const uid=p.fromId,d=JSON.parse(p.data);db.deleteDocument(DB,'sigs',p.$id).catch(()=>{});
+  const pc=peer(uid);
+  try{
+    if(p.kind=='offer'){await pc.setRemoteDescription(d);await pc.setLocalDescription(await pc.createAnswer());sig(uid,'answer',pc.localDescription);flush(pc)}
+    else if(p.kind=='answer'){await pc.setRemoteDescription(d);flush(pc)}
+    else pc.remoteDescription?pc.addIceCandidate(d).catch(()=>{}):(pc.q=pc.q||[]).push(d);
+  }catch(e){}
+}
+function closePeer(u){const pc=R.pcs[u];if(pc){pc.close();delete R.pcs[u]}const a=$('#au'+u);if(a)a.remove()}
+function renderP(){
+  if(!R)return;const now=Date.now();
+  const ids=Object.keys(R.pres).filter(u=>u==me.$id||now-R.pres[u]<70000);
+  $('#rp').innerHTML=ids.map(u=>{const p=R.mem[u]||{name:'…'};return`<div class="pp"><img src="${ico(p)}">${u==me.$id&&R.mic?'🎙️ ':''}${esc(p.name)}</div>`}).join('');
+  $('#rt').textContent=R.g.name+'('+ids.length+')';
+}
+const addSys=t=>{const l=$('#ml');if(l){l.insertAdjacentHTML('beforeend',`<div class="sy">ⓘ ${esc(t)}</div>`);l.scrollTop=1e9}};
+async function addMsg(m){
+  if(!R)return;await need([m.userId]);const p=R.mem[m.userId]||{name:'?'},l=$('#ml');if(!l)return;
+  l.insertAdjacentHTML('beforeend',`<div class="mg"><img src="${ico(p)}"><span><small>${esc(p.name)}</small>${esc(m.text)}</span></div>`);l.scrollTop=1e9;
+}
+async function sendM(){const t=$('#mi').value.trim();if(!t||!R)return;$('#mi').value='';try{await db.createDocument(DB,'msgs',ID.unique(),{roomId:R.g.$id,userId:me.$id,text:t})}catch(e){err(e)}}
+async function toggleMic(){
+  if(!R.mic){
+    try{R.stream=R.stream||await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return toast('マイクの使用を許可してください')}
+    R.mic=true;const t=R.stream.getAudioTracks()[0];Object.values(R.pcs).forEach(pc=>pc.tr.sender.replaceTrack(t));
+  }else{R.mic=false;Object.values(R.pcs).forEach(pc=>pc.tr.sender.replaceTrack(null))}
+  const b=$('#mk');b.classList.toggle('mon',R.mic);b.textContent=R.mic?'🎙️':'🔇';renderP();
+}
+async function openRoom(g){
+  if(R)return;
+  const el=document.body.appendChild(Object.assign(document.createElement('div'),{id:'rm'}));
+  R={g,el,pcs:{},mem:{[me.$id]:prof},pres:{},mic:false,stream:null};
+  el.innerHTML=`<div class="rh"><button onclick="leave()">⎋</button><b id="rt"></b></div><div id="rp"></div><div id="mh" onclick="$('#ml').classList.toggle('hd')">メッセージ ▾</div><div id="ml"></div><div class="rb"><input id="mi" placeholder="メッセージ…" maxlength="300" onkeydown="if(event.key=='Enter')sendM()"><button onclick="sendM()">送信</button><button id="mk" onclick="toggleMic()">🔇</button></div>`;
+  const ch=t=>`databases.${DB}.collections.${t}.documents`,has=(ev,t,a)=>ev.events.some(x=>x.includes('.'+t+'.')&&x.endsWith('.'+a));
+  R.unsub=cl.subscribe([ch('presence'),ch('msgs'),ch('sigs')],async ev=>{
+    if(!R)return;const p=ev.payload;if(!p||p.roomId!==R.g.$id)return;
+    if(has(ev,'msgs','create'))addMsg(p);
+    else if(has(ev,'sigs','create')){if(p.toId==me.$id)onSig(p)}
+    else if(has(ev,'presence','delete')){if(p.userId!=me.$id){delete R.pres[p.userId];closePeer(p.userId);renderP()}}
+    else if(p.userId!=me.$id&&(has(ev,'presence','create')||has(ev,'presence','update'))){
+      const nw=!R.pres[p.userId];R.pres[p.userId]=+p.t;await need([p.userId]);renderP();
+      if(nw)addSys(R.mem[p.userId].name+'が入室しました');
+    }
+  });
+  try{
+    const pd=await db.createDocument(DB,'presence',ID.unique(),{roomId:g.$id,userId:me.$id,t:String(Date.now())});R.pid=pd.$id;
+    const ex=await db.listDocuments(DB,'presence',[Query.equal('roomId',[g.$id]),Query.limit(50)]);
+    ex.documents.forEach(d=>{if(d.userId!=me.$id&&Date.now()-d.t<70000)R.pres[d.userId]=+d.t});
+    R.pres[me.$id]=Date.now();await need(Object.keys(R.pres));renderP();
+    Object.keys(R.pres).filter(u=>u!=me.$id).forEach(offerTo);
+    R.hb=setInterval(()=>{db.updateDocument(DB,'presence',R.pid,{t:String(Date.now())}).catch(()=>{});renderP()},20000);
+    addSys('このルームだけのメッセージが表示されます');
+    const ms=await db.listDocuments(DB,'msgs',[Query.equal('roomId',[g.$id]),Query.orderAsc('$createdAt'),Query.limit(50)]);
+    for(const m of ms.documents)await addMsg(m);
+    addSys(prof.name+'が入室しました');
+  }catch(e){err(e)}
+}
+async function leave(){
+  const r=R;if(!r)return;R=null;clearInterval(r.hb);r.unsub&&r.unsub();
+  Object.values(r.pcs).forEach(p=>p.close());r.stream&&r.stream.getTracks().forEach(t=>t.stop());
+  if(r.pid)await db.deleteDocument(DB,'presence',r.pid).catch(()=>{});
+  if(r.g.type=='free'){
+    const o=await db.listDocuments(DB,'presence',[Query.equal('roomId',[r.g.$id]),Query.limit(50)]).catch(()=>null);
+    if(o&&!o.documents.some(d=>Date.now()-d.t<70000))db.deleteDocument(DB,'groups',r.g.$id).catch(()=>{});
+  }
+  r.el.remove();if(tab=='call')callView();
+}
+addEventListener('pagehide',()=>{if(R&&R.pid)db.deleteDocument(DB,'presence',R.pid).catch(()=>{})});
 
 boot();
 </script></body></html>
