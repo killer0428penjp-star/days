@@ -3,42 +3,59 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>GameHub</title>
 <style>
-:root{--bg:#fff;--fg:#1b2a4a;--card:#f3f6fb;--ac:#3f8fe8;--mu:#8a9ab5}
-[data-theme=dark]{--bg:#10151f;--fg:#e8edf7;--card:#1b2331;--mu:#7d8ba3}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Hiragino Sans",sans-serif}
-.auth,.pg{max-width:460px;margin:0 auto;padding:24px 16px}
-input,select,textarea{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid var(--mu);background:var(--card);color:var(--fg);font-size:16px}
-button{font-size:16px;border:0;border-radius:12px;padding:12px;cursor:pointer;color:var(--fg);background:var(--card)}
-.pri{background:var(--ac);color:#fff;width:100%;font-weight:700;margin:6px 0}.pri:disabled{opacity:.4}
+:root{--bg:#f4f6fb;--fg:#17203a;--card:#ffffffd9;--bd:#1b2a4a14;--ac:#5b6cff;--mu:#7b88a6;--sh:0 8px 28px #2a3a7a1f}
+[data-theme=dark]{--bg:#0b0f1c;--fg:#eaf0ff;--card:#161d33d9;--bd:#ffffff14;--mu:#8a96b8;--sh:0 8px 28px #0009}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;color:var(--fg);font-family:-apple-system,"Hiragino Sans",sans-serif;background:radial-gradient(800px 480px at 8% -8%,#5b6cff33,transparent),radial-gradient(700px 480px at 100% 0,#22d3ee26,transparent),var(--bg);background-attachment:fixed}
+.auth,.pg{max-width:460px;margin:0 auto;padding:28px 18px;animation:fi .4s}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}}
+input,select,textarea{width:100%;padding:13px 14px;margin:6px 0;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font-size:16px;backdrop-filter:blur(10px)}
+button{font-size:16px;border:0;border-radius:14px;padding:12px;cursor:pointer;color:var(--fg);background:var(--card);border:1px solid var(--bd)}
+.pri{background:linear-gradient(135deg,#5b6cff,#22b8e8);color:#fff;width:100%;font-weight:700;margin:6px 0;border:0;box-shadow:0 8px 20px #5b6cff55}.pri:disabled{opacity:.4;box-shadow:none}
 .ghost{width:100%;margin:6px 0}.sm{width:auto;padding:6px 12px;margin:0}
-#c{padding:16px 16px 100px;max-width:560px;margin:0 auto}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);padding-bottom:env(safe-area-inset-bottom);border-top:1px solid #8883}
-nav button{flex:1;border-radius:0;background:none;font-size:12px}nav b{display:block;font-size:22px}nav .on{color:var(--ac)}
-.av{width:140px;height:140px;border-radius:50%;object-fit:cover}.av.s{width:44px;height:44px;margin-right:12px}
-.ctr{text-align:center}
-canvas{display:none;width:160px;height:160px;border-radius:50%;margin:8px auto}
-.li{display:flex;align-items:center;padding:12px;margin:8px 0;background:var(--card);border-radius:12px}
+#c{padding:calc(16px + env(safe-area-inset-top)) 16px 120px;max-width:560px;margin:0 auto;animation:fi .35s}
+nav{position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;background:var(--card);backdrop-filter:blur(20px);border:1px solid var(--bd);border-radius:26px;padding:6px;box-shadow:var(--sh);max-width:528px;margin:0 auto;z-index:4}
+nav button{flex:1;border:0;background:none;font-size:11px;padding:8px 0;border-radius:20px;color:var(--mu)}nav b{display:block;font-size:21px}nav .on{color:var(--ac);background:#5b6cff1f;font-weight:700}
+.av{width:140px;height:140px;border-radius:50%;object-fit:cover;box-shadow:var(--sh)}.av.s{width:46px;height:46px;margin-right:12px}
+.ctr{text-align:center}canvas{display:none;width:160px;height:160px;border-radius:50%;margin:8px auto}
+.li{display:flex;align-items:center;padding:13px;margin:8px 0;background:var(--card);border:1px solid var(--bd);border-radius:16px}
 .li>span,.li>button{margin-left:auto}.li small{display:block;color:var(--mu);font-size:12px}.col{flex-direction:column;align-items:flex-start}
 .mu{color:var(--mu)}.err{color:#e04;min-height:1.2em}
 .accts{display:flex;justify-content:center;gap:16px}.ac{text-align:center;font-size:12px;cursor:pointer}
-.ac img{width:56px;height:56px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 4px}
-.tabs{display:flex;gap:8px}.tabs button{flex:1}.tabs .on{background:var(--ac);color:#fff}
-.row{display:flex;gap:8px;align-items:center}
-.mq{overflow:hidden}.trk{display:flex;width:max-content}.mv{animation:mv 24s linear infinite}
-@keyframes mv{to{transform:translateX(-50%)}}
-.g{width:84px;margin-right:12px;text-align:center;font-size:12px;flex:none;cursor:pointer}
-.gt{width:84px;height:84px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:40px;position:relative;margin-bottom:4px}
-.gt i{position:absolute;top:2px;left:8px;font-size:14px;color:#fff;font-style:normal}
-.grid{display:grid;grid-template-columns:repeat(3,84px);gap:16px 12px}.grid .g{margin:0}
-#sh .bk{position:fixed;inset:0;background:#0006;z-index:5}
-.sd{position:fixed;left:0;right:0;bottom:0;top:12%;background:var(--bg);border-radius:24px 24px 0 0;padding:16px;overflow:auto;z-index:6}
-.x{float:right;cursor:pointer;font-size:22px}
-.hero{height:140px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:64px}
+.ac img{width:58px;height:58px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 4px;border:2px solid var(--ac)}
+.tabs{display:flex;gap:8px}.tabs button{flex:1}.tabs .on{background:var(--ac);color:#fff}.row{display:flex;gap:8px;align-items:center}
+.back{cursor:pointer;color:var(--ac);padding:4px 0}h2{margin:8px 0 14px}h3{margin:22px 0 10px;font-size:15px;color:var(--mu);letter-spacing:.04em}
+.top{display:flex;align-items:center;margin-bottom:8px}.top small{display:block;color:var(--mu);font-size:12px}.top b{font-size:20px}.top .av{cursor:pointer}
+.feat{display:flex;align-items:center;gap:14px;padding:18px;border-radius:24px;color:#fff;box-shadow:var(--sh);position:relative;overflow:hidden;cursor:pointer}
+.feat:after{content:"";position:absolute;right:-30px;top:-40px;width:160px;height:160px;border-radius:50%;background:#ffffff22}
+.feat .gi{width:92px;height:92px;flex:none;filter:drop-shadow(0 6px 10px #0005)}.feat small{opacity:.85}.feat b{display:block;font-size:22px;margin:2px 0 8px}
+.feat span{display:inline-block;background:#fff;color:#111;border-radius:20px;padding:6px 16px;font-weight:700;font-size:14px}
+.mq{overflow:hidden}.trk{display:flex;width:max-content}.mv{animation:mv 26s linear infinite}@keyframes mv{to{transform:translateX(-50%)}}
+.g{width:88px;margin-right:14px;text-align:center;font-size:12px;flex:none;cursor:pointer}
+.gi{position:relative;width:88px;height:88px;margin-bottom:6px;transition:transform .2s}.gi svg{width:100%;height:100%;display:block;border-radius:22%;box-shadow:var(--sh)}.g:active .gi,.gc:active .gi{transform:scale(.94)}
+.gi i{position:absolute;top:-6px;left:-6px;min-width:26px;height:26px;border-radius:13px;background:#94a3b8;color:#fff;font-style:normal;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg)}
+.g:nth-child(1) .gi i{background:linear-gradient(135deg,#fde047,#f59e0b)}.g:nth-child(2) .gi i{background:linear-gradient(135deg,#e5e7eb,#94a3b8)}.g:nth-child(3) .gi i{background:linear-gradient(135deg,#fdba74,#c2410c)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.gc{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:14px;cursor:pointer;box-shadow:var(--sh)}
+.gc .gi{width:100%;height:auto;aspect-ratio:1}.gc b{display:block}.gc small{color:var(--mu)}
+.gi.big{width:140px;height:140px;margin:0 auto 10px}
+#sh .bk{position:fixed;inset:0;background:#0007;backdrop-filter:blur(4px);z-index:5}
+.sd{position:fixed;left:0;right:0;bottom:0;top:10%;background:var(--bg);border-radius:28px 28px 0 0;padding:18px;overflow:auto;z-index:6;animation:up .3s}@keyframes up{from{transform:translateY(40px);opacity:0}}
+.x{float:right;cursor:pointer;font-size:22px;color:var(--mu)}
 .sel{padding:8px 14px;margin-left:auto}.sel.on,.on{color:var(--ac)}.sel:disabled{opacity:.4}
-.cpu{width:44px;height:44px;border-radius:50%;background:#2ecc71;display:flex;align-items:center;justify-content:center;margin-right:12px}
-#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 16px;border-radius:20px;opacity:0;transition:.3s;z-index:9;pointer-events:none}
-.back{cursor:pointer;color:var(--ac);padding:4px 0}
+.cpu{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#34d399,#16a34a);display:flex;align-items:center;justify-content:center;margin-right:12px}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#000d;color:#fff;padding:10px 18px;border-radius:22px;opacity:0;transition:.3s;z-index:12;pointer-events:none;max-width:90%}
+.phero{display:flex;align-items:center;gap:16px;padding:20px;border-radius:26px;background:linear-gradient(135deg,#5b6cff,#22b8e8);color:#fff;box-shadow:0 12px 30px #5b6cff55;cursor:pointer}
+.phero .av{width:72px;height:72px;border:3px solid #fff8}.phero b{font-size:20px;display:block}.phero small{opacity:.85}.phero i,.it i{margin-left:auto;font-style:normal;font-size:22px;opacity:.7}
+.sec{margin:22px 4px 8px;color:var(--mu);font-size:13px}.grp{background:var(--card);border:1px solid var(--bd);border-radius:20px;overflow:hidden;box-shadow:var(--sh)}
+.it{display:flex;align-items:center;gap:14px;padding:14px;cursor:pointer;border-bottom:1px solid var(--bd)}.it:last-child{border:0}.it s{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:18px}
+.sw{margin-left:auto;width:50px;height:30px;border-radius:15px;background:#94a3b8;position:relative;transition:.25s}.sw:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.25s}.sw.on{background:#22c55e}.sw.on:after{left:23px}
+#gm{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;gap:14px;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 30%,#1f7a4f,#0b3b27);color:#fff}
+.gh{display:flex;justify-content:space-between;align-items:center}.gh span{width:32px;font-size:22px;cursor:pointer}
+#pl{display:flex;gap:10px;overflow-x:auto;padding-top:8px}.pc{flex:none;width:86px;text-align:center;background:#0005;border-radius:16px;padding:8px;position:relative}
+.pc img,.pc .cpu{width:44px;height:44px;border-radius:50%;margin:0 auto 4px;object-fit:cover}.pc small{display:block;font-size:11px;opacity:.8}.pc b{font-size:16px}.pc.oya{outline:2px solid #fbbf24}
+.pc em{position:absolute;top:-8px;right:-4px;background:#fbbf24;color:#000;border-radius:10px;padding:0 8px;font-style:normal;font-size:12px}
+#dc{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;font-size:88px;line-height:1}#dc.sk span{animation:rk .16s infinite}@keyframes rk{50%{transform:rotate(18deg) translateY(-8px)}}
+#rl{text-align:center;font-size:28px;font-weight:800;min-height:36px;color:#fde68a}#ms{text-align:center;min-height:42px;opacity:.9}
 </style></head><body>
 <div id="app"></div><div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/appwrite@16.0.2/dist/iife/sdk.js"></script>
@@ -175,11 +192,13 @@ function mainView(t){
   (tab=='settings'?settingsView:lobbyView)();
 }
 function settingsView(){
-  $('#c').innerHTML=`<h2>設定</h2>
-  <div class="li" onclick="profView(prof,true)"><img class="av s" src="${ico(prof)}"><div>${esc(prof.name)}<small>プロフィール</small></div></div>
-  <div class="li" onclick="friendsView('list')">👥&nbsp;フレンド</div>
-  <div class="li" onclick="toggleTheme()">🌓&nbsp;ダークモード<span>${theme()=='dark'?'ダーク':'ホワイト'}</span></div>
-  <div class="li" onclick="logout()">🚪&nbsp;ログアウト</div>`;
+  const dk=theme()=='dark';
+  $('#c').innerHTML=`<div class="phero" onclick="profView(prof,true)"><img class="av" src="${ico(prof)}"><div><b>${esc(prof.name)}</b><small>${esc(prof.bio)||'プロフィールを見る'}</small></div><i>›</i></div>
+  <p class="sec">アカウント</p><div class="grp">
+  <div class="it" onclick="profView(prof,true)"><s style="background:#5b6cff">👤</s>プロフィール<i>›</i></div>
+  <div class="it" onclick="friendsView('list')"><s style="background:#22c55e">👥</s>フレンド<i>›</i></div></div>
+  <p class="sec">表示</p><div class="grp"><div class="it" onclick="toggleTheme()"><s style="background:#8b5cf6">🌙</s>ダークモード<span class="sw${dk?' on':''}"></span></div></div>
+  <p class="sec">その他</p><div class="grp"><div class="it" onclick="logout()"><s style="background:#ef4444">🚪</s>ログアウト</div></div>`;
 }
 
 // ---------- フレンド ----------
@@ -239,17 +258,20 @@ async function fAns(id,ok){
 
 // ---------- ロビー ----------
 const GAMES=[
- {id:'chinchiro',n:'チンチロ',e:'🎲',c:'#c0392b',min:1,max:6,cpu:1,d:'サイコロ3つで役を競う。親子制で勝負!'},
- {id:'daifugo',n:'大富豪',e:'🃏',c:'#16335f',min:2,max:6,cpu:0,d:'状況を見定め勝利を掴もう！強いカードも革命で弱くなる！？'},
- {id:'othello',n:'オセロ',e:'⚫',c:'#1e7a46',min:2,max:2,cpu:0,d:'石を挟んでひっくり返し、多く取った方が勝ち。'},
- {id:'daruma',n:'だるま落とし',e:'🔨',c:'#d35400',min:1,max:1,cpu:0,d:'ハンマーの力加減で段を飛ばそう。強すぎると崩れる！(無限)'}];
+ {id:'chinchiro',n:'チンチロ',e:'🎲',c:'#ff6b6b',c2:'#9b1c31',min:2,max:6,cpu:1,d:'サイコロ3つで役を競う。親子制で勝負!'},
+ {id:'daifugo',n:'大富豪',e:'🃏',c:'#3b5bdb',c2:'#16335f',min:2,max:6,cpu:0,d:'状況を見定め勝利を掴もう！強いカードも革命で弱くなる！？'},
+ {id:'othello',n:'オセロ',e:'⚫',c:'#34d399',c2:'#0b5d3b',min:2,max:2,cpu:0,d:'石を挟んでひっくり返し、多く取った方が勝ち。'},
+ {id:'daruma',n:'だるま落とし',e:'🔨',c:'#fb923c',c2:'#b45309',min:1,max:1,cpu:0,d:'ハンマーの力加減で段を飛ばそう。強すぎると崩れる！(無限)'}];
 const G=id=>GAMES.find(g=>g.id==id);
 const mq=a=>`<div class="trk${a.length>3?' mv':''}">${a.join('')}${a.length>3?a.join(''):''}</div>`;
-const gcard=(g,extra,sub)=>`<div class="g" onclick="gameView('${g.id}')"><div class="gt" style="background:${g.c}">${g.e}${extra||''}</div>${g.n}${sub||''}</div>`;
+const gcard=(g,extra,sub)=>`<div class="g" onclick="gameView('${g.id}')"><div class="gi">${GI[g.id]}${extra||''}</div>${g.n}${sub||''}</div>`;
+const feat=g=>`<div class="feat" style="background:linear-gradient(135deg,${g.c},${g.c2})" onclick="gameView('${g.id}')"><div class="gi">${GI[g.id]}</div><div><small>🔥 ピックアップ</small><b>${g.n}</b><span>あそぶ</span></div></div>`;
 async function lobbyView(){
-  $('#c').innerHTML=`<h2>ロビー</h2><h3>プレイ履歴</h3><div id="hs" class="mq mu">読み込み中…</div>
-  <h3>人気ランキング</h3><div id="rk" class="mq mu">読み込み中…</div><h3>ゲーム</h3>
-  <div class="grid">${GAMES.map(g=>gcard(g)).join('')}</div>`;
+  const hr=new Date().getHours();
+  $('#c').innerHTML=`<div class="top"><img class="av s" src="${ico(prof)}" onclick="mainView('settings')"><div><small>${hr<11?'おはよう':hr<18?'こんにちは':'こんばんは'}</small><b>${esc(prof.name)}</b></div></div>
+  <div id="ft">${feat(GAMES[0])}</div><h3>プレイ履歴</h3><div id="hs" class="mq mu">読み込み中…</div>
+  <h3>人気ランキング</h3><div id="rk" class="mq mu">読み込み中…</div><h3>すべてのゲーム</h3>
+  <div class="grid2">${GAMES.map(g=>`<div class="gc" onclick="gameView('${g.id}')"><div class="gi">${GI[g.id]}</div><b>${g.n}</b><small>👤 ${rng(g)}人</small></div>`).join('')}</div>`;
   try{
     const [h,...c]=await Promise.all([
       db.listDocuments(DB,'plays',[Query.equal('userId',[me.$id]),Query.orderDesc('$createdAt'),Query.limit(10)]),
@@ -258,6 +280,7 @@ async function lobbyView(){
     $('#hs').innerHTML=hs.length?mq(hs.map(d=>gcard(G(d.game)))):'まだ履歴がありません';
     const rk=GAMES.map((g,i)=>({g,t:c[i].total})).sort((a,b)=>b.t-a.t);
     $('#rk').innerHTML=mq(rk.map((r,i)=>gcard(r.g,`<i>${i+1}</i>`,`<br><small class="mu">${r.t}回</small>`)));
+    $('#ft').innerHTML=feat(rk[0].g);
   }catch(e){err(e)}
 }
 
@@ -271,7 +294,7 @@ function sheet(h){
 const rng=g=>g.min==g.max?g.min:g.min+'〜'+g.max;
 function gameView(id){
   const g=G(id);
-  sheet(`<div class="hero" style="background:${g.c}">${g.e}</div><h2 class="ctr">${g.n}</h2>
+  sheet(`<div class="gi big">${GI[g.id]}</div><h2 class="ctr">${g.n}</h2>
   <p class="ctr mu">👤 ${rng(g)}人</p><p>${g.d}</p>
   <button class="pri" onclick="pickView('${id}')">→ 参加者選択</button>`);
 }
@@ -292,7 +315,85 @@ function pickR(){
 }
 function ts(i){const id=PK.fr[i].$id;PK.s.has(id)?PK.s.delete(id):PK.s.add(id);pickR()}
 function tc(k){PK.c.has(k)?PK.c.delete(k):PK.c.add(k);pickR()}
-function startGame(){toast('ゲーム本体は第2弾で実装します')}
+function startGame(){
+  const {g,s,c}=PK;
+  if(s.size)return toast('フレンドとのオンライン対戦は次の更新で対応します');
+  if(g.id!='chinchiro')return toast('このゲームは次の更新で追加します');
+  db.createDocument(DB,'plays',ID.unique(),{userId:me.$id,game:g.id}).catch(()=>{});
+  sheet();chinchiro(c.size);
+}
+
+// ---------- ゲームアイコン(SVG) ----------
+const dg=(id,a,b)=>`<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+const pip=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="3.2" fill="${c}"/>`;
+const GI={
+chinchiro:`<svg viewBox="0 0 100 100"><defs>${dg('g1','#ff7a7a','#8e1730')}</defs><rect width="100" height="100" fill="url(#g1)"/><circle cx="82" cy="16" r="26" fill="#fff" opacity=".1"/><ellipse cx="50" cy="74" rx="38" ry="15" fill="#2b0710"/><ellipse cx="50" cy="68" rx="38" ry="15" fill="#f6d58e"/><ellipse cx="50" cy="68" rx="29" ry="10" fill="#6b1423"/><g transform="rotate(-16 36 46)"><rect x="20" y="28" width="28" height="28" rx="6" fill="#fff"/>${pip(27,35,'#d62839')}${pip(41,49,'#d62839')}${pip(34,42,'#d62839')}</g><g transform="rotate(15 66 42)"><rect x="52" y="24" width="28" height="28" rx="6" fill="#fff"/>${pip(59,31,'#222')}${pip(73,31,'#222')}${pip(59,45,'#222')}${pip(73,45,'#222')}</g></svg>`,
+daifugo:`<svg viewBox="0 0 100 100"><defs>${dg('g2','#4c6fff','#122a5c')}</defs><rect width="100" height="100" fill="url(#g2)"/><path d="M0 100 100 0V30L30 100Z" fill="#fff" opacity=".06"/><g transform="rotate(-22 50 88)"><rect x="30" y="38" width="30" height="44" rx="5" fill="#fff"/><text x="34" y="54" font-size="14" font-weight="700" fill="#1f2937">K</text><text x="38" y="74" font-size="18" fill="#111">♠</text></g><g transform="rotate(22 50 88)"><rect x="40" y="38" width="30" height="44" rx="5" fill="#fff"/><text x="44" y="54" font-size="14" font-weight="700" fill="#dc2626">Q</text><text x="48" y="74" font-size="18" fill="#dc2626">♥</text></g><rect x="35" y="34" width="30" height="46" rx="5" fill="#fff" stroke="#e5e7eb"/><text x="40" y="51" font-size="15" font-weight="800" fill="#dc2626">A</text><text x="41" y="72" font-size="22" fill="#dc2626">♦</text><path d="M30 24 36 10 43 20 50 6 57 20 64 10 70 24Z" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/></svg>`,
+othello:`<svg viewBox="0 0 100 100"><defs>${dg('g3','#3ddc97','#0a5a38')}<radialGradient id="bk" cx=".35" cy=".3"><stop offset="0" stop-color="#6b7280"/><stop offset=".4" stop-color="#1f2937"/><stop offset="1" stop-color="#000"/></radialGradient><radialGradient id="wh" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cbd5e1"/></radialGradient></defs><rect width="100" height="100" fill="url(#g3)"/><path d="M25 8V92M50 8V92M75 8V92M8 25H92M8 50H92M8 75H92" stroke="#06402a" stroke-width="2" opacity=".55"/><circle cx="37.5" cy="37.5" r="14" fill="url(#bk)"/><circle cx="62.5" cy="62.5" r="14" fill="url(#bk)"/><circle cx="62.5" cy="37.5" r="14" fill="url(#wh)"/><circle cx="37.5" cy="62.5" r="14" fill="url(#wh)"/></svg>`,
+daruma:`<svg viewBox="0 0 100 100"><defs>${dg('g4','#ffb454','#b4400b')}<radialGradient id="dh" cx=".4" cy=".3"><stop offset="0" stop-color="#ff6a5c"/><stop offset="1" stop-color="#b91c1c"/></radialGradient></defs><rect width="100" height="100" fill="url(#g4)"/><rect x="26" y="74" width="36" height="12" rx="3" fill="#3b82f6"/><rect x="26" y="62" width="36" height="12" rx="3" fill="#22c55e"/><rect x="26" y="50" width="36" height="12" rx="3" fill="#facc15"/><circle cx="44" cy="30" r="20" fill="url(#dh)"/><ellipse cx="44" cy="31" rx="13" ry="9" fill="#fde7d0"/><circle cx="39" cy="31" r="2.6" fill="#111"/><circle cx="49" cy="31" r="2.6" fill="#111"/><path d="M32 22Q38 17 42 22M46 22Q50 17 56 22" stroke="#111" stroke-width="2" fill="none"/><g transform="rotate(-30 78 40)"><rect x="75" y="26" width="6" height="50" rx="3" fill="#92400e"/><rect x="62" y="18" width="32" height="18" rx="5" fill="#d1d5db" stroke="#6b7280" stroke-width="1.5"/></g></svg>`
+};
+
+// ---------- チンチロ(親子制・CPU対戦) ----------
+const FACE='⚀⚁⚂⚃⚄⚅',sleep=ms=>new Promise(r=>setTimeout(r,ms)),rd=()=>[0,0,0].map(()=>1+Math.floor(Math.random()*6));
+function role(d){
+  const [a,b,c]=[...d].sort();
+  if(a==b&&b==c)return a==1?{r:9,m:5,n:'ピンゾロ！'}:{r:8,v:a,m:3,n:a+'のゾロ目'};
+  if(a==4&&b==5)return{r:7,m:2,n:'シゴロ'};
+  if(a==1&&b==2&&c==3)return{r:-1,m:2,n:'ヒフミ…'};
+  if(a==b)return{r:1,v:c,m:1,n:c+'の目'};
+  if(b==c)return{r:1,v:a,m:1,n:a+'の目'};
+  return null;
+}
+const rkey=r=>r.r*10+(r.v||0);
+function pay(o,c){ // 子が得る額(負=支払い)
+  const B=100;
+  if(o.r!=1)return o.r==9?-5*B:o.r==8?-3*B:o.r==7?-2*B:o.r==-1?2*B:B;
+  const ko=rkey(o),kc=rkey(c);
+  if(kc>ko)return B*Math.max(1,c.m);
+  if(kc<ko)return -B*(c.r==-1?2:1);
+  return 0;
+}
+async function chinchiro(n){
+  const P=[{n:prof.name,i:ico(prof),pt:1000},...Array.from({length:n},(_,k)=>({n:'CPU'+(k+1),pt:1000}))];
+  let oya=0,stop=false;
+  const gm=document.body.appendChild(Object.assign(document.createElement('div'),{id:'gm'}));
+  gm.innerHTML=`<div class="gh"><span id="gx">✕</span><b>チンチロ</b><span></span></div><div id="pl"></div><div id="dc"></div><div id="rl"></div><div id="ms"></div><button id="gb" class="pri" disabled>…</button>`;
+  const q=s=>gm.querySelector(s);
+  q('#gx').onclick=()=>{stop=true;gm.remove()};
+  const draw=()=>q('#pl').innerHTML=P.map((p,i)=>`<div class="pc${i==oya?' oya':''}">${i==oya?'<em>親</em>':''}${p.i?`<img src="${p.i}">`:'<div class="cpu">🤖</div>'}<small>${esc(p.n)}</small><b>${p.pt}</b></div>`).join('');
+  const dice=d=>q('#dc').innerHTML=d.map(v=>`<span>${FACE[v-1]}</span>`).join('');
+  const say=m=>q('#ms').textContent=m;
+  const btn=t=>new Promise(r=>{const b=q('#gb');b.textContent=t;b.disabled=false;b.onclick=()=>{b.disabled=true;r()}});
+  async function shake(){q('#dc').classList.add('sk');for(let i=0;i<8;i++){dice(rd());await sleep(80)}q('#dc').classList.remove('sk')}
+  async function turn(p,me){
+    for(let t=1;t<=3;t++){
+      if(stop)return null;
+      if(me)await btn(`サイコロを振る (${t}/3)`);else{say(p.n+' が振ります…');await sleep(700)}
+      if(stop)return null;
+      await shake();const d=rd();dice(d);const r=role(d);
+      if(r){q('#rl').textContent=r.n;await sleep(1000);return r}
+      q('#rl').textContent='役なし';await sleep(700);
+    }
+    const r={r:0,m:1,n:'役なし(3回)'};q('#rl').textContent=r.n;await sleep(1000);return r;
+  }
+  while(!stop){
+    draw();q('#rl').textContent='';dice([1,1,1]);say('親: '+P[oya].n);
+    const o=await turn(P[oya],oya==0);if(!o)break;
+    const d=P.map(()=>0);
+    for(let i=0;i<P.length;i++){
+      if(i==oya)continue;
+      let c=null;
+      if(o.r==1){say(P[i].n+' の番(親: '+o.n+')');c=await turn(P[i],i==0);if(!c)break}
+      const a=pay(o,c);d[i]=a;d[oya]-=a;
+    }
+    if(stop)break;
+    P.forEach((p,i)=>p.pt+=d[i]);draw();
+    say(P.map((p,i)=>i==oya?'':`${p.n} ${d[i]>0?'+':''}${d[i]}`).filter(Boolean).join(' / '));
+    if(P.some(p=>p.pt<=0)){await btn('終了');break}
+    oya=(oya+1)%P.length;await btn('次のラウンド');
+  }
+  gm.remove();
+}
 
 boot();
 </script></body></html>
