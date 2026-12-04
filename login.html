@@ -26,9 +26,10 @@ async function api(method,path,body){
   if(!r.ok)throw Object.assign(new Error(j.message||t),{status:r.status});
   return j;
 }
+let bad=0;
 async function make(label,fn){
-  try{await fn();log('OK  '+label)}
-  catch(e){if(e.status===409)log('既存 '+label);else{log('NG  '+label+' : '+e.message);throw e}}
+  try{await fn();log('OK  '+label);return true}
+  catch(e){if(e.status===409){log('既存 '+label);return true}bad++;log('NG  '+label+' : '+e.message);return false}
 }
 const PERM=['create("users")','read("users")','update("users")','delete("users")'];
 // [型,名前,サイズ,必須]
@@ -40,9 +41,10 @@ const SCHEMA={
 };
 async function run(){
   EP=$('ep').value.trim().replace(/\/$/,'');PID=$('pid').value.trim();KEY=$('key').value.trim();
-  $('log').textContent='';
+  $('log').textContent='';bad=0;
   try{await api('GET','/tablesdb');T=true}catch(e){T=false}
   log(T?'モード: TablesDB':'モード: Databases');
+  await make('bucket icons',()=>api('POST','/storage/buckets',{bucketId:'icons',name:'icons',permissions:['read("any")',...PERM],fileSecurity:false,enabled:true,maximumFileSize:5000000,allowedFileExtensions:['jpg','jpeg','png','webp']}));
   const base=T?'/tablesdb':'/databases';
   const dbp=base+'/gamehub';
   await make('database gamehub',()=>api('POST',base,{databaseId:'gamehub',name:'gamehub'}));
@@ -70,8 +72,7 @@ async function run(){
       }
     }
   }
-  await make('bucket icons',()=>api('POST','/storage/buckets',{bucketId:'icons',name:'icons',permissions:['read("any")',...PERM],fileSecurity:false,enabled:true,maximumFileSize:5000000,allowedFileExtensions:['jpg','jpeg','png','webp']}));
-  log('\n完了。APIキーは削除してください。');
+  log(bad?'\n失敗 '+bad+' 件。上のNG行を送ってください':'\n全て完了。APIキーを削除してください。');
 }
 $('go').onclick=async()=>{$('go').disabled=true;try{await run()}catch(e){log('中断しました')}$('go').disabled=false};
 </script></body></html>
