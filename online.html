@@ -1,91 +1,809 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Appwrite セットアップ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GameHub</title>
 <style>
-body{font-family:-apple-system,sans-serif;max-width:560px;margin:0 auto;padding:16px;line-height:1.5}
-input,button{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;font-size:16px;border-radius:8px;border:1px solid #888}
-button{background:#3b82f6;color:#fff;border:0;font-weight:700}
-button:disabled{opacity:.5}
-pre{background:#111;color:#0f0;padding:12px;border-radius:8px;white-space:pre-wrap;min-height:120px;font-size:13px}
+:root{--bg:#f4f6fb;--fg:#17203a;--card:#ffffffd9;--bd:#1b2a4a14;--ac:#5b6cff;--mu:#7b88a6;--sh:0 8px 28px #2a3a7a1f}
+[data-theme=dark]{--bg:#0b0f1c;--fg:#eaf0ff;--card:#161d33d9;--bd:#ffffff14;--mu:#8a96b8;--sh:0 8px 28px #0009}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;color:var(--fg);font-family:-apple-system,"Hiragino Sans",sans-serif;background:radial-gradient(800px 480px at 8% -8%,#5b6cff33,transparent),radial-gradient(700px 480px at 100% 0,#22d3ee26,transparent),var(--bg);background-attachment:fixed}
+.auth,.pg{max-width:460px;margin:0 auto;padding:28px 18px;animation:fi .4s}
+@keyframes fi{from{opacity:0;transform:translateY(8px)}}
+input,select,textarea{width:100%;padding:13px 14px;margin:6px 0;border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font-size:16px;backdrop-filter:blur(10px)}
+button{font-size:16px;border:0;border-radius:14px;padding:12px;cursor:pointer;color:var(--fg);background:var(--card);border:1px solid var(--bd)}
+.pri{background:linear-gradient(135deg,#5b6cff,#22b8e8);color:#fff;width:100%;font-weight:700;margin:6px 0;border:0;box-shadow:0 8px 20px #5b6cff55}.pri:disabled{opacity:.4;box-shadow:none}
+.ghost{width:100%;margin:6px 0}.sm{width:auto;padding:6px 12px;margin:0}
+#c{padding:calc(16px + env(safe-area-inset-top)) 16px 120px;max-width:560px;margin:0 auto;animation:fi .35s}
+nav{position:fixed;left:16px;right:16px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;background:var(--card);backdrop-filter:blur(20px);border:1px solid var(--bd);border-radius:26px;padding:6px;box-shadow:var(--sh);max-width:528px;margin:0 auto;z-index:4}
+nav button{flex:1;border:0;background:none;font-size:11px;padding:8px 0;border-radius:20px;color:var(--mu)}nav b{display:block;font-size:21px}nav .on{color:var(--ac);background:#5b6cff1f;font-weight:700}
+.av{width:140px;height:140px;border-radius:50%;object-fit:cover;box-shadow:var(--sh)}.av.s{width:46px;height:46px;margin-right:12px}
+.ctr{text-align:center}canvas{display:none;width:160px;height:160px;border-radius:50%;margin:8px auto}
+.li{display:flex;align-items:center;padding:13px;margin:8px 0;background:var(--card);border:1px solid var(--bd);border-radius:16px}
+.li>span,.li>button{margin-left:auto}.li small{display:block;color:var(--mu);font-size:12px}.col{flex-direction:column;align-items:flex-start}
+.mu{color:var(--mu)}.err{color:#e04;min-height:1.2em}
+.accts{display:flex;justify-content:center;gap:16px}.ac{text-align:center;font-size:12px;cursor:pointer}
+.ac img{width:58px;height:58px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 4px;border:2px solid var(--ac)}
+.tabs{display:flex;gap:8px}.tabs button{flex:1}.tabs .on{background:var(--ac);color:#fff}.row{display:flex;gap:8px;align-items:center}
+.back{cursor:pointer;color:var(--ac);padding:4px 0}h2{margin:8px 0 14px}h3{margin:22px 0 10px;font-size:15px;color:var(--mu);letter-spacing:.04em}
+.top{display:flex;align-items:center;margin-bottom:8px}.top small{display:block;color:var(--mu);font-size:12px}.top b{font-size:20px}.top .av{cursor:pointer}
+.feat{display:flex;align-items:center;gap:14px;padding:18px;border-radius:24px;color:#fff;box-shadow:var(--sh);position:relative;overflow:hidden;cursor:pointer}
+.feat:after{content:"";position:absolute;right:-30px;top:-40px;width:160px;height:160px;border-radius:50%;background:#ffffff22}
+.feat .gi{width:92px;height:92px;flex:none;filter:drop-shadow(0 6px 10px #0005)}.feat small{opacity:.85}.feat b{display:block;font-size:22px;margin:2px 0 8px}
+.feat span{display:inline-block;background:#fff;color:#111;border-radius:20px;padding:6px 16px;font-weight:700;font-size:14px}
+.mq{overflow:hidden}.trk{display:flex;width:max-content}.mv{animation:mv 26s linear infinite}@keyframes mv{to{transform:translateX(-50%)}}
+.g{width:88px;margin-right:14px;text-align:center;font-size:12px;flex:none;cursor:pointer}
+.gi{position:relative;width:88px;height:88px;margin-bottom:6px;transition:transform .2s}.gi svg{width:100%;height:100%;display:block;border-radius:22%;box-shadow:var(--sh)}.g:active .gi,.gc:active .gi{transform:scale(.94)}
+.gi i{position:absolute;top:-6px;left:-6px;min-width:26px;height:26px;border-radius:13px;background:#94a3b8;color:#fff;font-style:normal;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg)}
+.g:nth-child(1) .gi i{background:linear-gradient(135deg,#fde047,#f59e0b)}.g:nth-child(2) .gi i{background:linear-gradient(135deg,#e5e7eb,#94a3b8)}.g:nth-child(3) .gi i{background:linear-gradient(135deg,#fdba74,#c2410c)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.gc{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:14px;cursor:pointer;box-shadow:var(--sh)}
+.gc .gi{width:100%;height:auto;aspect-ratio:1}.gc b{display:block}.gc small{color:var(--mu)}
+.gi.big{width:140px;height:140px;margin:0 auto 10px}
+#sh .bk{position:fixed;inset:0;background:#0007;backdrop-filter:blur(4px);z-index:5}
+.sd{position:fixed;left:0;right:0;bottom:0;top:10%;background:var(--bg);border-radius:28px 28px 0 0;padding:18px;overflow:auto;z-index:6;animation:up .3s}@keyframes up{from{transform:translateY(40px);opacity:0}}
+.x{float:right;cursor:pointer;font-size:22px;color:var(--mu)}
+.sel{padding:8px 14px;margin-left:auto}.sel.on,.on{color:var(--ac)}.sel:disabled{opacity:.4}
+.cpu{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#34d399,#16a34a);display:flex;align-items:center;justify-content:center;margin-right:12px}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#000d;color:#fff;padding:10px 18px;border-radius:22px;opacity:0;transition:.3s;z-index:12;pointer-events:none;max-width:90%}
+.phero{display:flex;align-items:center;gap:16px;padding:20px;border-radius:26px;background:linear-gradient(135deg,#5b6cff,#22b8e8);color:#fff;box-shadow:0 12px 30px #5b6cff55;cursor:pointer}
+.phero .av{width:72px;height:72px;border:3px solid #fff8}.phero b{font-size:20px;display:block}.phero small{opacity:.85}.phero i,.it i{margin-left:auto;font-style:normal;font-size:22px;opacity:.7}
+.sec{margin:22px 4px 8px;color:var(--mu);font-size:13px}.grp{background:var(--card);border:1px solid var(--bd);border-radius:20px;overflow:hidden;box-shadow:var(--sh)}
+.it{display:flex;align-items:center;gap:14px;padding:14px;cursor:pointer;border-bottom:1px solid var(--bd)}.it:last-child{border:0}.it s{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-size:18px}
+.sw{margin-left:auto;width:50px;height:30px;border-radius:15px;background:#94a3b8;position:relative;transition:.25s}.sw:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.25s}.sw.on{background:#22c55e}.sw.on:after{left:23px}
+#gm{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;gap:14px;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 30%,#1f7a4f,#0b3b27);color:#fff}
+.gh{display:flex;justify-content:space-between;align-items:center}.gh span{width:32px;font-size:22px;cursor:pointer}
+#pl{display:flex;gap:10px;overflow-x:auto;padding-top:8px}.pc{flex:none;width:86px;text-align:center;background:#0005;border-radius:16px;padding:8px;position:relative}
+.pc img,.pc .cpu{width:44px;height:44px;border-radius:50%;margin:0 auto 4px;object-fit:cover}.pc small{display:block;font-size:11px;opacity:.8}.pc b{font-size:16px}.pc.oya{outline:2px solid #fbbf24}
+.pc em{position:absolute;top:-8px;right:-4px;background:#fbbf24;color:#000;border-radius:10px;padding:0 8px;font-style:normal;font-size:12px}
+#dc{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;font-size:88px;line-height:1}#dc.sk span{animation:rk .16s infinite}@keyframes rk{50%{transform:rotate(18deg) translateY(-8px)}}
+#rl{text-align:center;font-size:28px;font-weight:800;min-height:36px;color:#fde68a}#ms{text-align:center;min-height:42px;opacity:.9}
+
+.fst{display:flex;gap:14px;overflow-x:auto;padding:4px 0}.fp{flex:none;width:72px;text-align:center;font-size:12px}.fp img{width:62px;height:62px;border-radius:50%;object-fit:cover;border:3px solid transparent;box-shadow:var(--sh)}.fp.on img{border-color:#22c55e}.fp b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}.fp small{color:var(--mu)}.fp.on small{color:#22c55e;font-weight:700}
+#rm{position:fixed;inset:0;z-index:9;background:var(--bg);display:flex;flex-direction:column;padding:calc(10px + env(safe-area-inset-top)) 14px calc(12px + env(safe-area-inset-bottom));background-image:radial-gradient(700px 400px at 50% 0,#5b6cff2e,transparent)}
+.rh{display:flex;align-items:center;gap:10px}.rh button{width:44px;height:44px;border-radius:50%;padding:0;color:#e11d48;font-size:20px}.rh b{flex:1;background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:11px 16px}
+#rp{flex:1;display:flex;flex-wrap:wrap;gap:22px;align-content:center;justify-content:center;overflow:auto;padding:10px}.pp{text-align:center;font-size:13px;font-weight:700}.pp img{width:92px;height:92px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 6px;box-shadow:var(--sh)}
+#mh{color:var(--mu);font-size:13px;padding:6px 4px;cursor:pointer}#ml{max-height:34vh;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:10px}#ml.hd{display:none}
+.mg{display:flex;gap:8px;margin:6px 0;align-items:flex-start}.mg img{width:28px;height:28px;border-radius:50%;object-fit:cover}.mg small{display:block;color:var(--mu);font-size:11px}.sy{color:var(--mu);font-size:12px;margin:6px 0}
+.rb{display:flex;gap:8px;margin-top:10px;align-items:center}.rb input{margin:0;flex:1}.rb button{padding:12px 14px}.rb .mon{background:#22c55e;color:#fff}
+.gb{display:flex;align-items:center;gap:12px;padding:12px;margin:8px 0;background:var(--card);border:1px solid var(--bd);border-radius:18px;cursor:pointer}.gb .ge{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#5b6cff33,#22b8e833);display:flex;align-items:center;justify-content:center;font-size:26px}.gb small{display:block;color:var(--mu)}
+.nc{display:flex;gap:12px;align-items:center;padding:16px;margin:10px 0;background:var(--card);border:1px solid var(--bd);border-radius:18px;cursor:pointer}.nc span{font-size:34px}.nc small{display:block;color:var(--mu)}
+#mb{display:none;position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:4;align-items:center;gap:8px;padding:10px 12px;background:#dcfce7ee;color:#14532d;border:2px solid #4ade80;border-radius:22px;backdrop-filter:blur(14px);max-width:528px;margin:0 auto}
+#mbi{flex:1;min-width:0;cursor:pointer}#mbi b{margin-left:6px}#mbp{display:flex;gap:4px;margin-top:6px}#mbp img{width:30px;height:30px;border-radius:50%;object-fit:cover}
+#mb button{width:44px;height:44px;border-radius:50%;padding:0;color:#14532d}#mb .mon{background:#22c55e}
+body.mn #c{padding-bottom:200px}
 </style></head><body>
-<h2>Appwrite セットアップ</h2>
-<input id="ep" placeholder="API Endpoint" value="https://nyc.cloud.appwrite.io/v1">
-<input id="pid" placeholder="Project ID" value="6b11f0cc000d6af9cde2">
-<input id="dbid" placeholder="Database ID(空欄=自動。上限エラー時は既存DBを使用)">
-<input id="key" placeholder="API Key" type="password">
-<button id="go">一括作成</button>
-<pre id="log"></pre>
+<div id="app"></div><div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/appwrite@16.0.2/dist/iife/sdk.js"></script>
 <script>
-const $=id=>document.getElementById(id);
-const log=m=>{$('log').textContent+=m+'\n'};
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let EP,PID,KEY,T;
-async function api(method,path,body){
-  const r=await fetch(EP+path,{method,headers:{'Content-Type':'application/json','X-Appwrite-Project':PID,'X-Appwrite-Key':KEY},body:body?JSON.stringify(body):undefined});
-  const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){j={message:t}}
-  if(!r.ok)throw Object.assign(new Error(j.message||t),{status:r.status});
-  return j;
+// ===== 設定(ここだけ書き換える) =====
+const CFG={ENDPOINT:'https://nyc.cloud.appwrite.io/v1',PROJECT:'6b11f0cc000d6af9cde2'};
+const DB='gamehub',BK='icons';
+// ====================================
+const {Client,Account,Databases,Storage,Query,ID}=Appwrite;
+const cl=new Client().setEndpoint(CFG.ENDPOINT).setProject(CFG.PROJECT);
+const acc=new Account(cl),db=new Databases(cl),st=new Storage(cl);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEF='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#cfd9df"/><rect x="31" y="21" width="38" height="44" rx="19" fill="#667b8f"/><circle cx="50" cy="122" r="48" fill="#667b8f"/></svg>');
+const app=$('#app');
+let me,prof,tab='lobby',IMG=null,FR=[],SR=[],PK,goBack;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.opacity=1;setTimeout(()=>t.style.opacity=0,2600)};
+const err=e=>toast(e&&e.message?e.message:String(e));
+const ico=p=>p&&(p.icon||(p.iconId?String(st.getFileView(BK,p.iconId)):''))||DEF;
+const theme=()=>localStorage.theme||'light';
+document.documentElement.dataset.theme=theme();
+function toggleTheme(){localStorage.theme=theme()=='dark'?'light':'dark';document.documentElement.dataset.theme=theme();settingsView()}
+
+// ---------- 過去3アカウント ----------
+const accts=()=>{try{return JSON.parse(localStorage.accts||'[]')}catch(e){return[]}};
+function saveAcct(thumb){
+  const old=accts().find(x=>x.id===me.$id);
+  const a=accts().filter(x=>x.id!==me.$id);
+  a.unshift({id:me.$id,name:prof.name,thumb:thumb||ico(prof),fb:localStorage.cookieFallback||''});
+  localStorage.accts=JSON.stringify(a.slice(0,3));
 }
-let bad=0;
-async function make(label,fn){
-  try{await fn();log('OK  '+label);return true}
-  catch(e){if(e.status===409){log('既存 '+label);return true}bad++;log('NG  '+label+' : '+e.message);return false}
+
+// ---------- 認証 ----------
+function authView(mode,msg){
+  mode=mode||'login';
+  const a=accts();
+  app.innerHTML=`<div class="auth"><h1 class="ctr">GameHub</h1>
+  <div class="accts">${a.map((x,i)=>`<div class="ac" onclick="quick(${i})"><img src="${esc(x.thumb||DEF)}">${esc(x.name)}</div>`).join('')}</div>
+  <p class="err ctr">${esc(msg||'')}</p>
+  <input id="em" type="email" placeholder="メールアドレス" autocomplete="email">
+  <input id="pw" type="password" placeholder="パスワード(8文字以上)" autocomplete="current-password">
+  <button class="pri" onclick="doAuth('${mode}')">${mode=='login'?'ログイン':'新規作成'}</button>
+  <button class="ghost" onclick="authView('${mode=='login'?'signup':'login'}')">${mode=='login'?'アカウントを新規作成':'ログインへ戻る'}</button></div>`;
 }
-const PERM=['create("users")','read("users")','update("users")','delete("users")'];
-// [型,名前,サイズ,必須]
-const SCHEMA={
-  profiles:{cols:[['s','name',30,1],['s','nameLower',30,1],['i','age',0,0],['s','gender',10,1],['s','bio',500,0],['s','iconId',40,0],['s','icon',20000,0],['s','lastSeen',30,0]],idx:[['nameLower']]},
-  friends:{cols:[['s','fromId',40,1],['s','toId',40,1],['s','status',10,1]],idx:[['fromId'],['toId']]},
-  rooms:{cols:[['s','game',20,1],['s','hostId',40,1],['s','status',10,1],['s','data',20000,0]],idx:[['game']]},
-  plays:{cols:[['s','userId',40,1],['s','game',20,1]],idx:[['game'],['userId']]},
-  groups:{cols:[['s','name',40,1],['s','type',10,1],['s','ownerId',40,1]],idx:[['type'],['ownerId']]},
-  gm:{cols:[['s','groupId',40,1],['s','userId',40,1]],idx:[['groupId'],['userId']]},
-  msgs:{cols:[['s','roomId',40,1],['s','userId',40,1],['s','text',500,1]],idx:[['roomId']]},
-  sigs:{cols:[['s','roomId',40,1],['s','fromId',40,1],['s','toId',40,1],['s','kind',10,1],['s','data',20000,1]],idx:[['roomId']]},
-  presence:{cols:[['s','roomId',40,1],['s','userId',40,1],['s','t',20,1]],idx:[['roomId']]}
+async function mkSession(e,p){
+  const f=(acc.createEmailPasswordSession||acc.createEmailSession).bind(acc);
+  try{await f(e,p)}catch(x){
+    if(/active/i.test(x.message||'')){await acc.deleteSession('current');await f(e,p)}else throw x;
+  }
+}
+async function doAuth(mode){
+  const e=$('#em').value.trim(),p=$('#pw').value;
+  if(!e||p.length<8)return authView(mode,'メールと8文字以上のパスワードを入力してください');
+  try{
+    localStorage.removeItem('cookieFallback');
+    if(mode=='signup')await acc.create(ID.unique(),e,p);
+    await mkSession(e,p);
+    await boot();
+  }catch(x){authView(mode,x.message)}
+}
+async function quick(i){
+  localStorage.cookieFallback=accts()[i].fb;
+  await boot('セッションの期限が切れました。再ログインしてください');
+}
+function logout(){localStorage.removeItem('cookieFallback');me=prof=null;authView()}
+async function boot(failMsg){
+  if(/YOUR_/.test(CFG.PROJECT+CFG.ENDPOINT)){app.innerHTML='<div class="auth">index.html の CFG に Endpoint と Project ID を設定してください</div>';return}
+  try{me=await acc.get()}catch(e){me=null;return authView('login',failMsg||'')}
+  try{prof=await db.getDocument(DB,'profiles',me.$id)}catch(e){prof=null}
+  if(!prof)return profileForm(true);
+  saveAcct();beat();live();mainView();
+}
+
+// ---------- プロフィール ----------
+function profileForm(isNew){
+  const p=prof||{};IMG=null;
+  app.innerHTML=`<div class="pg"><h2>${isNew?'プロフィール設定':'プロフィール編集'}</h2>
+  <div class="ctr"><img id="pv" class="av" src="${ico(p)}"><canvas id="cv" width="256" height="256"></canvas></div>
+  <div id="crop" style="display:none" class="mu">拡大<input type="range" id="z" min="1" max="3" step=".01" value="1">左右<input type="range" id="px" min="-1" max="1" step=".01" value="0">上下<input type="range" id="py" min="-1" max="1" step=".01" value="0"></div>
+  <button class="ghost" onclick="$('#fi').click()">写真を選択</button><input type="file" id="fi" accept="image/*" hidden>
+  <input id="nm" placeholder="名前(必須)" maxlength="30" value="${esc(p.name)}">
+  <input id="ag" type="number" placeholder="年齢(任意)" min="0" max="120" value="${p.age==null?'':p.age}">
+  <select id="gd"><option value="">性別(必須)</option>${['男性','女性','その他'].map(g=>`<option ${p.gender==g?'selected':''}>${g}</option>`).join('')}</select>
+  <textarea id="bi" placeholder="説明(任意)" maxlength="500" rows="3">${esc(p.bio)}</textarea>
+  <button class="pri" onclick="saveProf(${isNew})">保存</button>
+  ${isNew?'<button class="ghost" onclick="saveProf(true,true)">アイコンは後で追加</button>':'<button class="ghost" onclick="mainView()">戻る</button>'}</div>`;
+  $('#fi').onchange=e=>{
+    const f=e.target.files[0];if(!f)return;
+    const im=new Image();
+    im.onload=()=>{IMG=im;$('#pv').style.display='none';$('#cv').style.display='block';$('#crop').style.display='block';drawCv()};
+    im.src=URL.createObjectURL(f);
+  };
+  ['z','px','py'].forEach(i=>$('#'+i).oninput=drawCv);
+}
+function drawCv(){
+  const c=$('#cv').getContext('2d'),w=IMG.width,h=IMG.height,s=Math.min(w,h)/+$('#z').value;
+  c.drawImage(IMG,(w-s)/2*(1+ +$('#px').value),(h-s)/2*(1+ +$('#py').value),s,s,0,0,256,256);
+}
+async function saveProf(isNew,skip){
+  const name=$('#nm').value.trim(),gender=$('#gd').value;
+  if(!name||!gender)return toast('名前と性別は必須です');
+  if(isNew&&!IMG&&!skip)return toast('アイコンを選ぶか「後で追加」を押してください');
+  try{
+    let iconId=(prof&&prof.iconId)||'',thumb;
+    if(IMG){
+      const b=await new Promise(r=>$('#cv').toBlob(r,'image/jpeg',.85));
+      const f=await st.createFile(BK,ID.unique(),new File([b],'icon.jpg',{type:'image/jpeg'}));
+      if(iconId)st.deleteFile(BK,iconId).catch(()=>{});
+      iconId=f.$id;
+      const t=document.createElement('canvas');t.width=t.height=64;
+      t.getContext('2d').drawImage($('#cv'),0,0,64,64);thumb=t.toDataURL('image/jpeg',.7);
+    }
+    const ag=$('#ag').value;
+    const data={name,nameLower:name.toLowerCase(),gender,bio:$('#bi').value,iconId,age:ag===''?null:+ag};
+    prof=prof?await db.updateDocument(DB,'profiles',me.$id,data):await db.createDocument(DB,'profiles',me.$id,data);
+    IMG=null;saveAcct(thumb);mainView();
+  }catch(e){err(e)}
+}
+function profView(p,own){
+  goBack=own?()=>mainView('settings'):()=>friendsView('list');
+  $('#c').innerHTML=`<div class="back" onclick="goBack()">‹ 戻る</div>
+  <div class="ctr"><img class="av" src="${ico(p)}"></div><h2 class="ctr">${esc(p.name)}</h2>
+  <div class="li">年齢<span>${p.age==null?'未設定':esc(p.age)}</span></div>
+  <div class="li">性別<span>${esc(p.gender)}</span></div>
+  <div class="li col">説明<span style="margin:6px 0 0">${esc(p.bio)||'なし'}</span></div>
+  ${own?'<button class="pri" onclick="profileForm(false)">編集</button>':''}`;
+}
+
+// ---------- メイン ----------
+function mainView(t){
+  if(t)tab=t;
+  app.innerHTML=`<div id="c"></div><nav>${[['settings','⚙️','設定'],['lobby','🏠','ロビー'],['call','📞','通話']].map(([k,i,n])=>
+    `<button class="${tab==k?'on':''}" onclick="mainView('${k}')"><b>${i}</b>${n}</button>`).join('')}</nav>`;
+  ({settings:settingsView,call:callView,lobby:lobbyView})[tab]();
+}
+function settingsView(){
+  const dk=theme()=='dark';
+  $('#c').innerHTML=`<div class="phero" onclick="profView(prof,true)"><img class="av" src="${ico(prof)}"><div><b>${esc(prof.name)}</b><small>${esc(prof.bio)||'プロフィールを見る'}</small></div><i>›</i></div>
+  <p class="sec">アカウント</p><div class="grp">
+  <div class="it" onclick="profView(prof,true)"><s style="background:#5b6cff">👤</s>プロフィール<i>›</i></div>
+  <div class="it" onclick="friendsView('list')"><s style="background:#22c55e">👥</s>フレンド<i>›</i></div></div>
+  <p class="sec">表示</p><div class="grp"><div class="it" onclick="toggleTheme()"><s style="background:#8b5cf6">🌙</s>ダークモード<span class="sw${dk?' on':''}"></span></div></div>
+  <p class="sec">その他</p><div class="grp"><div class="it" onclick="logout()"><s style="background:#ef4444">🚪</s>ログアウト</div></div>`;
+}
+
+// ---------- フレンド ----------
+async function names(ids){
+  ids=[...new Set(ids)];if(!ids.length)return{};
+  const r=await db.listDocuments(DB,'profiles',[Query.equal('$id',ids),Query.limit(100)]);
+  return Object.fromEntries(r.documents.map(d=>[d.$id,d]));
+}
+async function getFriends(){
+  const q=k=>db.listDocuments(DB,'friends',[Query.equal(k,[me.$id]),Query.limit(100)]);
+  const [a,b]=await Promise.all([q('fromId'),q('toId')]);
+  const ids=[...a.documents.filter(d=>d.status=='accepted').map(d=>d.toId),...b.documents.filter(d=>d.status=='accepted').map(d=>d.fromId)];
+  const m=await names(ids);return ids.map(i=>m[i]).filter(Boolean);
+}
+async function friendsView(t){
+  $('#c').innerHTML=`<div class="back" onclick="mainView('settings')">‹ 設定</div><h2>フレンド</h2>
+  <div class="tabs">${[['list','一覧'],['req','申請'],['ok','承認']].map(([k,n])=>`<button class="${t==k?'on':''}" onclick="friendsView('${k}')">${n}</button>`).join('')}</div>
+  <div id="fb" class="mu"></div>`;
+  try{await({list:fList,req:fReq,ok:fOk})[t]()}catch(e){err(e)}
+}
+async function fList(){
+  FR=await getFriends();
+  $('#fb').innerHTML=FR.length?FR.map((p,i)=>`<div class="li" onclick="profView(FR[${i}],false)">${esc(p.name)}</div>`).join(''):'フレンドはまだいません';
+}
+async function fReq(){
+  $('#fb').innerHTML=`<div class="row"><input id="sq" placeholder="名前で検索(完全一致)"><button class="pri sm" onclick="fSearch()">検索</button></div><div id="sr"></div><h3>申請中</h3><div id="sent"></div>`;
+  const r=await db.listDocuments(DB,'friends',[Query.equal('fromId',[me.$id]),Query.limit(100)]);
+  const l=r.documents.filter(d=>d.status=='pending'),m=await names(l.map(d=>d.toId));
+  $('#sent').innerHTML=l.map(d=>`<div class="li">${esc(m[d.toId]?m[d.toId].name:'?')}<span class="mu">申請中</span></div>`).join('')||'<span class="mu">なし</span>';
+}
+async function fSearch(){
+  const q=$('#sq').value.trim().toLowerCase();if(!q)return;
+  try{
+    const r=await db.listDocuments(DB,'profiles',[Query.equal('nameLower',[q]),Query.limit(20)]);
+    SR=r.documents.filter(p=>p.$id!==me.$id);
+    $('#sr').innerHTML=SR.map((p,i)=>`<div class="li"><img class="av s" src="${ico(p)}">${esc(p.name)}<button class="pri sm" onclick="fSend(${i})">申請</button></div>`).join('')||'<p class="mu">見つかりません</p>';
+  }catch(e){err(e)}
+}
+async function fSend(i){
+  const p=SR[i];
+  try{
+    const ex=await Promise.all([[me.$id,p.$id],[p.$id,me.$id]].map(([f,t])=>
+      db.listDocuments(DB,'friends',[Query.equal('fromId',[f]),Query.equal('toId',[t]),Query.limit(1)])));
+    if(ex.some(r=>r.total))return toast('すでに申請済み、またはフレンドです');
+    await db.createDocument(DB,'friends',ID.unique(),{fromId:me.$id,toId:p.$id,status:'pending'});
+    toast('申請しました');friendsView('req');
+  }catch(e){err(e)}
+}
+async function fOk(){
+  const r=await db.listDocuments(DB,'friends',[Query.equal('toId',[me.$id]),Query.limit(100)]);
+  const l=r.documents.filter(d=>d.status=='pending'),m=await names(l.map(d=>d.fromId));
+  $('#fb').innerHTML=l.map(d=>`<div class="li">${esc(m[d.fromId]?m[d.fromId].name:'?')}<span><button class="pri sm" onclick="fAns('${d.$id}',1)">承認</button> <button class="sm" onclick="fAns('${d.$id}',0)">拒否</button></span></div>`).join('')||'承認待ちはありません';
+}
+async function fAns(id,ok){
+  try{ok?await db.updateDocument(DB,'friends',id,{status:'accepted'}):await db.deleteDocument(DB,'friends',id);friendsView('ok')}catch(e){err(e)}
+}
+
+// ---------- ロビー ----------
+const GAMES=[
+ {id:'chinchiro',n:'チンチロ',e:'🎲',c:'#ff6b6b',c2:'#9b1c31',min:2,max:6,cpu:1,d:'サイコロ3つで役を競う。親子制で勝負!'},
+ {id:'daifugo',n:'大富豪',e:'🃏',c:'#3b5bdb',c2:'#16335f',min:2,max:6,cpu:0,d:'状況を見定め勝利を掴もう！強いカードも革命で弱くなる！？'},
+ {id:'othello',n:'オセロ',e:'⚫',c:'#34d399',c2:'#0b5d3b',min:2,max:2,cpu:0,d:'石を挟んでひっくり返し、多く取った方が勝ち。'},
+ {id:'daruma',n:'だるま落とし',e:'🔨',c:'#fb923c',c2:'#b45309',min:1,max:1,cpu:0,d:'ハンマーの力加減で段を飛ばそう。強すぎると崩れる！(無限)'}];
+const G=id=>GAMES.find(g=>g.id==id);
+const mq=a=>`<div class="trk${a.length>3?' mv':''}">${a.join('')}${a.length>3?a.join(''):''}</div>`;
+const gcard=(g,extra,sub)=>`<div class="g" onclick="gameView('${g.id}')"><div class="gi">${GI[g.id]}${extra||''}</div>${g.n}${sub||''}</div>`;
+const feat=g=>`<div class="feat" style="background:linear-gradient(135deg,${g.c},${g.c2})" onclick="gameView('${g.id}')"><div class="gi">${GI[g.id]}</div><div><small>🔥 ピックアップ</small><b>${g.n}</b><span>あそぶ</span></div></div>`;
+async function lobbyView(){
+  const hr=new Date().getHours();
+  $('#c').innerHTML=`<div class="top"><img class="av s" src="${ico(prof)}" onclick="mainView('settings')"><div><small>${hr<11?'おはよう':hr<18?'こんにちは':'こんばんは'}</small><b>${esc(prof.name)}</b></div></div>
+  <div id="ft">${LC.f||feat(GAMES[0])}</div><h3>プレイ履歴</h3><div id="hs" class="mq mu">${LC.h||''}</div>
+  <h3>人気ランキング</h3><div id="rk" class="mq mu">${LC.r||''}</div><h3>すべてのゲーム</h3>
+  <div class="grid2">${GAMES.map(g=>`<div class="gc" onclick="gameView('${g.id}')"><div class="gi">${GI[g.id]}</div><b>${g.n}</b><small>👤 ${rng(g)}人</small></div>`).join('')}</div>`;
+  try{
+    const [h,...c]=await Promise.all([
+      db.listDocuments(DB,'plays',[Query.equal('userId',[me.$id]),Query.orderDesc('$createdAt'),Query.limit(10)]),
+      ...GAMES.map(g=>db.listDocuments(DB,'plays',[Query.equal('game',[g.id]),Query.limit(1)]))]);
+    const hs=h.documents.filter(d=>G(d.game));
+    $('#hs').innerHTML=hs.length?mq(hs.map(d=>gcard(G(d.game)))):'まだ履歴がありません';
+    const rk=GAMES.map((g,i)=>({g,t:c[i].total})).sort((a,b)=>b.t-a.t);
+    $('#rk').innerHTML=mq(rk.map((r,i)=>gcard(r.g,`<i>${i+1}</i>`,`<br><small class="mu">${r.t}回</small>`)));
+    $('#ft').innerHTML=feat(rk[0].g);LC={f:$('#ft').innerHTML,h:$('#hs').innerHTML,r:$('#rk').innerHTML};
+  }catch(e){err(e)}
+}
+
+// ---------- ゲーム詳細・参加者選択 ----------
+function sheet(h){
+  let s=$('#sh');
+  if(h===undefined){if(s)s.remove();return}
+  if(!s){s=document.createElement('div');s.id='sh';document.body.append(s)}
+  s.innerHTML=`<div class="bk" onclick="sheet()"></div><div class="sd"><span class="x" onclick="sheet()">✕</span>${h}</div>`;
+}
+const rng=g=>g.min==g.max?g.min:g.min+'〜'+g.max;
+function gameView(id){
+  const g=G(id);
+  sheet(`<div class="gi big">${GI[g.id]}</div><h2 class="ctr">${g.n}</h2>
+  <p class="ctr mu">👤 ${rng(g)}人</p><p>${g.d}</p>
+  <button class="pri" onclick="pickView('${id}')">→ 参加者選択</button>`);
+}
+async function pickView(id){
+  const g=G(id);let fr=[];
+  if(g.max>1){try{fr=await getFriends()}catch(e){err(e)}}
+  PK={g,fr,s:new Set(),c:new Set()};pickR();
+}
+const tg=(on,f,dis,a,b)=>`<button class="sel${on?' on':''}" ${dis&&!on?'disabled':''} onclick="${f}">${on?(a||'✔ 選択中'):(b||'選択')}</button>`;
+function pickR(){
+  const {g,fr,s,c}=PK,n=1+s.size+c.size,ok=n>=g.min&&n<=g.max;
+  const slots=g.cpu?Array.from({length:g.max-1},(_,i)=>i+1):[];
+  sheet(`<h3>参加者を選択（${n}人）</h3><p class="mu">参加可能人数：${rng(g)}人</p>
+  <div class="li"><img class="av s" src="${ico(prof)}">${esc(prof.name)}<span class="on">✔ 選択中</span></div>
+  ${fr.map((p,i)=>`<div class="li"><img class="av s" src="${ico(p)}">${esc(p.name)}${tg(s.has(p.$id),'ts('+i+')',c.size>0||n>=g.max)}</div>`).join('')}
+  ${slots.map(k=>`<div class="li"><div class="cpu">🤖</div><div>CPU${k}<small>フレンドと一緒に選択はできません</small></div>${tg(c.has(k),'tc('+k+')',s.size>0||n>=g.max)}</div>`).join('')}
+  <button class="pri" ${ok?'':'disabled'} onclick="startGame()">プレイ</button>`);
+}
+function ts(i){const id=PK.fr[i].$id;PK.s.has(id)?PK.s.delete(id):PK.s.add(id);pickR()}
+function tc(k){PK.c.has(k)?PK.c.delete(k):PK.c.add(k);pickR()}
+function startGame(){
+  const {g,s,c}=PK;
+  if(s.size)return toast('フレンドとのオンライン対戦は次の更新で対応します');
+  if(g.id!='chinchiro')return toast('このゲームは次の更新で追加します');
+  db.createDocument(DB,'plays',ID.unique(),{userId:me.$id,game:g.id}).catch(()=>{});
+  sheet();chinchiro(c.size);
+}
+
+// ---------- ゲームアイコン(SVG) ----------
+const dg=(id,a,b)=>`<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`;
+const pip=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="3.2" fill="${c}"/>`;
+const GI={
+chinchiro:`<svg viewBox="0 0 100 100"><defs>${dg('g1','#ff7a7a','#8e1730')}</defs><rect width="100" height="100" fill="url(#g1)"/><circle cx="82" cy="16" r="26" fill="#fff" opacity=".1"/><ellipse cx="50" cy="74" rx="38" ry="15" fill="#2b0710"/><ellipse cx="50" cy="68" rx="38" ry="15" fill="#f6d58e"/><ellipse cx="50" cy="68" rx="29" ry="10" fill="#6b1423"/><g transform="rotate(-16 36 46)"><rect x="20" y="28" width="28" height="28" rx="6" fill="#fff"/>${pip(27,35,'#d62839')}${pip(41,49,'#d62839')}${pip(34,42,'#d62839')}</g><g transform="rotate(15 66 42)"><rect x="52" y="24" width="28" height="28" rx="6" fill="#fff"/>${pip(59,31,'#222')}${pip(73,31,'#222')}${pip(59,45,'#222')}${pip(73,45,'#222')}</g></svg>`,
+daifugo:`<svg viewBox="0 0 100 100"><defs>${dg('g2','#4c6fff','#122a5c')}</defs><rect width="100" height="100" fill="url(#g2)"/><path d="M0 100 100 0V30L30 100Z" fill="#fff" opacity=".06"/><g transform="rotate(-22 50 88)"><rect x="30" y="38" width="30" height="44" rx="5" fill="#fff"/><text x="34" y="54" font-size="14" font-weight="700" fill="#1f2937">K</text><text x="38" y="74" font-size="18" fill="#111">♠</text></g><g transform="rotate(22 50 88)"><rect x="40" y="38" width="30" height="44" rx="5" fill="#fff"/><text x="44" y="54" font-size="14" font-weight="700" fill="#dc2626">Q</text><text x="48" y="74" font-size="18" fill="#dc2626">♥</text></g><rect x="35" y="34" width="30" height="46" rx="5" fill="#fff" stroke="#e5e7eb"/><text x="40" y="51" font-size="15" font-weight="800" fill="#dc2626">A</text><text x="41" y="72" font-size="22" fill="#dc2626">♦</text><path d="M30 24 36 10 43 20 50 6 57 20 64 10 70 24Z" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/></svg>`,
+othello:`<svg viewBox="0 0 100 100"><defs>${dg('g3','#3ddc97','#0a5a38')}<radialGradient id="bk" cx=".35" cy=".3"><stop offset="0" stop-color="#6b7280"/><stop offset=".4" stop-color="#1f2937"/><stop offset="1" stop-color="#000"/></radialGradient><radialGradient id="wh" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cbd5e1"/></radialGradient></defs><rect width="100" height="100" fill="url(#g3)"/><path d="M25 8V92M50 8V92M75 8V92M8 25H92M8 50H92M8 75H92" stroke="#06402a" stroke-width="2" opacity=".55"/><circle cx="37.5" cy="37.5" r="14" fill="url(#bk)"/><circle cx="62.5" cy="62.5" r="14" fill="url(#bk)"/><circle cx="62.5" cy="37.5" r="14" fill="url(#wh)"/><circle cx="37.5" cy="62.5" r="14" fill="url(#wh)"/></svg>`,
+daruma:`<svg viewBox="0 0 100 100"><defs>${dg('g4','#ffb454','#b4400b')}<radialGradient id="dh" cx=".4" cy=".3"><stop offset="0" stop-color="#ff6a5c"/><stop offset="1" stop-color="#b91c1c"/></radialGradient></defs><rect width="100" height="100" fill="url(#g4)"/><rect x="26" y="74" width="36" height="12" rx="3" fill="#3b82f6"/><rect x="26" y="62" width="36" height="12" rx="3" fill="#22c55e"/><rect x="26" y="50" width="36" height="12" rx="3" fill="#facc15"/><circle cx="44" cy="30" r="20" fill="url(#dh)"/><ellipse cx="44" cy="31" rx="13" ry="9" fill="#fde7d0"/><circle cx="39" cy="31" r="2.6" fill="#111"/><circle cx="49" cy="31" r="2.6" fill="#111"/><path d="M32 22Q38 17 42 22M46 22Q50 17 56 22" stroke="#111" stroke-width="2" fill="none"/><g transform="rotate(-30 78 40)"><rect x="75" y="26" width="6" height="50" rx="3" fill="#92400e"/><rect x="62" y="18" width="32" height="18" rx="5" fill="#d1d5db" stroke="#6b7280" stroke-width="1.5"/></g></svg>`
 };
-async function run(){
-  EP=$('ep').value.trim().replace(/\/$/,'');PID=$('pid').value.trim();KEY=$('key').value.trim();
-  $('log').textContent='';bad=0;
-  try{await api('GET','/tablesdb');T=true}catch(e){T=false}
-  log(T?'モード: TablesDB':'モード: Databases');
-  const base=T?'/tablesdb':'/databases';
-  let DBID=$('dbid').value.trim();
-  if(!DBID){
-    let ex=[];try{ex=(await api('GET',base)).databases||[]}catch(e){}
-    if(ex.some(d=>d.$id=='gamehub'))DBID='gamehub';
-    else if(await make('database gamehub',()=>api('POST',base,{databaseId:'gamehub',name:'gamehub'})))DBID='gamehub';
-    else if(ex.length){bad=0;DBID=ex[0].$id;log('既存のDB「'+ex[0].name+'」を使います')}
-    else{log('データベースを作れません。Appwriteで不要なDBを消すか、Database IDを入力してください');return}
-  }
-  log('使うDB ID: '+DBID+'  (index.html の const DB を同じ値にしてください)');
-  const dbp=base+'/'+DBID;
-  for(const id in SCHEMA){
-    const s=SCHEMA[id];
-    const cp=T?dbp+'/tables':dbp+'/collections';
-    await make('table '+id,()=>api('POST',cp,T?{tableId:id,name:id,permissions:PERM,rowSecurity:false}:{collectionId:id,name:id,permissions:PERM,documentSecurity:false}));
-    const colp=cp+'/'+id+(T?'/columns/':'/attributes/');
-    for(const [ty,k,size,req] of s.cols){
-      await make(id+'.'+k,()=>ty==='s'?api('POST',colp+'string',{key:k,size:size,required:!!req}):api('POST',colp+'integer',{key:k,required:!!req}));
-    }
-  }
-  log('列の準備待ち…');await sleep(4000);
-  for(const id in SCHEMA){
-    const cp=(T?dbp+'/tables/':dbp+'/collections/')+id+'/indexes';
-    for(const cols of SCHEMA[id].idx){
-      const key='idx_'+cols.join('_');
-      for(let i=0;i<30;i++){
-        try{await api('POST',cp,T?{key:key,type:'key',columns:cols}:{key:key,type:'key',attributes:cols});log('OK  index '+id+'.'+key);break}
-        catch(e){
-          if(e.status===409){log('既存 index '+id+'.'+key);break}
-          if(i===29){log('NG  index '+id+'.'+key+' : '+e.message);break}
-          await sleep(2000);
-        }
-      }
-    }
-  }
-  log(bad?'\n失敗 '+bad+' 件。上のNG行を送ってください':'\n全て完了。APIキーを削除してください。');
+
+// ---------- チンチロ(親子制・CPU対戦) ----------
+const FACE='⚀⚁⚂⚃⚄⚅',sleep=ms=>new Promise(r=>setTimeout(r,ms)),rd=()=>[0,0,0].map(()=>1+Math.floor(Math.random()*6));
+function role(d){
+  const [a,b,c]=[...d].sort();
+  if(a==b&&b==c)return a==1?{r:9,m:5,n:'ピンゾロ！'}:{r:8,v:a,m:3,n:a+'のゾロ目'};
+  if(a==4&&b==5)return{r:7,m:2,n:'シゴロ'};
+  if(a==1&&b==2&&c==3)return{r:-1,m:2,n:'ヒフミ…'};
+  if(a==b)return{r:1,v:c,m:1,n:c+'の目'};
+  if(b==c)return{r:1,v:a,m:1,n:a+'の目'};
+  return null;
 }
-$('go').onclick=async()=>{$('go').disabled=true;try{await run()}catch(e){log('中断しました')}$('go').disabled=false};
+const rkey=r=>r.r*10+(r.v||0);
+function pay(o,c){ // 子が得る額(負=支払い)
+  const B=100;
+  if(o.r!=1)return o.r==9?-5*B:o.r==8?-3*B:o.r==7?-2*B:o.r==-1?2*B:B;
+  const ko=rkey(o),kc=rkey(c);
+  if(kc>ko)return B*Math.max(1,c.m);
+  if(kc<ko)return -B*(c.r==-1?2:1);
+  return 0;
+}
+async function chinchiro(n){
+  const P=[{n:prof.name,i:ico(prof),pt:1000},...Array.from({length:n},(_,k)=>({n:'CPU'+(k+1),pt:1000}))];
+  let oya=0,stop=false;
+  const gm=document.body.appendChild(Object.assign(document.createElement('div'),{id:'gm'}));
+  gm.innerHTML=`<div class="gh"><span id="gx">✕</span><b>チンチロ</b><span></span></div><div id="pl"></div><div id="dc"></div><div id="rl"></div><div id="ms"></div><button id="gb" class="pri" disabled>…</button>`;
+  const q=s=>gm.querySelector(s);
+  q('#gx').onclick=()=>{stop=true;gm.remove()};
+  const draw=()=>q('#pl').innerHTML=P.map((p,i)=>`<div class="pc${i==oya?' oya':''}">${i==oya?'<em>親</em>':''}${p.i?`<img src="${p.i}">`:'<div class="cpu">🤖</div>'}<small>${esc(p.n)}</small><b>${p.pt}</b></div>`).join('');
+  const dice=d=>q('#dc').innerHTML=d.map(v=>`<span>${FACE[v-1]}</span>`).join('');
+  const say=m=>q('#ms').textContent=m;
+  const btn=t=>new Promise(r=>{const b=q('#gb');b.textContent=t;b.disabled=false;b.onclick=()=>{b.disabled=true;r()}});
+  async function shake(){q('#dc').classList.add('sk');for(let i=0;i<8;i++){dice(rd());await sleep(80)}q('#dc').classList.remove('sk')}
+  async function turn(p,me){
+    for(let t=1;t<=3;t++){
+      if(stop)return null;
+      if(me)await btn(`サイコロを振る (${t}/3)`);else{say(p.n+' が振ります…');await sleep(700)}
+      if(stop)return null;
+      await shake();const d=rd();dice(d);const r=role(d);
+      if(r){q('#rl').textContent=r.n;await sleep(1000);return r}
+      q('#rl').textContent='役なし';await sleep(700);
+    }
+    const r={r:0,m:1,n:'役なし(3回)'};q('#rl').textContent=r.n;await sleep(1000);return r;
+  }
+  while(!stop){
+    draw();q('#rl').textContent='';dice([1,1,1]);say('親: '+P[oya].n);
+    const o=await turn(P[oya],oya==0);if(!o)break;
+    const d=P.map(()=>0);
+    for(let i=0;i<P.length;i++){
+      if(i==oya)continue;
+      let c=null;
+      if(o.r==1){say(P[i].n+' の番(親: '+o.n+')');c=await turn(P[i],i==0);if(!c)break}
+      const a=pay(o,c);d[i]=a;d[oya]-=a;
+    }
+    if(stop)break;
+    P.forEach((p,i)=>p.pt+=d[i]);draw();
+    say(P.map((p,i)=>i==oya?'':`${p.n} ${d[i]>0?'+':''}${d[i]}`).filter(Boolean).join(' / '));
+    if(P.some(p=>p.pt<=0)){await btn('終了');break}
+    oya=(oya+1)%P.length;await btn('次のラウンド');
+  }
+  gm.remove();
+}
+
+// ---------- 通話(Appwrite Realtime + WebRTC) ----------
+const ago=t=>{if(!t)return'1ヶ月以上前';const m=(Date.now()-new Date(t))/6e4;return m<2.5?'オンライン':m<60?Math.floor(m)+'分前':m<1440?Math.floor(m/60)+'時間前':m<43200?Math.floor(m/1440)+'日前':'1ヶ月以上前'};
+let beatT,R=null,GF;
+function beat(){clearInterval(beatT);const f=()=>db.updateDocument(DB,'profiles',me.$id,{lastSeen:new Date().toISOString()}).catch(()=>{});f();beatT=setInterval(f,60000)}
+async function callView(){
+  $('#c').innerHTML=`<h2>通話</h2><div id="fs" class="fst mu"></div><h3>ロビー</h3><div id="fr" class="mu"></div>
+  <div class="row"><h3 style="flex:1">プライベート</h3><button class="sm" onclick="newSheet()">作成</button></div><div id="gl" class="mu"></div>`;
+  try{
+    const fr=await getFriends(),ids=[me.$id,...fr.map(p=>p.$id)];
+    $('#fs').innerHTML=[{...prof,lastSeen:new Date().toISOString()},...fr].map(p=>{const a=ago(p.lastSeen);return`<div class="fp${a=='オンライン'?' on':''}"><img src="${ico(p)}"><b>${esc(p.name)}</b><small>${a}</small></div>`}).join('');
+    const fg=await db.listDocuments(DB,'groups',[Query.equal('type',['free']),Query.limit(50)]);
+    const fl=fg.documents.filter(g=>ids.includes(g.ownerId)),own=await names(fl.map(g=>g.ownerId));
+    window.FG=fl;
+    $('#fr').innerHTML=fl.map((g,i)=>`<div class="gb" onclick="openRoom(FG[${i}])"><img class="av s" style="margin:0" src="${ico(own[g.ownerId])}"><div>${esc(g.name)}<small>フリールーム</small></div><button class="sm" style="margin-left:auto;color:#16a34a">開く</button></div>`).join('')||'いま開いているルームはありません';
+    const mm=await db.listDocuments(DB,'gm',[Query.equal('userId',[me.$id]),Query.limit(100)]);
+    const gids=mm.documents.map(d=>d.groupId);
+    const gs=gids.length?(await db.listDocuments(DB,'groups',[Query.equal('$id',gids),Query.limit(100)])).documents:[];
+    const cn=await Promise.all(gs.map(g=>db.listDocuments(DB,'gm',[Query.equal('groupId',[g.$id]),Query.limit(1)])));
+    window.PG=gs;
+    $('#gl').innerHTML=gs.map((g,i)=>`<div class="gb" onclick="openRoom(PG[${i}])"><div class="ge">👥</div>${esc(g.name)}(${cn[i].total})</div>`).join('')||'グループはまだありません。右上の「作成」から追加できます';
+  }catch(e){err(e)}
+}
+function newSheet(){sheet(`<h3 class="ctr">作成</h3><div class="nc" onclick="groupForm()"><span>👥</span><div><b>グループ</b><small>特定の友達と固定で話す</small></div></div><div class="nc" onclick="makeFree()"><span>🚪</span><div><b>フリールーム</b><small>いま遊べる友達と話す</small></div></div>`)}
+async function groupForm(){try{GF={fr:await getFriends(),s:new Set(),nm:''};gfR()}catch(e){err(e)}}
+function gfR(){sheet(`<h3>グループを作成</h3><input id="gn" placeholder="グループ名" maxlength="30" value="${esc(GF.nm)}"><p class="mu">メンバーを追加</p>${GF.fr.map((p,i)=>`<div class="li"><img class="av s" src="${ico(p)}">${esc(p.name)}${tg(GF.s.has(p.$id),'gt('+i+')',false,'✔ 追加済み','追加')}</div>`).join('')||'<p class="mu">フレンドがいません</p>'}<button class="pri" onclick="gfMake()">作成</button>`)}
+function gt(i){GF.nm=$('#gn').value;const id=GF.fr[i].$id;GF.s.has(id)?GF.s.delete(id):GF.s.add(id);gfR()}
+async function gfMake(){
+  const nm=$('#gn').value.trim();if(!nm)return toast('グループ名を入力してください');
+  try{const g=await db.createDocument(DB,'groups',ID.unique(),{name:nm,type:'group',ownerId:me.$id});
+    await Promise.all([me.$id,...GF.s].map(u=>db.createDocument(DB,'gm',ID.unique(),{groupId:g.$id,userId:u})));sheet();callView()}catch(e){err(e)}
+}
+async function makeFree(){try{const g=await db.createDocument(DB,'groups',ID.unique(),{name:prof.name+'のルーム',type:'free',ownerId:me.$id});sheet();openRoom(g)}catch(e){err(e)}}
+
+const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
+const need=async ids=>{const m=ids.filter(i=>!R.mem[i]);if(m.length)Object.assign(R.mem,await names(m))};
+const sig=(to,kind,d)=>db.createDocument(DB,'sigs',ID.unique(),{roomId:R.g.$id,fromId:me.$id,toId:to,kind,data:JSON.stringify(d)}).catch(()=>{});
+const flush=pc=>(pc.q||[]).splice(0).forEach(c=>pc.addIceCandidate(c).catch(()=>{}));
+function peer(uid){
+  if(R.pcs[uid])return R.pcs[uid];
+  const pc=new RTCPeerConnection(ICE);pc.tr=pc.addTransceiver('audio',{direction:'sendrecv'});
+  if(R.mic)pc.tr.sender.replaceTrack(R.stream.getAudioTracks()[0]);
+  pc.onicecandidate=e=>e.candidate&&sig(uid,'ice',e.candidate);
+  pc.ontrack=e=>{let a=$('#au'+uid);if(!a){a=document.createElement('audio');a.id='au'+uid;a.autoplay=true;$('#rm').append(a)}a.srcObject=e.streams[0]||new MediaStream([e.track]);a.play().catch(()=>{})};
+  return R.pcs[uid]=pc;
+}
+async function offerTo(uid){const pc=peer(uid);await pc.setLocalDescription(await pc.createOffer());sig(uid,'offer',pc.localDescription)}
+async function onSig(p){
+  const uid=p.fromId,d=JSON.parse(p.data);db.deleteDocument(DB,'sigs',p.$id).catch(()=>{});
+  if(p.kind=='game')return onGame(uid,d);
+  const pc=peer(uid);
+  try{
+    if(p.kind=='offer'){await pc.setRemoteDescription(d);await pc.setLocalDescription(await pc.createAnswer());sig(uid,'answer',pc.localDescription);flush(pc)}
+    else if(p.kind=='answer'){await pc.setRemoteDescription(d);flush(pc)}
+    else pc.remoteDescription?pc.addIceCandidate(d).catch(()=>{}):(pc.q=pc.q||[]).push(d);
+  }catch(e){}
+}
+function closePeer(u){const pc=R.pcs[u];if(pc){pc.close();delete R.pcs[u]}const a=$('#au'+u);if(a)a.remove()}
+function renderP(){
+  if(!R)return;const now=Date.now();
+  const ids=Object.keys(R.pres).filter(u=>u==me.$id||now-R.pres[u]<70000);
+  $('#rp').innerHTML=ids.map(u=>{const p=R.mem[u]||{name:'…'};return`<div class="pp"><img src="${ico(p)}">${u==me.$id&&R.mic?'🎙️ ':''}${esc(p.name)}</div>`}).join('');
+  $('#rt').textContent=R.g.name+'('+ids.length+')';
+}
+const addSys=t=>{const l=$('#ml');if(l){l.insertAdjacentHTML('beforeend',`<div class="sy">ⓘ ${esc(t)}</div>`);l.scrollTop=1e9}};
+async function addMsg(m){
+  if(!R)return;await need([m.userId]);const p=R.mem[m.userId]||{name:'?'},l=$('#ml');if(!l)return;
+  l.insertAdjacentHTML('beforeend',`<div class="mg"><img src="${ico(p)}"><span><small>${esc(p.name)}</small>${esc(m.text)}</span></div>`);l.scrollTop=1e9;
+}
+async function sendM(){const t=$('#mi').value.trim();if(!t||!R)return;$('#mi').value='';try{await db.createDocument(DB,'msgs',ID.unique(),{roomId:R.g.$id,userId:me.$id,text:t})}catch(e){err(e)}}
+async function toggleMic(){
+  if(!R.mic){
+    try{R.stream=R.stream||await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return toast('マイクの使用を許可してください')}
+    R.mic=true;const t=R.stream.getAudioTracks()[0];Object.values(R.pcs).forEach(pc=>pc.tr.sender.replaceTrack(t));
+  }else{R.mic=false;Object.values(R.pcs).forEach(pc=>pc.tr.sender.replaceTrack(null))}
+  [$('#mk'),$('#mbm')].forEach(b=>{b&&b.classList.toggle('mon',R.mic);b&&(b.textContent=R.mic?'🎙️':'🔇')});renderP();
+}
+async function openRoom(g){
+  if(R)return;
+  const el=document.body.appendChild(Object.assign(document.createElement('div'),{id:'rm'}));
+  R={g,el,pcs:{},mem:{[me.$id]:prof},pres:{},mic:false,stream:null};
+  el.innerHTML=`<div class="rh"><button onclick="leave()">⎋</button><b id="rt"></b></div><div id="rp"></div><div id="mh" onclick="$('#ml').classList.toggle('hd')">メッセージ ▾</div><div id="ml"></div><div class="rb"><input id="mi" placeholder="メッセージ…" maxlength="300" onkeydown="if(event.key=='Enter')sendM()"><button onclick="sendM()">送信</button><button id="mk" onclick="toggleMic()">🔇</button></div>`;
+  const ch=t=>`databases.${DB}.collections.${t}.documents`,has=(ev,t,a)=>ev.events.some(x=>x.includes('.'+t+'.')&&x.endsWith('.'+a));
+  R.unsub=cl.subscribe([ch('presence'),ch('msgs'),ch('sigs')],async ev=>{
+    if(!R)return;const p=ev.payload;if(!p||p.roomId!==R.g.$id)return;
+    if(has(ev,'msgs','create'))addMsg(p);
+    else if(has(ev,'sigs','create')){if(p.toId==me.$id)onSig(p)}
+    else if(has(ev,'presence','delete')){if(p.userId!=me.$id){delete R.pres[p.userId];closePeer(p.userId);renderP()}}
+    else if(p.userId!=me.$id&&(has(ev,'presence','create')||has(ev,'presence','update'))){
+      const nw=!R.pres[p.userId];R.pres[p.userId]=+p.t;await need([p.userId]);renderP();
+      if(nw)addSys(R.mem[p.userId].name+'が入室しました');
+    }
+  });
+  try{
+    const pd=await db.createDocument(DB,'presence',ID.unique(),{roomId:g.$id,userId:me.$id,t:String(Date.now())});R.pid=pd.$id;
+    const ex=await db.listDocuments(DB,'presence',[Query.equal('roomId',[g.$id]),Query.limit(50)]);
+    ex.documents.forEach(d=>{if(d.userId!=me.$id&&Date.now()-d.t<70000)R.pres[d.userId]=+d.t});
+    R.pres[me.$id]=Date.now();await need(Object.keys(R.pres));renderP();
+    Object.keys(R.pres).filter(u=>u!=me.$id).forEach(offerTo);
+    R.hb=setInterval(()=>{db.updateDocument(DB,'presence',R.pid,{t:String(Date.now())}).catch(()=>{});renderP()},20000);
+    addSys('このルームだけのメッセージが表示されます');
+    const ms=await db.listDocuments(DB,'msgs',[Query.equal('roomId',[g.$id]),Query.orderAsc('$createdAt'),Query.limit(50)]);
+    for(const m of ms.documents)await addMsg(m);
+    addSys(prof.name+'が入室しました');
+  }catch(e){err(e)}
+}
+async function leave(){
+  const r=R;if(!r)return;R=null;clearInterval(r.hb);r.unsub&&r.unsub();
+  Object.values(r.pcs).forEach(p=>p.close());r.stream&&r.stream.getTracks().forEach(t=>t.stop());
+  if(r.pid)await db.deleteDocument(DB,'presence',r.pid).catch(()=>{});
+  if(r.g.type=='free'){
+    const o=await db.listDocuments(DB,'presence',[Query.equal('roomId',[r.g.$id]),Query.limit(50)]).catch(()=>null);
+    if(o&&!o.documents.some(d=>Date.now()-d.t<70000))db.deleteDocument(DB,'groups',r.g.$id).catch(()=>{});
+  }
+  r.el.remove();if(tab=='call')callView();
+}
+addEventListener('pagehide',()=>{if(R&&R.pid)db.deleteDocument(DB,'presence',R.pid).catch(()=>{})});
+
+// ===== v2: 即時反映 / 画面縮小 / 編集・削除 / オンライン対戦 =====
+let FRC=null,FD=[],CC=null,LC={},FT='list',GM0=[],GU,RT,CG=null;const GH={};
+async function getFriends(){
+  const q=k=>db.listDocuments(DB,'friends',[Query.equal(k,[me.$id]),Query.limit(100)]);
+  const [a,b]=await Promise.all([q('fromId'),q('toId')]);
+  FD=[...a.documents,...b.documents].filter(d=>d.status=='accepted');
+  const ids=FD.map(d=>d.fromId==me.$id?d.toId:d.fromId),m=await names(ids);
+  return FRC=ids.map(i=>m[i]).filter(Boolean);
+}
+// 全体リアルタイム購読(リロード不要)
+function live(){
+  GU&&GU();const ch=t=>`databases.${DB}.collections.${t}.documents`;
+  GU=cl.subscribe(['friends','groups','gm','profiles','presence','msgs','sigs'].map(ch),ev=>{roomEv(ev);clearTimeout(RT);RT=setTimeout(softRefresh,400)});
+}
+function softRefresh(){
+  if(!me||!prof||$('#sh')||/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))return;
+  if($('#fb')){if(!($('#sq')&&$('#sq').value))friendsView(FT)}else if($('#fs'))callView();
+}
+// ---------- フレンド ----------
+async function friendsView(t){
+  FT=t;
+  $('#c').innerHTML=`<div class="back" onclick="mainView('settings')">‹ 設定</div><h2>フレンド</h2>
+  <div class="tabs">${[['list','一覧'],['req','申請'],['ok','承認']].map(([k,n])=>`<button class="${t==k?'on':''}" onclick="friendsView('${k}')">${n}</button>`).join('')}</div><div id="fb" class="mu"></div>`;
+  try{await({list:fList,req:fReq,ok:fOk})[t]()}catch(e){err(e)}
+}
+async function fList(){
+  const pt=()=>$('#fb')&&($('#fb').innerHTML=FR.length?FR.map((p,i)=>`<div class="li" onclick="profView(FR[${i}],false)"><img class="av s" src="${ico(p)}">${esc(p.name)}</div>`).join(''):'フレンドはまだいません');
+  FR=FRC||[];if(FRC)pt();FR=await getFriends();pt();
+}
+function profView(p,own){
+  goBack=own?()=>mainView('settings'):()=>friendsView('list');
+  $('#c').innerHTML=`<div class="back" onclick="goBack()">‹ 戻る</div>
+  <div class="ctr"><img class="av" src="${ico(p)}"></div><h2 class="ctr">${esc(p.name)}</h2>
+  <div class="li">年齢<span>${p.age==null?'未設定':esc(p.age)}</span></div>
+  <div class="li">性別<span>${esc(p.gender)}</span></div>
+  <div class="li col">説明<span style="margin:6px 0 0">${esc(p.bio)||'なし'}</span></div>
+  ${own?'<button class="pri" onclick="profileForm(false)">編集</button>':`<button class="ghost" style="color:#e11d48" onclick="fDel('${p.$id}')">フレンドを削除</button>`}`;
+}
+async function fDel(pid){
+  if(!confirm('このフレンドを削除しますか?'))return;
+  try{await getFriends();await Promise.all(FD.filter(d=>d.fromId==pid||d.toId==pid).map(d=>db.deleteDocument(DB,'friends',d.$id)));FRC=null;toast('削除しました');friendsView('list')}catch(e){err(e)}
+}
+async function saveProf(isNew,skip){
+  const name=$('#nm').value.trim(),gender=$('#gd').value;
+  if(!name||!gender)return toast('名前と性別は必須です');
+  if(isNew&&!IMG&&!skip)return toast('アイコンを選ぶか「後で追加」を押してください');
+  try{
+    let icon=(prof&&prof.icon)||'';
+    if(IMG){const t=document.createElement('canvas');t.width=t.height=128;t.getContext('2d').drawImage($('#cv'),0,0,128,128);icon=t.toDataURL('image/jpeg',.7)}
+    const ag=$('#ag').value,data={name,nameLower:name.toLowerCase(),gender,bio:$('#bi').value,icon,age:ag===''?null:+ag};
+    prof=prof?await db.updateDocument(DB,'profiles',me.$id,data):await db.createDocument(DB,'profiles',me.$id,data);
+    IMG=null;saveAcct(icon||undefined);mainView();
+  }catch(e){err(e)}
+}
+// ---------- 通話タブ(キャッシュ優先で即表示) ----------
+function paintCall(){
+  if(!CC||!$('#fs'))return;const {fr,fl,own,gs,cn}=CC;
+  $('#fs').innerHTML=[{...prof,lastSeen:new Date().toISOString()},...fr].map(p=>{const a=ago(p.lastSeen);return`<div class="fp${a=='オンライン'?' on':''}"><img src="${ico(p)}"><b>${esc(p.name)}</b><small>${a}</small></div>`}).join('');
+  window.FG=fl;
+  $('#fr').innerHTML=fl.map((g,i)=>`<div class="gb" onclick="openRoom(FG[${i}])"><img class="av s" style="margin:0" src="${ico(own[g.ownerId])}"><div>${esc(g.name)}<small>フリールーム</small></div><button class="sm" style="margin-left:auto;color:#16a34a">開く</button></div>`).join('')||'いま開いているルームはありません';
+  window.PG=gs;
+  $('#gl').innerHTML=gs.map((g,i)=>`<div class="gb" onclick="openRoom(PG[${i}])"><div class="ge">👥</div>${esc(g.name)}(${cn[i]})${g.ownerId==me.$id?`<button class="sm" style="margin-left:auto" onclick="event.stopPropagation();groupForm(PG[${i}])">✎</button>`:''}</div>`).join('')||'グループはまだありません。右上の「作成」から追加できます';
+}
+async function callView(){
+  $('#c').innerHTML=`<h2>通話</h2><div id="fs" class="fst mu"></div><h3>ロビー</h3><div id="fr" class="mu"></div>
+  <div class="row"><h3 style="flex:1">プライベート</h3><button class="sm" onclick="newSheet()">作成</button></div><div id="gl" class="mu"></div>`;
+  paintCall();
+  try{
+    const fr=await getFriends(),ids=[me.$id,...fr.map(p=>p.$id)];
+    const fg=await db.listDocuments(DB,'groups',[Query.equal('type',['free']),Query.limit(50)]);
+    const fl=fg.documents.filter(g=>ids.includes(g.ownerId)),own=await names(fl.map(g=>g.ownerId));
+    const mm=await db.listDocuments(DB,'gm',[Query.equal('userId',[me.$id]),Query.limit(100)]);
+    const gids=mm.documents.map(d=>d.groupId);
+    const gs=gids.length?(await db.listDocuments(DB,'groups',[Query.equal('$id',gids),Query.limit(100)])).documents:[];
+    const cn=await Promise.all(gs.map(g=>db.listDocuments(DB,'gm',[Query.equal('groupId',[g.$id]),Query.limit(1)])));
+    CC={fr,fl,own,gs,cn:cn.map(x=>x.total)};paintCall();
+  }catch(e){err(e)}
+}
+// ---------- プライベート作成/編集/削除 ----------
+async function groupForm(g){
+  try{
+    const fr=await getFriends(),s=new Set();GM0=[];
+    if(g){const mm=await db.listDocuments(DB,'gm',[Query.equal('groupId',[g.$id]),Query.limit(100)]);GM0=mm.documents;GM0.forEach(d=>s.add(d.userId));s.delete(me.$id)}
+    GF={fr,s,nm:g?g.name:'',g};gfR();
+  }catch(e){err(e)}
+}
+function gfR(){
+  sheet(`<h3>${GF.g?'グループを編集':'グループを作成'}</h3><input id="gn" placeholder="グループ名" maxlength="30" value="${esc(GF.nm)}"><p class="mu">メンバーを追加</p>${GF.fr.map((p,i)=>`<div class="li"><img class="av s" src="${ico(p)}">${esc(p.name)}${tg(GF.s.has(p.$id),'gt('+i+')',false,'✔ 追加済み','追加')}</div>`).join('')||'<p class="mu">フレンドがいません</p>'}
+  <button class="pri" onclick="gfMake()">${GF.g?'保存':'作成'}</button>${GF.g?'<button class="ghost" style="color:#e11d48" onclick="gDel()">グループを削除</button>':''}`);
+}
+async function gfMake(){
+  const nm=$('#gn').value.trim();if(!nm)return toast('グループ名を入力してください');
+  try{
+    let g=GF.g;const want=new Set([me.$id,...GF.s]);
+    if(g){
+      await db.updateDocument(DB,'groups',g.$id,{name:nm});
+      await Promise.all([...GM0.filter(d=>!want.has(d.userId)).map(d=>db.deleteDocument(DB,'gm',d.$id)),
+        ...[...want].filter(u=>!GM0.some(d=>d.userId==u)).map(u=>db.createDocument(DB,'gm',ID.unique(),{groupId:g.$id,userId:u}))]);
+    }else{
+      g=await db.createDocument(DB,'groups',ID.unique(),{name:nm,type:'group',ownerId:me.$id});
+      await Promise.all([...want].map(u=>db.createDocument(DB,'gm',ID.unique(),{groupId:g.$id,userId:u})));
+    }
+    sheet();callView();
+  }catch(e){err(e)}
+}
+async function gDel(){
+  if(!confirm('このグループを削除しますか?'))return;
+  try{const mm=await db.listDocuments(DB,'gm',[Query.equal('groupId',[GF.g.$id]),Query.limit(100)]);
+    await Promise.all(mm.documents.map(d=>db.deleteDocument(DB,'gm',d.$id)));await db.deleteDocument(DB,'groups',GF.g.$id);sheet();callView()}catch(e){err(e)}
+}
+// ---------- 通話ルーム(縮小対応) ----------
+function roomEv(ev){
+  const p=ev.payload;if(!R||!p||p.roomId!==R.g.$id)return;
+  const has=(t,a)=>ev.events.some(x=>x.includes('.'+t+'.')&&x.endsWith('.'+a));
+  if(has('msgs','create'))addMsg(p);
+  else if(has('sigs','create')){if(p.toId==me.$id)onSig(p)}
+  else if(has('presence','delete')){if(p.userId!=me.$id){delete R.pres[p.userId];closePeer(p.userId);renderP()}}
+  else if(p.userId!=me.$id&&(has('presence','create')||has('presence','update'))){
+    const nw=!R.pres[p.userId];R.pres[p.userId]=+p.t;need([p.userId]).then(()=>{renderP();if(nw)addSys(R.mem[p.userId].name+'が入室しました')});
+  }
+}
+function mini(on){
+  if(!R)return;R.min=!!on;R.el.style.display=on?'none':'flex';R.bar.style.display=on?'flex':'none';
+  document.body.classList.toggle('mn',!!on);if(on)sheet();
+}
+function renderP(){
+  if(!R)return;const now=Date.now();
+  const ids=Object.keys(R.pres).filter(u=>u==me.$id||now-R.pres[u]<70000);
+  $('#rp').innerHTML=ids.map(u=>{const p=R.mem[u]||{name:'…'};return`<div class="pp"><img src="${ico(p)}">${u==me.$id&&R.mic?'🎙️ ':''}${esc(p.name)}</div>`}).join('');
+  $('#rt').textContent=R.g.name+'('+ids.length+')';$('#mbt').textContent=R.g.name;
+  $('#mbp').innerHTML=ids.map(u=>`<img src="${ico(R.mem[u])}">`).join('');
+}
+async function openRoom(g){
+  if(R){mini(0);return}
+  const el=document.body.appendChild(Object.assign(document.createElement('div'),{id:'rm'}));
+  const bar=document.body.appendChild(Object.assign(document.createElement('div'),{id:'mb'}));
+  R={g,el,bar,pcs:{},mem:{[me.$id]:prof},pres:{},mic:false,stream:null,min:false};
+  el.innerHTML=`<div class="rh"><button onclick="mini(1)">⌄</button><b id="rt"></b><button onclick="leave()">⎋</button></div><div id="rp"></div><div id="mh" onclick="$('#ml').classList.toggle('hd')">メッセージ ▾</div><div id="ml"></div><div class="rb"><input id="mi" placeholder="メッセージ…" maxlength="300" onkeydown="if(event.key=='Enter')sendM()"><button onclick="sendM()">送信</button><button id="mk" onclick="toggleMic()">🔇</button></div>`;
+  bar.innerHTML=`<div id="mbi" onclick="mini(0)"><small>🔒 グループ</small><b id="mbt"></b><div id="mbp"></div></div><button id="mbm" onclick="toggleMic()">🔇</button><button onclick="leave()">⎋</button>`;
+  try{
+    const pd=await db.createDocument(DB,'presence',ID.unique(),{roomId:g.$id,userId:me.$id,t:String(Date.now())});R.pid=pd.$id;
+    const ex=await db.listDocuments(DB,'presence',[Query.equal('roomId',[g.$id]),Query.limit(50)]);
+    ex.documents.forEach(d=>{if(d.userId!=me.$id&&Date.now()-d.t<70000)R.pres[d.userId]=+d.t});
+    R.pres[me.$id]=Date.now();await need(Object.keys(R.pres));renderP();
+    Object.keys(R.pres).filter(u=>u!=me.$id).forEach(offerTo);
+    R.hb=setInterval(()=>{db.updateDocument(DB,'presence',R.pid,{t:String(Date.now())}).catch(()=>{});renderP()},20000);
+    addSys('このルームだけのメッセージが表示されます');
+    const ms=await db.listDocuments(DB,'msgs',[Query.equal('roomId',[g.$id]),Query.orderAsc('$createdAt'),Query.limit(50)]);
+    for(const m of ms.documents)await addMsg(m);
+    addSys(prof.name+'が入室しました');
+  }catch(e){err(e)}
+}
+async function leave(){
+  const r=R;if(!r)return;R=null;clearInterval(r.hb);
+  Object.values(r.pcs).forEach(p=>p.close());r.stream&&r.stream.getTracks().forEach(t=>t.stop());
+  if(r.pid)await db.deleteDocument(DB,'presence',r.pid).catch(()=>{});
+  if(r.g.type=='free'){
+    const o=await db.listDocuments(DB,'presence',[Query.equal('roomId',[r.g.$id]),Query.limit(50)]).catch(()=>null);
+    if(o&&!o.documents.some(d=>Date.now()-d.t<70000))db.deleteDocument(DB,'groups',r.g.$id).catch(()=>{});
+  }
+  r.el.remove();r.bar.remove();document.body.classList.remove('mn');if(tab=='call')callView();
+}
+// ---------- 参加者選択(通話参加者を表示)・オンライン対戦 ----------
+async function pickView(id){
+  const g=G(id);let fr=[];
+  if(g.max>1){try{
+    if(R){const u=Object.keys(R.pres).filter(x=>x!=me.$id&&Date.now()-R.pres[x]<70000);await need(u);fr=u.map(x=>R.mem[x]).filter(Boolean)}
+    else fr=await getFriends();
+  }catch(e){err(e)}}
+  PK={g,fr,s:new Set(),c:new Set()};pickR();
+}
+function startGame(){
+  const {g,s,c}=PK;
+  if(s.size&&!R)return toast('オンライン対戦は通話に入ってから選べます');
+  if(g.id!='chinchiro')return toast('このゲームは次の更新で追加します');
+  db.createDocument(DB,'plays',ID.unique(),{userId:me.$id,game:g.id}).catch(()=>{});
+  sheet();chinchiro(c.size,[...s]);
+}
+const paint=(S,gm)=>{
+  const q=s=>gm.querySelector(s);
+  q('#pl').innerHTML=S.P.map((p,i)=>`<div class="pc${i==S.oya?' oya':''}">${i==S.oya?'<em>親</em>':''}${p.cpu?'<div class="cpu">🤖</div>':`<img src="${ico(p.u==me.$id?prof:R&&R.mem[p.u])}">`}<small>${esc(p.n)}</small><b>${p.pt}</b></div>`).join('');
+  q('#dc').innerHTML=S.d.map(v=>`<span>${FACE[v-1]}</span>`).join('');q('#rl').textContent=S.rl;q('#ms').textContent=S.ms;
+};
+const gameUI=()=>{const gm=document.body.appendChild(Object.assign(document.createElement('div'),{id:'gm'}));
+  gm.innerHTML=`<div class="gh"><span id="gx">✕</span><b>チンチロ</b><span></span></div><div id="pl"></div><div id="dc"></div><div id="rl"></div><div id="ms"></div><button id="gb" class="pri" disabled>…</button>`;return gm};
+async function chinchiro(n,uids){
+  uids=uids||[];
+  const S={P:[{n:prof.name,pt:1000,u:me.$id},...uids.map(u=>({n:R.mem[u].name,pt:1000,u})),...Array.from({length:n},(_,k)=>({n:'CPU'+(k+1),pt:1000,cpu:1}))],oya:0,d:[1,1,1],rl:'',ms:''};
+  const P=S.P;let oya=0,stop=false;const gm=gameUI(),q=s=>gm.querySelector(s),bc=m=>uids.forEach(u=>sig(u,'game',m));
+  const show=()=>{S.oya=oya;paint(S,gm);bc({k:'st',S})};
+  q('#gx').onclick=()=>{stop=true;uids.forEach(u=>GH[u]&&GH[u]());gm.remove();bc({k:'end'})};
+  const btn=t=>new Promise(r=>{const b=q('#gb');b.textContent=t;b.disabled=false;b.onclick=()=>{b.disabled=true;r()}});
+  async function shake(){q('#dc').classList.add('sk');for(let i=0;i<8;i++){q('#dc').innerHTML=rd().map(v=>`<span>${FACE[v-1]}</span>`).join('');await sleep(80)}q('#dc').classList.remove('sk')}
+  async function turn(p){
+    for(let t=1;t<=3;t++){
+      if(stop)return null;
+      if(p.u==me.$id)await btn(`サイコロを振る (${t}/3)`);
+      else if(p.u){S.ms=p.n+' の番です';show();await new Promise(r=>{GH[p.u]=r;sig(p.u,'game',{k:'ask',t})})}
+      else{S.ms=p.n+' が振ります…';show();await sleep(700)}
+      if(stop)return null;
+      await shake();S.d=rd();const r=role(S.d);S.rl=r?r.n:'役なし';show();await sleep(r?1000:700);
+      if(r)return r;
+    }
+    S.rl='役なし(3回)';show();await sleep(1000);return{r:0,m:1,n:S.rl};
+  }
+  if(uids.length){
+    uids.forEach(u=>sig(u,'game',{k:'inv'}));S.ms='参加を待っています…';show();const rdy=new Set();
+    await Promise.race([new Promise(r=>{GH.rdy=u=>{rdy.add(u);rdy.size>=uids.length&&r()}}),sleep(60000)]);
+  }
+  while(!stop){
+    S.rl='';S.d=[1,1,1];S.ms='親: '+P[oya].n;show();
+    const o=await turn(P[oya]);if(!o)break;
+    const d=P.map(()=>0);
+    for(let i=0;i<P.length;i++){
+      if(i==oya)continue;let c=null;
+      if(o.r==1){S.ms=P[i].n+' の番(親: '+o.n+')';S.rl='';show();c=await turn(P[i]);if(!c)break}
+      const a=pay(o,c);d[i]=a;d[oya]-=a;
+    }
+    if(stop)break;
+    P.forEach((p,i)=>p.pt+=d[i]);
+    S.ms=P.map((p,i)=>i==oya?'':`${p.n} ${d[i]>0?'+':''}${d[i]}`).filter(Boolean).join(' / ');show();
+    if(P.some(p=>p.pt<=0)){await btn('終了');break}
+    oya=(oya+1)%P.length;await btn('次のラウンド');
+  }
+  gm.remove();bc({k:'end'});
+}
+function onGame(u,m){
+  if(m.k=='inv'){if(CG)return;window.INV=u;sheet(`<h3 class="ctr">${esc((R.mem[u]||{}).name||'')}がチンチロに招待しました</h3><button class="pri" onclick="joinG()">参加する</button>`)}
+  else if(m.k=='rdy')GH.rdy&&GH.rdy(u);
+  else if(m.k=='go'||m.k=='bye')GH[u]&&GH[u]();
+  else if(!CG)return;
+  else if(m.k=='st')need(m.S.P.map(x=>x.u).filter(Boolean)).then(()=>CG&&paint(m.S,CG.gm));
+  else if(m.k=='ask'){const b=CG.gm.querySelector('#gb');b.textContent=`サイコロを振る (${m.t}/3)`;b.disabled=false;b.onclick=()=>{b.disabled=true;sig(CG.h,'game',{k:'go'})}}
+  else if(m.k=='end'){CG.gm.remove();CG=null}
+}
+function joinG(){
+  const h=window.INV;sheet();const gm=gameUI();CG={gm,h};
+  gm.querySelector('#gx').onclick=()=>{sig(h,'game',{k:'bye'});gm.remove();CG=null};sig(h,'game',{k:'rdy'});
+}
+
+// ===== v3: 3Dチンチロ(iframe)連携 =====
+let CH=null;
+function chinFrame(P){
+  const f=document.createElement('iframe');f.src='chinchiro3d.html';
+  f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:8;background:#16110e';
+  document.body.appendChild(f);CH={f,P,host:false};return f;
+}
+window.addEventListener('message',e=>{
+  const d=e.data||{};if(!CH||e.source!==CH.f.contentWindow)return;
+  if(d.k==='net')CH.P.filter(p=>p.ctrl!=='cpu'&&p.ctrl!==me.$id).forEach(p=>sig(p.ctrl,'game',{k:'n',m:d.m}));
+  else if(d.k==='loaded')CH.f.contentWindow.postMessage({k:'init',players:CH.P,me:me.$id,host:CH.host,cfg:CH.cfg},'*');
+  else if(d.k==='ready'){if(CH.host)CH.rdyR&&CH.rdyR();else sig(CH.h,'game',{k:'rdy'})}
+  else if(d.k==='quit'){CH.f.remove();CH=null}
+});
+async function openChin(n,uids){
+  const P=[{name:prof.name,ctrl:me.$id},...uids.map(u=>({name:R.mem[u].name,ctrl:u})),...Array.from({length:n},(_,k)=>({name:'CPU'+(k+1),ctrl:'cpu'}))];
+  const cfg={money:1000,minBet:200,maxBet:1000};
+  chinFrame(P);CH.host=true;CH.cfg=cfg;const c=CH;
+  const own=new Promise(r=>c.rdyR=r),got=new Set();
+  const guests=new Promise(r=>{GH.rdy=u=>{got.add(u);got.size>=uids.length&&r()};uids.length||r()});
+  uids.forEach(u=>sig(u,'game',{k:'inv',P,cfg}));
+  await Promise.race([Promise.all([own,guests]),sleep(60000)]);
+  if(CH!==c)return;
+  c.f.contentWindow.postMessage({k:'rx',m:{k:'start'}},'*');uids.forEach(u=>sig(u,'game',{k:'n',m:{k:'start'}}));
+}
+function startGame(){
+  const {g,s,c}=PK;
+  if(s.size&&!R)return toast('オンライン対戦は通話に入ってから選べます');
+  if(g.id!='chinchiro')return toast('このゲームは次の更新で追加します');
+  db.createDocument(DB,'plays',ID.unique(),{userId:me.$id,game:g.id}).catch(()=>{});
+  sheet();openChin(c.size,[...s]);
+}
+function onGame(u,m){
+  if(m.k=='inv'){if(CH)return;window.INV={u,P:m.P,cfg:m.cfg};sheet(`<h3 class="ctr">${esc((R.mem[u]||{}).name||'')}が3Dチンチロに招待しました</h3><button class="pri" onclick="joinG()">参加する</button>`)}
+  else if(m.k=='rdy')GH.rdy&&GH.rdy(u);
+  else if(CH&&m.k=='n')CH.f.contentWindow.postMessage({k:'rx',m:m.m},'*');
+}
+function joinG(){const I=window.INV;sheet();chinFrame(I.P);CH.h=I.u;CH.cfg=I.cfg}
+
+boot();
 </script></body></html>
