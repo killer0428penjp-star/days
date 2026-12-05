@@ -324,6 +324,7 @@ function pickR(){
   sheet(`<h3>参加者を選択（${n}人）</h3><p class="mu">参加可能人数：${rng(g)}人</p>
   <div class="li"><img class="av s" src="${ico(prof)}">${esc(prof.name)}<span class="on">✔ 選択中</span></div>
   ${fr.map((p,i)=>`<div class="li"><img class="av s" src="${ico(p)}">${esc(p.name)}${tg(s.has(p.$id),'ts('+i+')',c.size>0||n>=g.max)}</div>`).join('')}
+  ${fr.length||g.max<2?'':'<p class="mu">通話に入っている人がここに表示されます</p>'}
   ${slots.map(k=>`<div class="li"><div class="cpu">🤖</div><div>CPU${k}<small>フレンドと一緒に選択はできません</small></div>${tg(c.has(k),'tc('+k+')',s.size>0||n>=g.max)}</div>`).join('')}
   <button class="pri" ${ok?'':'disabled'} onclick="startGame()">プレイ</button>`);
 }
@@ -693,7 +694,6 @@ async function pickView(id){
   const g=G(id);let fr=[];
   if(g.max>1){try{
     if(R){const u=Object.keys(R.pres).filter(x=>x!=me.$id&&Date.now()-R.pres[x]<70000);await need(u);fr=u.map(x=>R.mem[x]).filter(Boolean)}
-    else fr=await getFriends();
   }catch(e){err(e)}}
   PK={g,fr,s:new Set(),c:new Set()};pickR();
 }
@@ -804,6 +804,45 @@ function onGame(u,m){
   else if(CH&&m.k=='n')CH.f.contentWindow.postMessage({k:'rx',m:m.m},'*');
 }
 function joinG(){const I=window.INV;sheet();chinFrame(I.P);CH.h=I.u;CH.cfg=I.cfg}
+
+// ===== v4: 高速化(キャッシュ・並列化・無駄な再取得の削減) =====
+const PC={};
+async function names(ids){
+  ids=[...new Set((ids||[]).filter(Boolean))];if(!ids.length)return{};
+  const now=Date.now(),miss=ids.filter(i=>!PC[i]||now-PC[i].t>300000);
+  if(miss.length){const r=await db.listDocuments(DB,'profiles',[Query.equal('$id',miss),Query.limit(100)]);r.documents.forEach(d=>PC[d.$id]={d,t:now})}
+  const o={};ids.forEach(i=>{if(PC[i])o[i]=PC[i].d});return o;
+}
+function live(){
+  GU&&GU();const ch=t=>`databases.${DB}.collections.${t}.documents`;
+  GU=cl.subscribe(['friends','groups','gm','profiles','presence','msgs','sigs'].map(ch),ev=>{
+    const e=ev.events.join(' ');
+    if(/\.profiles\./.test(e)&&ev.payload&&ev.payload.$id){PC[ev.payload.$id]={d:ev.payload,t:Date.now()};if(FRC){const i=FRC.findIndex(p=>p.$id==ev.payload.$id);if(i>=0)FRC[i]=ev.payload}}
+    roomEv(ev);
+    if(/\.(friends|groups|gm)\./.test(e)){clearTimeout(RT);RT=setTimeout(softRefresh,150)}
+    else if(/\.profiles\./.test(e)&&CC&&$('#fs')){clearTimeout(RT);RT=setTimeout(()=>{CC.fr=FRC||CC.fr;paintCall()},300)}
+  });
+}
+async function callView(){
+  $('#c').innerHTML=`<h2>通話</h2><div id="fs" class="fst mu"></div><h3>ロビー</h3><div id="fr" class="mu"></div>
+  <div class="row"><h3 style="flex:1">プライベート</h3><button class="sm" onclick="newSheet()">作成</button></div><div id="gl" class="mu"></div>`;
+  paintCall();
+  try{
+    const fr=await getFriends(),ids=[me.$id,...fr.map(p=>p.$id)];
+    const [fg,mm]=await Promise.all([
+      db.listDocuments(DB,'groups',[Query.equal('type',['free']),Query.limit(50)]),
+      db.listDocuments(DB,'gm',[Query.equal('userId',[me.$id]),Query.limit(100)])]);
+    const fl=fg.documents.filter(g=>ids.includes(g.ownerId)),gids=mm.documents.map(d=>d.groupId);
+    const [own,gr,cm]=await Promise.all([
+      names(fl.map(g=>g.ownerId)),
+      gids.length?db.listDocuments(DB,'groups',[Query.equal('$id',gids),Query.limit(100)]):{documents:[]},
+      gids.length?db.listDocuments(DB,'gm',[Query.equal('groupId',gids),Query.limit(500)]):{documents:[]}]);
+    const gs=gr.documents,cn=gs.map(g=>cm.documents.filter(d=>d.groupId==g.$id).length);
+    CC={fr,fl,own,gs,cn};paintCall();
+  }catch(e){err(e)}
+}
+// オンライン表示(○分前)だけ通信なしで更新
+setInterval(()=>{if(CC&&$('#fs')&&!$('#sh'))paintCall()},30000);
 
 boot();
 </script></body></html>
