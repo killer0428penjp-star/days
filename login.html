@@ -42,7 +42,7 @@ const SCHEMA={
   groups:{cols:[['s','name',40,1],['s','type',10,1],['s','ownerId',40,1]],idx:[['type'],['ownerId']]},
   gm:{cols:[['s','groupId',40,1],['s','userId',40,1]],idx:[['groupId'],['userId']]},
   msgs:{cols:[['s','roomId',40,1],['s','userId',40,1],['s','text',500,1]],idx:[['roomId']]},
-  sigs:{cols:[['s','roomId',40,1],['s','fromId',40,1],['s','toId',40,1],['s','kind',10,1],['s','data',9000,1]],idx:[['roomId']]},
+  sigs:{cols:[['s','roomId',40,1],['s','fromId',40,1],['s','toId',40,1],['s','kind',10,1],['s','data',20000,1]],idx:[['roomId']]},
   presence:{cols:[['s','roomId',40,1],['s','userId',40,1],['s','t',20,1]],idx:[['roomId']]}
 };
 async function run(){
