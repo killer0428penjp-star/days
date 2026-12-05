@@ -66,6 +66,10 @@ nav button{flex:1;border:0;background:none;font-size:11px;padding:8px 0;border-r
 .rb{display:flex;gap:8px;margin-top:10px;align-items:center}.rb input{margin:0;flex:1}.rb button{padding:12px 14px}.rb .mon{background:#22c55e;color:#fff}
 .gb{display:flex;align-items:center;gap:12px;padding:12px;margin:8px 0;background:var(--card);border:1px solid var(--bd);border-radius:18px;cursor:pointer}.gb .ge{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#5b6cff33,#22b8e833);display:flex;align-items:center;justify-content:center;font-size:26px}.gb small{display:block;color:var(--mu)}
 .nc{display:flex;gap:12px;align-items:center;padding:16px;margin:10px 0;background:var(--card);border:1px solid var(--bd);border-radius:18px;cursor:pointer}.nc span{font-size:34px}.nc small{display:block;color:var(--mu)}
+#mb{display:none;position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:4;align-items:center;gap:8px;padding:10px 12px;background:#dcfce7ee;color:#14532d;border:2px solid #4ade80;border-radius:22px;backdrop-filter:blur(14px);max-width:528px;margin:0 auto}
+#mbi{flex:1;min-width:0;cursor:pointer}#mbi b{margin-left:6px}#mbp{display:flex;gap:4px;margin-top:6px}#mbp img{width:30px;height:30px;border-radius:50%;object-fit:cover}
+#mb button{width:44px;height:44px;border-radius:50%;padding:0;color:#14532d}#mb .mon{background:#22c55e}
+body.mn #c{padding-bottom:200px}
 </style></head><body>
 <div id="app"></div><div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/appwrite@16.0.2/dist/iife/sdk.js"></script>
@@ -84,7 +88,7 @@ const app=$('#app');
 let me,prof,tab='lobby',IMG=null,FR=[],SR=[],PK,goBack;
 const toast=m=>{const t=$('#toast');t.textContent=m;t.style.opacity=1;setTimeout(()=>t.style.opacity=0,2600)};
 const err=e=>toast(e&&e.message?e.message:String(e));
-const ico=p=>p&&p.iconId?String(st.getFileView(BK,p.iconId)):DEF;
+const ico=p=>p&&(p.icon||(p.iconId?String(st.getFileView(BK,p.iconId)):''))||DEF;
 const theme=()=>localStorage.theme||'light';
 document.documentElement.dataset.theme=theme();
 function toggleTheme(){localStorage.theme=theme()=='dark'?'light':'dark';document.documentElement.dataset.theme=theme();settingsView()}
@@ -136,7 +140,7 @@ async function boot(failMsg){
   try{me=await acc.get()}catch(e){me=null;return authView('login',failMsg||'')}
   try{prof=await db.getDocument(DB,'profiles',me.$id)}catch(e){prof=null}
   if(!prof)return profileForm(true);
-  saveAcct();beat();mainView();
+  saveAcct();beat();live();mainView();
 }
 
 // ---------- プロフィール ----------
@@ -226,7 +230,7 @@ async function getFriends(){
 async function friendsView(t){
   $('#c').innerHTML=`<div class="back" onclick="mainView('settings')">‹ 設定</div><h2>フレンド</h2>
   <div class="tabs">${[['list','一覧'],['req','申請'],['ok','承認']].map(([k,n])=>`<button class="${t==k?'on':''}" onclick="friendsView('${k}')">${n}</button>`).join('')}</div>
-  <div id="fb" class="mu">読み込み中…</div>`;
+  <div id="fb" class="mu"></div>`;
   try{await({list:fList,req:fReq,ok:fOk})[t]()}catch(e){err(e)}
 }
 async function fList(){
@@ -279,8 +283,8 @@ const feat=g=>`<div class="feat" style="background:linear-gradient(135deg,${g.c}
 async function lobbyView(){
   const hr=new Date().getHours();
   $('#c').innerHTML=`<div class="top"><img class="av s" src="${ico(prof)}" onclick="mainView('settings')"><div><small>${hr<11?'おはよう':hr<18?'こんにちは':'こんばんは'}</small><b>${esc(prof.name)}</b></div></div>
-  <div id="ft">${feat(GAMES[0])}</div><h3>プレイ履歴</h3><div id="hs" class="mq mu">読み込み中…</div>
-  <h3>人気ランキング</h3><div id="rk" class="mq mu">読み込み中…</div><h3>すべてのゲーム</h3>
+  <div id="ft">${LC.f||feat(GAMES[0])}</div><h3>プレイ履歴</h3><div id="hs" class="mq mu">${LC.h||''}</div>
+  <h3>人気ランキング</h3><div id="rk" class="mq mu">${LC.r||''}</div><h3>すべてのゲーム</h3>
   <div class="grid2">${GAMES.map(g=>`<div class="gc" onclick="gameView('${g.id}')"><div class="gi">${GI[g.id]}</div><b>${g.n}</b><small>👤 ${rng(g)}人</small></div>`).join('')}</div>`;
   try{
     const [h,...c]=await Promise.all([
@@ -290,7 +294,7 @@ async function lobbyView(){
     $('#hs').innerHTML=hs.length?mq(hs.map(d=>gcard(G(d.game)))):'まだ履歴がありません';
     const rk=GAMES.map((g,i)=>({g,t:c[i].total})).sort((a,b)=>b.t-a.t);
     $('#rk').innerHTML=mq(rk.map((r,i)=>gcard(r.g,`<i>${i+1}</i>`,`<br><small class="mu">${r.t}回</small>`)));
-    $('#ft').innerHTML=feat(rk[0].g);
+    $('#ft').innerHTML=feat(rk[0].g);LC={f:$('#ft').innerHTML,h:$('#hs').innerHTML,r:$('#rk').innerHTML};
   }catch(e){err(e)}
 }
 
@@ -410,8 +414,8 @@ const ago=t=>{if(!t)return'1ヶ月以上前';const m=(Date.now()-new Date(t))/6e
 let beatT,R=null,GF;
 function beat(){clearInterval(beatT);const f=()=>db.updateDocument(DB,'profiles',me.$id,{lastSeen:new Date().toISOString()}).catch(()=>{});f();beatT=setInterval(f,60000)}
 async function callView(){
-  $('#c').innerHTML=`<h2>通話</h2><div id="fs" class="fst mu">読み込み中…</div><h3>ロビー</h3><div id="fr" class="mu">読み込み中…</div>
-  <div class="row"><h3 style="flex:1">プライベート</h3><button class="sm" onclick="newSheet()">作成</button></div><div id="gl" class="mu">読み込み中…</div>`;
+  $('#c').innerHTML=`<h2>通話</h2><div id="fs" class="fst mu"></div><h3>ロビー</h3><div id="fr" class="mu"></div>
+  <div class="row"><h3 style="flex:1">プライベート</h3><button class="sm" onclick="newSheet()">作成</button></div><div id="gl" class="mu"></div>`;
   try{
     const fr=await getFriends(),ids=[me.$id,...fr.map(p=>p.$id)];
     $('#fs').innerHTML=[{...prof,lastSeen:new Date().toISOString()},...fr].map(p=>{const a=ago(p.lastSeen);return`<div class="fp${a=='オンライン'?' on':''}"><img src="${ico(p)}"><b>${esc(p.name)}</b><small>${a}</small></div>`}).join('');
@@ -453,6 +457,7 @@ function peer(uid){
 async function offerTo(uid){const pc=peer(uid);await pc.setLocalDescription(await pc.createOffer());sig(uid,'offer',pc.localDescription)}
 async function onSig(p){
   const uid=p.fromId,d=JSON.parse(p.data);db.deleteDocument(DB,'sigs',p.$id).catch(()=>{});
+  if(p.kind=='game')return onGame(uid,d);
   const pc=peer(uid);
   try{
     if(p.kind=='offer'){await pc.setRemoteDescription(d);await pc.setLocalDescription(await pc.createAnswer());sig(uid,'answer',pc.localDescription);flush(pc)}
@@ -478,7 +483,7 @@ async function toggleMic(){
     try{R.stream=R.stream||await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){return toast('マイクの使用を許可してください')}
     R.mic=true;const t=R.stream.getAudioTracks()[0];Object.values(R.pcs).forEach(pc=>pc.tr.sender.replaceTrack(t));
   }else{R.mic=false;Object.values(R.pcs).forEach(pc=>pc.tr.sender.replaceTrack(null))}
-  const b=$('#mk');b.classList.toggle('mon',R.mic);b.textContent=R.mic?'🎙️':'🔇';renderP();
+  [$('#mk'),$('#mbm')].forEach(b=>{b&&b.classList.toggle('mon',R.mic);b&&(b.textContent=R.mic?'🎙️':'🔇')});renderP();
 }
 async function openRoom(g){
   if(R)return;
@@ -520,6 +525,246 @@ async function leave(){
   r.el.remove();if(tab=='call')callView();
 }
 addEventListener('pagehide',()=>{if(R&&R.pid)db.deleteDocument(DB,'presence',R.pid).catch(()=>{})});
+
+// ===== v2: 即時反映 / 画面縮小 / 編集・削除 / オンライン対戦 =====
+let FRC=null,FD=[],CC=null,LC={},FT='list',GM0=[],GU,RT,CG=null;const GH={};
+async function getFriends(){
+  const q=k=>db.listDocuments(DB,'friends',[Query.equal(k,[me.$id]),Query.limit(100)]);
+  const [a,b]=await Promise.all([q('fromId'),q('toId')]);
+  FD=[...a.documents,...b.documents].filter(d=>d.status=='accepted');
+  const ids=FD.map(d=>d.fromId==me.$id?d.toId:d.fromId),m=await names(ids);
+  return FRC=ids.map(i=>m[i]).filter(Boolean);
+}
+// 全体リアルタイム購読(リロード不要)
+function live(){
+  GU&&GU();const ch=t=>`databases.${DB}.collections.${t}.documents`;
+  GU=cl.subscribe(['friends','groups','gm','profiles','presence','msgs','sigs'].map(ch),ev=>{roomEv(ev);clearTimeout(RT);RT=setTimeout(softRefresh,400)});
+}
+function softRefresh(){
+  if(!me||!prof||$('#sh')||/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))return;
+  if($('#fb')){if(!($('#sq')&&$('#sq').value))friendsView(FT)}else if($('#fs'))callView();
+}
+// ---------- フレンド ----------
+async function friendsView(t){
+  FT=t;
+  $('#c').innerHTML=`<div class="back" onclick="mainView('settings')">‹ 設定</div><h2>フレンド</h2>
+  <div class="tabs">${[['list','一覧'],['req','申請'],['ok','承認']].map(([k,n])=>`<button class="${t==k?'on':''}" onclick="friendsView('${k}')">${n}</button>`).join('')}</div><div id="fb" class="mu"></div>`;
+  try{await({list:fList,req:fReq,ok:fOk})[t]()}catch(e){err(e)}
+}
+async function fList(){
+  const pt=()=>$('#fb')&&($('#fb').innerHTML=FR.length?FR.map((p,i)=>`<div class="li" onclick="profView(FR[${i}],false)"><img class="av s" src="${ico(p)}">${esc(p.name)}</div>`).join(''):'フレンドはまだいません');
+  FR=FRC||[];if(FRC)pt();FR=await getFriends();pt();
+}
+function profView(p,own){
+  goBack=own?()=>mainView('settings'):()=>friendsView('list');
+  $('#c').innerHTML=`<div class="back" onclick="goBack()">‹ 戻る</div>
+  <div class="ctr"><img class="av" src="${ico(p)}"></div><h2 class="ctr">${esc(p.name)}</h2>
+  <div class="li">年齢<span>${p.age==null?'未設定':esc(p.age)}</span></div>
+  <div class="li">性別<span>${esc(p.gender)}</span></div>
+  <div class="li col">説明<span style="margin:6px 0 0">${esc(p.bio)||'なし'}</span></div>
+  ${own?'<button class="pri" onclick="profileForm(false)">編集</button>':`<button class="ghost" style="color:#e11d48" onclick="fDel('${p.$id}')">フレンドを削除</button>`}`;
+}
+async function fDel(pid){
+  if(!confirm('このフレンドを削除しますか?'))return;
+  try{await getFriends();await Promise.all(FD.filter(d=>d.fromId==pid||d.toId==pid).map(d=>db.deleteDocument(DB,'friends',d.$id)));FRC=null;toast('削除しました');friendsView('list')}catch(e){err(e)}
+}
+async function saveProf(isNew,skip){
+  const name=$('#nm').value.trim(),gender=$('#gd').value;
+  if(!name||!gender)return toast('名前と性別は必須です');
+  if(isNew&&!IMG&&!skip)return toast('アイコンを選ぶか「後で追加」を押してください');
+  try{
+    let icon=(prof&&prof.icon)||'';
+    if(IMG){const t=document.createElement('canvas');t.width=t.height=128;t.getContext('2d').drawImage($('#cv'),0,0,128,128);icon=t.toDataURL('image/jpeg',.7)}
+    const ag=$('#ag').value,data={name,nameLower:name.toLowerCase(),gender,bio:$('#bi').value,icon,age:ag===''?null:+ag};
+    prof=prof?await db.updateDocument(DB,'profiles',me.$id,data):await db.createDocument(DB,'profiles',me.$id,data);
+    IMG=null;saveAcct(icon||undefined);mainView();
+  }catch(e){err(e)}
+}
+// ---------- 通話タブ(キャッシュ優先で即表示) ----------
+function paintCall(){
+  if(!CC||!$('#fs'))return;const {fr,fl,own,gs,cn}=CC;
+  $('#fs').innerHTML=[{...prof,lastSeen:new Date().toISOString()},...fr].map(p=>{const a=ago(p.lastSeen);return`<div class="fp${a=='オンライン'?' on':''}"><img src="${ico(p)}"><b>${esc(p.name)}</b><small>${a}</small></div>`}).join('');
+  window.FG=fl;
+  $('#fr').innerHTML=fl.map((g,i)=>`<div class="gb" onclick="openRoom(FG[${i}])"><img class="av s" style="margin:0" src="${ico(own[g.ownerId])}"><div>${esc(g.name)}<small>フリールーム</small></div><button class="sm" style="margin-left:auto;color:#16a34a">開く</button></div>`).join('')||'いま開いているルームはありません';
+  window.PG=gs;
+  $('#gl').innerHTML=gs.map((g,i)=>`<div class="gb" onclick="openRoom(PG[${i}])"><div class="ge">👥</div>${esc(g.name)}(${cn[i]})${g.ownerId==me.$id?`<button class="sm" style="margin-left:auto" onclick="event.stopPropagation();groupForm(PG[${i}])">✎</button>`:''}</div>`).join('')||'グループはまだありません。右上の「作成」から追加できます';
+}
+async function callView(){
+  $('#c').innerHTML=`<h2>通話</h2><div id="fs" class="fst mu"></div><h3>ロビー</h3><div id="fr" class="mu"></div>
+  <div class="row"><h3 style="flex:1">プライベート</h3><button class="sm" onclick="newSheet()">作成</button></div><div id="gl" class="mu"></div>`;
+  paintCall();
+  try{
+    const fr=await getFriends(),ids=[me.$id,...fr.map(p=>p.$id)];
+    const fg=await db.listDocuments(DB,'groups',[Query.equal('type',['free']),Query.limit(50)]);
+    const fl=fg.documents.filter(g=>ids.includes(g.ownerId)),own=await names(fl.map(g=>g.ownerId));
+    const mm=await db.listDocuments(DB,'gm',[Query.equal('userId',[me.$id]),Query.limit(100)]);
+    const gids=mm.documents.map(d=>d.groupId);
+    const gs=gids.length?(await db.listDocuments(DB,'groups',[Query.equal('$id',gids),Query.limit(100)])).documents:[];
+    const cn=await Promise.all(gs.map(g=>db.listDocuments(DB,'gm',[Query.equal('groupId',[g.$id]),Query.limit(1)])));
+    CC={fr,fl,own,gs,cn:cn.map(x=>x.total)};paintCall();
+  }catch(e){err(e)}
+}
+// ---------- プライベート作成/編集/削除 ----------
+async function groupForm(g){
+  try{
+    const fr=await getFriends(),s=new Set();GM0=[];
+    if(g){const mm=await db.listDocuments(DB,'gm',[Query.equal('groupId',[g.$id]),Query.limit(100)]);GM0=mm.documents;GM0.forEach(d=>s.add(d.userId));s.delete(me.$id)}
+    GF={fr,s,nm:g?g.name:'',g};gfR();
+  }catch(e){err(e)}
+}
+function gfR(){
+  sheet(`<h3>${GF.g?'グループを編集':'グループを作成'}</h3><input id="gn" placeholder="グループ名" maxlength="30" value="${esc(GF.nm)}"><p class="mu">メンバーを追加</p>${GF.fr.map((p,i)=>`<div class="li"><img class="av s" src="${ico(p)}">${esc(p.name)}${tg(GF.s.has(p.$id),'gt('+i+')',false,'✔ 追加済み','追加')}</div>`).join('')||'<p class="mu">フレンドがいません</p>'}
+  <button class="pri" onclick="gfMake()">${GF.g?'保存':'作成'}</button>${GF.g?'<button class="ghost" style="color:#e11d48" onclick="gDel()">グループを削除</button>':''}`);
+}
+async function gfMake(){
+  const nm=$('#gn').value.trim();if(!nm)return toast('グループ名を入力してください');
+  try{
+    let g=GF.g;const want=new Set([me.$id,...GF.s]);
+    if(g){
+      await db.updateDocument(DB,'groups',g.$id,{name:nm});
+      await Promise.all([...GM0.filter(d=>!want.has(d.userId)).map(d=>db.deleteDocument(DB,'gm',d.$id)),
+        ...[...want].filter(u=>!GM0.some(d=>d.userId==u)).map(u=>db.createDocument(DB,'gm',ID.unique(),{groupId:g.$id,userId:u}))]);
+    }else{
+      g=await db.createDocument(DB,'groups',ID.unique(),{name:nm,type:'group',ownerId:me.$id});
+      await Promise.all([...want].map(u=>db.createDocument(DB,'gm',ID.unique(),{groupId:g.$id,userId:u})));
+    }
+    sheet();callView();
+  }catch(e){err(e)}
+}
+async function gDel(){
+  if(!confirm('このグループを削除しますか?'))return;
+  try{const mm=await db.listDocuments(DB,'gm',[Query.equal('groupId',[GF.g.$id]),Query.limit(100)]);
+    await Promise.all(mm.documents.map(d=>db.deleteDocument(DB,'gm',d.$id)));await db.deleteDocument(DB,'groups',GF.g.$id);sheet();callView()}catch(e){err(e)}
+}
+// ---------- 通話ルーム(縮小対応) ----------
+function roomEv(ev){
+  const p=ev.payload;if(!R||!p||p.roomId!==R.g.$id)return;
+  const has=(t,a)=>ev.events.some(x=>x.includes('.'+t+'.')&&x.endsWith('.'+a));
+  if(has('msgs','create'))addMsg(p);
+  else if(has('sigs','create')){if(p.toId==me.$id)onSig(p)}
+  else if(has('presence','delete')){if(p.userId!=me.$id){delete R.pres[p.userId];closePeer(p.userId);renderP()}}
+  else if(p.userId!=me.$id&&(has('presence','create')||has('presence','update'))){
+    const nw=!R.pres[p.userId];R.pres[p.userId]=+p.t;need([p.userId]).then(()=>{renderP();if(nw)addSys(R.mem[p.userId].name+'が入室しました')});
+  }
+}
+function mini(on){
+  if(!R)return;R.min=!!on;R.el.style.display=on?'none':'flex';R.bar.style.display=on?'flex':'none';
+  document.body.classList.toggle('mn',!!on);if(on)sheet();
+}
+function renderP(){
+  if(!R)return;const now=Date.now();
+  const ids=Object.keys(R.pres).filter(u=>u==me.$id||now-R.pres[u]<70000);
+  $('#rp').innerHTML=ids.map(u=>{const p=R.mem[u]||{name:'…'};return`<div class="pp"><img src="${ico(p)}">${u==me.$id&&R.mic?'🎙️ ':''}${esc(p.name)}</div>`}).join('');
+  $('#rt').textContent=R.g.name+'('+ids.length+')';$('#mbt').textContent=R.g.name;
+  $('#mbp').innerHTML=ids.map(u=>`<img src="${ico(R.mem[u])}">`).join('');
+}
+async function openRoom(g){
+  if(R){mini(0);return}
+  const el=document.body.appendChild(Object.assign(document.createElement('div'),{id:'rm'}));
+  const bar=document.body.appendChild(Object.assign(document.createElement('div'),{id:'mb'}));
+  R={g,el,bar,pcs:{},mem:{[me.$id]:prof},pres:{},mic:false,stream:null,min:false};
+  el.innerHTML=`<div class="rh"><button onclick="mini(1)">⌄</button><b id="rt"></b><button onclick="leave()">⎋</button></div><div id="rp"></div><div id="mh" onclick="$('#ml').classList.toggle('hd')">メッセージ ▾</div><div id="ml"></div><div class="rb"><input id="mi" placeholder="メッセージ…" maxlength="300" onkeydown="if(event.key=='Enter')sendM()"><button onclick="sendM()">送信</button><button id="mk" onclick="toggleMic()">🔇</button></div>`;
+  bar.innerHTML=`<div id="mbi" onclick="mini(0)"><small>🔒 グループ</small><b id="mbt"></b><div id="mbp"></div></div><button id="mbm" onclick="toggleMic()">🔇</button><button onclick="leave()">⎋</button>`;
+  try{
+    const pd=await db.createDocument(DB,'presence',ID.unique(),{roomId:g.$id,userId:me.$id,t:String(Date.now())});R.pid=pd.$id;
+    const ex=await db.listDocuments(DB,'presence',[Query.equal('roomId',[g.$id]),Query.limit(50)]);
+    ex.documents.forEach(d=>{if(d.userId!=me.$id&&Date.now()-d.t<70000)R.pres[d.userId]=+d.t});
+    R.pres[me.$id]=Date.now();await need(Object.keys(R.pres));renderP();
+    Object.keys(R.pres).filter(u=>u!=me.$id).forEach(offerTo);
+    R.hb=setInterval(()=>{db.updateDocument(DB,'presence',R.pid,{t:String(Date.now())}).catch(()=>{});renderP()},20000);
+    addSys('このルームだけのメッセージが表示されます');
+    const ms=await db.listDocuments(DB,'msgs',[Query.equal('roomId',[g.$id]),Query.orderAsc('$createdAt'),Query.limit(50)]);
+    for(const m of ms.documents)await addMsg(m);
+    addSys(prof.name+'が入室しました');
+  }catch(e){err(e)}
+}
+async function leave(){
+  const r=R;if(!r)return;R=null;clearInterval(r.hb);
+  Object.values(r.pcs).forEach(p=>p.close());r.stream&&r.stream.getTracks().forEach(t=>t.stop());
+  if(r.pid)await db.deleteDocument(DB,'presence',r.pid).catch(()=>{});
+  if(r.g.type=='free'){
+    const o=await db.listDocuments(DB,'presence',[Query.equal('roomId',[r.g.$id]),Query.limit(50)]).catch(()=>null);
+    if(o&&!o.documents.some(d=>Date.now()-d.t<70000))db.deleteDocument(DB,'groups',r.g.$id).catch(()=>{});
+  }
+  r.el.remove();r.bar.remove();document.body.classList.remove('mn');if(tab=='call')callView();
+}
+// ---------- 参加者選択(通話参加者を表示)・オンライン対戦 ----------
+async function pickView(id){
+  const g=G(id);let fr=[];
+  if(g.max>1){try{
+    if(R){const u=Object.keys(R.pres).filter(x=>x!=me.$id&&Date.now()-R.pres[x]<70000);await need(u);fr=u.map(x=>R.mem[x]).filter(Boolean)}
+    else fr=await getFriends();
+  }catch(e){err(e)}}
+  PK={g,fr,s:new Set(),c:new Set()};pickR();
+}
+function startGame(){
+  const {g,s,c}=PK;
+  if(s.size&&!R)return toast('オンライン対戦は通話に入ってから選べます');
+  if(g.id!='chinchiro')return toast('このゲームは次の更新で追加します');
+  db.createDocument(DB,'plays',ID.unique(),{userId:me.$id,game:g.id}).catch(()=>{});
+  sheet();chinchiro(c.size,[...s]);
+}
+const paint=(S,gm)=>{
+  const q=s=>gm.querySelector(s);
+  q('#pl').innerHTML=S.P.map((p,i)=>`<div class="pc${i==S.oya?' oya':''}">${i==S.oya?'<em>親</em>':''}${p.cpu?'<div class="cpu">🤖</div>':`<img src="${ico(p.u==me.$id?prof:R&&R.mem[p.u])}">`}<small>${esc(p.n)}</small><b>${p.pt}</b></div>`).join('');
+  q('#dc').innerHTML=S.d.map(v=>`<span>${FACE[v-1]}</span>`).join('');q('#rl').textContent=S.rl;q('#ms').textContent=S.ms;
+};
+const gameUI=()=>{const gm=document.body.appendChild(Object.assign(document.createElement('div'),{id:'gm'}));
+  gm.innerHTML=`<div class="gh"><span id="gx">✕</span><b>チンチロ</b><span></span></div><div id="pl"></div><div id="dc"></div><div id="rl"></div><div id="ms"></div><button id="gb" class="pri" disabled>…</button>`;return gm};
+async function chinchiro(n,uids){
+  uids=uids||[];
+  const S={P:[{n:prof.name,pt:1000,u:me.$id},...uids.map(u=>({n:R.mem[u].name,pt:1000,u})),...Array.from({length:n},(_,k)=>({n:'CPU'+(k+1),pt:1000,cpu:1}))],oya:0,d:[1,1,1],rl:'',ms:''};
+  const P=S.P;let oya=0,stop=false;const gm=gameUI(),q=s=>gm.querySelector(s),bc=m=>uids.forEach(u=>sig(u,'game',m));
+  const show=()=>{S.oya=oya;paint(S,gm);bc({k:'st',S})};
+  q('#gx').onclick=()=>{stop=true;uids.forEach(u=>GH[u]&&GH[u]());gm.remove();bc({k:'end'})};
+  const btn=t=>new Promise(r=>{const b=q('#gb');b.textContent=t;b.disabled=false;b.onclick=()=>{b.disabled=true;r()}});
+  async function shake(){q('#dc').classList.add('sk');for(let i=0;i<8;i++){q('#dc').innerHTML=rd().map(v=>`<span>${FACE[v-1]}</span>`).join('');await sleep(80)}q('#dc').classList.remove('sk')}
+  async function turn(p){
+    for(let t=1;t<=3;t++){
+      if(stop)return null;
+      if(p.u==me.$id)await btn(`サイコロを振る (${t}/3)`);
+      else if(p.u){S.ms=p.n+' の番です';show();await new Promise(r=>{GH[p.u]=r;sig(p.u,'game',{k:'ask',t})})}
+      else{S.ms=p.n+' が振ります…';show();await sleep(700)}
+      if(stop)return null;
+      await shake();S.d=rd();const r=role(S.d);S.rl=r?r.n:'役なし';show();await sleep(r?1000:700);
+      if(r)return r;
+    }
+    S.rl='役なし(3回)';show();await sleep(1000);return{r:0,m:1,n:S.rl};
+  }
+  if(uids.length){
+    uids.forEach(u=>sig(u,'game',{k:'inv'}));S.ms='参加を待っています…';show();const rdy=new Set();
+    await Promise.race([new Promise(r=>{GH.rdy=u=>{rdy.add(u);rdy.size>=uids.length&&r()}}),sleep(60000)]);
+  }
+  while(!stop){
+    S.rl='';S.d=[1,1,1];S.ms='親: '+P[oya].n;show();
+    const o=await turn(P[oya]);if(!o)break;
+    const d=P.map(()=>0);
+    for(let i=0;i<P.length;i++){
+      if(i==oya)continue;let c=null;
+      if(o.r==1){S.ms=P[i].n+' の番(親: '+o.n+')';S.rl='';show();c=await turn(P[i]);if(!c)break}
+      const a=pay(o,c);d[i]=a;d[oya]-=a;
+    }
+    if(stop)break;
+    P.forEach((p,i)=>p.pt+=d[i]);
+    S.ms=P.map((p,i)=>i==oya?'':`${p.n} ${d[i]>0?'+':''}${d[i]}`).filter(Boolean).join(' / ');show();
+    if(P.some(p=>p.pt<=0)){await btn('終了');break}
+    oya=(oya+1)%P.length;await btn('次のラウンド');
+  }
+  gm.remove();bc({k:'end'});
+}
+function onGame(u,m){
+  if(m.k=='inv'){if(CG)return;window.INV=u;sheet(`<h3 class="ctr">${esc((R.mem[u]||{}).name||'')}がチンチロに招待しました</h3><button class="pri" onclick="joinG()">参加する</button>`)}
+  else if(m.k=='rdy')GH.rdy&&GH.rdy(u);
+  else if(m.k=='go'||m.k=='bye')GH[u]&&GH[u]();
+  else if(!CG)return;
+  else if(m.k=='st')need(m.S.P.map(x=>x.u).filter(Boolean)).then(()=>CG&&paint(m.S,CG.gm));
+  else if(m.k=='ask'){const b=CG.gm.querySelector('#gb');b.textContent=`サイコロを振る (${m.t}/3)`;b.disabled=false;b.onclick=()=>{b.disabled=true;sig(CG.h,'game',{k:'go'})}}
+  else if(m.k=='end'){CG.gm.remove();CG=null}
+}
+function joinG(){
+  const h=window.INV;sheet();const gm=gameUI();CG={gm,h};
+  gm.querySelector('#gx').onclick=()=>{sig(h,'game',{k:'bye'});gm.remove();CG=null};sig(h,'game',{k:'rdy'});
+}
 
 boot();
 </script></body></html>
