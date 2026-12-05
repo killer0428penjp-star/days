@@ -70,6 +70,10 @@ nav button{flex:1;border:0;background:none;font-size:11px;padding:8px 0;border-r
 #mbi{flex:1;min-width:0;cursor:pointer}#mbi b{margin-left:6px}#mbp{display:flex;gap:4px;margin-top:6px}#mbp img{width:30px;height:30px;border-radius:50%;object-fit:cover}
 #mb button{width:44px;height:44px;border-radius:50%;padding:0;color:#14532d}#mb .mon{background:#22c55e}
 body.mn #c{padding-bottom:200px}
+#rm{overscroll-behavior:none;touch-action:manipulation}
+#rm .rh{position:relative;z-index:12;padding-top:8px}
+#rm .rh button{width:52px;height:52px;touch-action:manipulation;position:relative;z-index:13;-webkit-tap-highlight-color:transparent}
+.ld{display:block;font-style:normal;font-size:11px;background:#f59e0b;color:#fff;border-radius:8px;padding:1px 7px;margin:0 auto 4px;width:fit-content}
 </style></head><body>
 <div id="app"></div><div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/appwrite@16.0.2/dist/iife/sdk.js"></script>
@@ -832,7 +836,7 @@ async function callView(){
     const [fg,mm]=await Promise.all([
       db.listDocuments(DB,'groups',[Query.equal('type',['free']),Query.limit(50)]),
       db.listDocuments(DB,'gm',[Query.equal('userId',[me.$id]),Query.limit(100)])]);
-    const fl=fg.documents.filter(g=>ids.includes(g.ownerId)),gids=mm.documents.map(d=>d.groupId);
+    let fl=fg.documents.filter(g=>ids.includes(g.ownerId));const gids=mm.documents.map(d=>d.groupId);fl=await pruneFree(fl);
     const [own,gr,cm]=await Promise.all([
       names(fl.map(g=>g.ownerId)),
       gids.length?db.listDocuments(DB,'groups',[Query.equal('$id',gids),Query.limit(100)]):{documents:[]},
@@ -864,6 +868,47 @@ function rt(channels,cb){
 function logout(){GU&&GU();GU=null;localStorage.removeItem('cookieFallback');me=prof=null;authView()}
 // 初回プロフィール作成直後など、購読が始まっていなければ開始
 setInterval(()=>{if(me&&prof&&!GU)live()},2000);
+
+// ===== v6: リーダー表示・開始権限・フリールーム自動削除・参加者の自動参加 =====
+function renderP(){
+  if(!R)return;const now=Date.now();
+  const ids=Object.keys(R.pres).filter(u=>u==me.$id||now-R.pres[u]<70000);
+  $('#rp').innerHTML=ids.map(u=>{const p=R.mem[u]||{name:'…'};return`<div class="pp"><img src="${ico(p)}">${u==R.g.ownerId?'<em class="ld">👑リーダー</em>':''}${u==me.$id&&R.mic?'🎙️ ':''}${esc(p.name)}</div>`}).join('');
+  $('#rt').textContent=R.g.name+'('+ids.length+')';$('#mbt').textContent=R.g.name;
+  $('#mbp').innerHTML=ids.map(u=>`<img src="${ico(R.mem[u])}">`).join('');
+}
+async function pruneFree(fl){
+  if(!fl.length)return fl;
+  const pr=await db.listDocuments(DB,'presence',[Query.equal('roomId',fl.map(g=>g.$id)),Query.limit(500)]),now=Date.now();
+  const act=new Set(pr.documents.filter(d=>now-d.t<70000).map(d=>d.roomId)),keep=[];
+  for(const g of fl){if(act.has(g.$id)||now-new Date(g.$createdAt)<90000)keep.push(g);else db.deleteDocument(DB,'groups',g.$id).catch(()=>{})}
+  pr.documents.filter(d=>now-d.t>600000).forEach(d=>db.deleteDocument(DB,'presence',d.$id).catch(()=>{}));
+  return keep;
+}
+async function pickView(id){
+  const g=G(id);let fr=[];
+  if(g.max>1){try{
+    if(R){const u=Object.keys(R.pres).filter(x=>x!=me.$id&&Date.now()-R.pres[x]<70000);await need(u);fr=u.map(x=>R.mem[x]).filter(Boolean)}
+  }catch(e){err(e)}}
+  const s=new Set(R&&g.max>1?fr.slice(0,g.max-1).map(p=>p.$id):[]);
+  PK={g,fr,s,c:new Set()};pickR();
+  if(R&&R.g.ownerId!==me.$id)toast('ゲームを始められるのはリーダーだけです');
+}
+function startGame(){
+  const {g,s,c}=PK;
+  if(R&&R.g.ownerId!==me.$id)return toast('ゲームを始められるのはリーダー(作成者)だけです');
+  if(s.size&&!R)return toast('オンライン対戦は通話に入ってから選べます');
+  if(g.id!='chinchiro')return toast('このゲームは次の更新で追加します');
+  db.createDocument(DB,'plays',ID.unique(),{userId:me.$id,game:g.id}).catch(()=>{});
+  sheet();openChin(c.size,[...s]);
+}
+function onGame(u,m){
+  if(m.k=='inv'){if(CH)return;window.INV={u,P:m.P,cfg:m.cfg};toast((((R&&R.mem[u])||{}).name||'リーダー')+'がチンチロを始めました');joinG()}
+  else if(m.k=='rdy')GH.rdy&&GH.rdy(u);
+  else if(CH&&m.k=='n')CH.f.contentWindow.postMessage({k:'rx',m:m.m},'*');
+}
+// Android等で上部ボタンが押せない対策(タッチ直後に確実に反応させる)
+document.addEventListener('touchend',e=>{const b=e.target.closest&&e.target.closest('#rm .rh button');if(b){e.preventDefault();b.click()}},{passive:false});
 
 boot();
 </script></body></html>
