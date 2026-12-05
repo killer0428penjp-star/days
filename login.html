@@ -12,6 +12,7 @@ pre{background:#111;color:#0f0;padding:12px;border-radius:8px;white-space:pre-wr
 <h2>Appwrite セットアップ</h2>
 <input id="ep" placeholder="API Endpoint" value="https://nyc.cloud.appwrite.io/v1">
 <input id="pid" placeholder="Project ID" value="6b11f0cc000d6af9cde2">
+<input id="dbid" placeholder="Database ID(空欄=自動。上限エラー時は既存DBを使用)">
 <input id="key" placeholder="API Key" type="password">
 <button id="go">一括作成</button>
 <pre id="log"></pre>
@@ -34,7 +35,7 @@ async function make(label,fn){
 const PERM=['create("users")','read("users")','update("users")','delete("users")'];
 // [型,名前,サイズ,必須]
 const SCHEMA={
-  profiles:{cols:[['s','name',30,1],['s','nameLower',30,1],['i','age',0,0],['s','gender',10,1],['s','bio',500,0],['s','iconId',40,0],['s','lastSeen',30,0]],idx:[['nameLower']]},
+  profiles:{cols:[['s','name',30,1],['s','nameLower',30,1],['i','age',0,0],['s','gender',10,1],['s','bio',500,0],['s','iconId',40,0],['s','icon',20000,0],['s','lastSeen',30,0]],idx:[['nameLower']]},
   friends:{cols:[['s','fromId',40,1],['s','toId',40,1],['s','status',10,1]],idx:[['fromId'],['toId']]},
   rooms:{cols:[['s','game',20,1],['s','hostId',40,1],['s','status',10,1],['s','data',20000,0]],idx:[['game']]},
   plays:{cols:[['s','userId',40,1],['s','game',20,1]],idx:[['game'],['userId']]},
@@ -49,10 +50,17 @@ async function run(){
   $('log').textContent='';bad=0;
   try{await api('GET','/tablesdb');T=true}catch(e){T=false}
   log(T?'モード: TablesDB':'モード: Databases');
-  await make('bucket icons',()=>api('POST','/storage/buckets',{bucketId:'icons',name:'icons',permissions:['read("any")',...PERM],fileSecurity:false,enabled:true,maximumFileSize:5000000,allowedFileExtensions:['jpg','jpeg','png','webp']}));
   const base=T?'/tablesdb':'/databases';
-  const dbp=base+'/gamehub';
-  await make('database gamehub',()=>api('POST',base,{databaseId:'gamehub',name:'gamehub'}));
+  let DBID=$('dbid').value.trim();
+  if(!DBID){
+    let ex=[];try{ex=(await api('GET',base)).databases||[]}catch(e){}
+    if(ex.some(d=>d.$id=='gamehub'))DBID='gamehub';
+    else if(await make('database gamehub',()=>api('POST',base,{databaseId:'gamehub',name:'gamehub'})))DBID='gamehub';
+    else if(ex.length){bad=0;DBID=ex[0].$id;log('既存のDB「'+ex[0].name+'」を使います')}
+    else{log('データベースを作れません。Appwriteで不要なDBを消すか、Database IDを入力してください');return}
+  }
+  log('使うDB ID: '+DBID+'  (index.html の const DB を同じ値にしてください)');
+  const dbp=base+'/'+DBID;
   for(const id in SCHEMA){
     const s=SCHEMA[id];
     const cp=T?dbp+'/tables':dbp+'/collections';
