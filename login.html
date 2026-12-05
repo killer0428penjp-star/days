@@ -67,7 +67,18 @@ async function run(){
     await make('table '+id,()=>api('POST',cp,T?{tableId:id,name:id,permissions:PERM,rowSecurity:false}:{collectionId:id,name:id,permissions:PERM,documentSecurity:false}));
     const colp=cp+'/'+id+(T?'/columns/':'/attributes/');
     for(const [ty,k,size,req] of s.cols){
-      await make(id+'.'+k,()=>ty==='s'?api('POST',colp+'string',{key:k,size:size,required:!!req}):api('POST',colp+'integer',{key:k,required:!!req}));
+      const sizes=ty==='s'&&size>=2000?[size,8000,4000,2000,1000]:[size];
+      for(let j=0;j<sizes.length;j++){
+        const last=j===sizes.length-1;
+        try{
+          if(ty==='s')await api('POST',colp+'string',{key:k,size:sizes[j],required:!!req});
+          else await api('POST',colp+'integer',{key:k,required:!!req});
+          log('OK  '+id+'.'+k+(j?' (サイズ'+sizes[j]+'に縮小)':''));break;
+        }catch(e){
+          if(e.status===409){log('既存 '+id+'.'+k);break}
+          if(last||!/size|column/i.test(e.message)){log('NG  '+id+'.'+k+' : '+e.message);bad++;break}
+        }
+      }
     }
   }
   log('列の準備待ち…');await sleep(4000);
