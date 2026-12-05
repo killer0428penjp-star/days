@@ -64,21 +64,32 @@ async function run(){
   for(const id in SCHEMA){
     const s=SCHEMA[id];
     const cp=T?dbp+'/tables':dbp+'/collections';
-    await make('table '+id,()=>api('POST',cp,T?{tableId:id,name:id,permissions:PERM,rowSecurity:false}:{collectionId:id,name:id,permissions:PERM,documentSecurity:false}));
+    const mk=()=>make('table '+id,()=>api('POST',cp,T?{tableId:id,name:id,permissions:PERM,rowSecurity:false}:{collectionId:id,name:id,permissions:PERM,documentSecurity:false}));
+    await mk();
     const colp=cp+'/'+id+(T?'/columns/':'/attributes/');
-    for(const [ty,k,size,req] of s.cols){
-      const sizes=ty==='s'&&size>=2000?[size,8000,4000,2000,1000]:[size];
-      for(let j=0;j<sizes.length;j++){
-        const last=j===sizes.length-1;
-        try{
-          if(ty==='s')await api('POST',colp+'string',{key:k,size:sizes[j],required:!!req});
-          else await api('POST',colp+'integer',{key:k,required:!!req});
-          log('OK  '+id+'.'+k+(j?' (サイズ'+sizes[j]+'に縮小)':''));break;
-        }catch(e){
-          if(e.status===409){log('既存 '+id+'.'+k);break}
-          if(last||!/size|column/i.test(e.message)){log('NG  '+id+'.'+k+' : '+e.message);bad++;break}
+    const addCols=async()=>{
+      let fail=false;
+      for(const [ty,k,size,req] of s.cols){
+        const sizes=ty==='s'&&size>=2000?[size,8000,4000,2000,1000]:[size];
+        for(let j=0;j<sizes.length;j++){
+          const last=j===sizes.length-1;
+          try{
+            if(ty==='s')await api('POST',colp+'string',{key:k,size:sizes[j],required:!!req});
+            else await api('POST',colp+'integer',{key:k,required:!!req});
+            log('OK  '+id+'.'+k+(j?' (サイズ'+sizes[j]+'に縮小)':''));break;
+          }catch(e){
+            if(e.status===409){log('既存 '+id+'.'+k);break}
+            if(last||!/size|column/i.test(e.message)){log('NG  '+id+'.'+k+' : '+e.message);bad++;fail=true;break}
+          }
         }
       }
+      return fail;
+    };
+    let f=await addCols();
+    if(f&&id==='sigs'){
+      log('sigsテーブル(通信用の一時データ)を作り直します');
+      try{await api('DELETE',cp+'/'+id);bad=0;await sleep(1500);await mk();f=await addCols();log(f?'NG  sigs 作り直しても失敗':'OK  sigs 作り直し完了')}
+      catch(e){log('NG  sigs再作成 : '+e.message)}
     }
   }
   log('列の準備待ち…');await sleep(4000);
