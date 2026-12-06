@@ -449,7 +449,7 @@ async function makeFree(){try{const g=await db.createDocument(DB,'groups',ID.uni
 
 const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
 const need=async ids=>{const m=ids.filter(i=>!R.mem[i]);if(m.length)Object.assign(R.mem,await names(m))};
-const sig=(to,kind,d)=>db.createDocument(DB,'sigs',ID.unique(),{roomId:R.g.$id,fromId:me.$id,toId:to,kind,data:JSON.stringify(d)}).catch(()=>{});
+const sig=(to,kind,d)=>db.createDocument(DB,'sigs',ID.unique(),{roomId:R.g.$id,fromId:me.$id,toId:to,kind,data:JSON.stringify(d)}).catch(e=>{if(!window.SE){window.SE=1;toast('通信に失敗しました。setup.htmlをやり直してください: '+(e.message||e))}});
 const flush=pc=>(pc.q||[]).splice(0).forEach(c=>pc.addIceCandidate(c).catch(()=>{}));
 function peer(uid){
   if(R.pcs[uid])return R.pcs[uid];
@@ -909,6 +909,32 @@ function onGame(u,m){
 }
 // Android等で上部ボタンが押せない対策(タッチ直後に確実に反応させる)
 document.addEventListener('touchend',e=>{const b=e.target.closest&&e.target.closest('#rm .rh button');if(b){e.preventDefault();b.click()}},{passive:false});
+
+// ===== v7: リアルタイムが届かなくても4秒以内に反映(保険のポーリング)+重複防止 =====
+const SEEN=new Set(),HS=new Set();
+const _am=addMsg;addMsg=function(m){if(m&&m.$id){if(SEEN.has(m.$id))return;SEEN.add(m.$id)}return _am(m)};
+const _os=onSig;onSig=function(p){if(HS.has(p.$id))return;HS.add(p.$id);return _os(p)};
+let PL=0;
+async function pollRoom(){
+  if(!R||PL)return;PL=1;const r=R;
+  try{
+    const [pr,sg,ms]=await Promise.all([
+      db.listDocuments(DB,'presence',[Query.equal('roomId',[r.g.$id]),Query.limit(50)]),
+      db.listDocuments(DB,'sigs',[Query.equal('roomId',[r.g.$id]),Query.equal('toId',[me.$id]),Query.limit(50)]),
+      db.listDocuments(DB,'msgs',[Query.equal('roomId',[r.g.$id]),Query.orderDesc('$createdAt'),Query.limit(20)])]);
+    if(R!==r)return;
+    const now=Date.now(),act={};
+    pr.documents.forEach(d=>{if(d.userId!=me.$id&&now-d.t<70000)act[d.userId]=+d.t});
+    const nw=Object.keys(act).filter(u=>!R.pres[u]);
+    Object.keys(R.pres).forEach(u=>{if(u!=me.$id&&!act[u]){delete R.pres[u];closePeer(u)}});
+    Object.assign(R.pres,act);
+    await need(Object.keys(R.pres));renderP();
+    nw.forEach(u=>addSys(((R.mem[u]||{}).name||'')+'が入室しました'));
+    sg.documents.forEach(onSig);
+    ms.documents.reverse().forEach(addMsg);
+  }catch(e){}finally{PL=0}
+}
+setInterval(pollRoom,4000);
 
 boot();
 </script></body></html>
