@@ -12,7 +12,6 @@ pre{background:#111;color:#0f0;padding:12px;border-radius:8px;white-space:pre-wr
 <h2>Appwrite セットアップ</h2>
 <input id="ep" placeholder="API Endpoint" value="https://nyc.cloud.appwrite.io/v1">
 <input id="pid" placeholder="Project ID" value="6b11f0cc000d6af9cde2">
-<input id="dbid" placeholder="Database ID(空欄=自動。上限エラー時は既存DBを使用)">
 <input id="key" placeholder="API Key" type="password">
 <button id="go">一括作成</button>
 <pre id="log"></pre>
@@ -35,14 +34,14 @@ async function make(label,fn){
 const PERM=['create("users")','read("users")','update("users")','delete("users")'];
 // [型,名前,サイズ,必須]
 const SCHEMA={
-  profiles:{cols:[['s','name',30,1],['s','nameLower',30,1],['i','age',0,0],['s','gender',10,1],['s','bio',500,0],['s','iconId',40,0],['s','icon',20000,0],['s','lastSeen',30,0]],idx:[['nameLower']]},
+  profiles:{cols:[['s','name',30,1],['s','nameLower',30,1],['i','age',0,0],['s','gender',10,1],['s','bio',500,0],['s','iconId',40,0],['s','lastSeen',30,0]],idx:[['nameLower']]},
   friends:{cols:[['s','fromId',40,1],['s','toId',40,1],['s','status',10,1]],idx:[['fromId'],['toId']]},
   rooms:{cols:[['s','game',20,1],['s','hostId',40,1],['s','status',10,1],['s','data',20000,0]],idx:[['game']]},
   plays:{cols:[['s','userId',40,1],['s','game',20,1]],idx:[['game'],['userId']]},
   groups:{cols:[['s','name',40,1],['s','type',10,1],['s','ownerId',40,1]],idx:[['type'],['ownerId']]},
   gm:{cols:[['s','groupId',40,1],['s','userId',40,1]],idx:[['groupId'],['userId']]},
   msgs:{cols:[['s','roomId',40,1],['s','userId',40,1],['s','text',500,1]],idx:[['roomId']]},
-  sigs:{cols:[['s','roomId',40,1],['s','fromId',40,1],['s','toId',40,1],['s','kind',10,1],['s','data',20000,1]],idx:[['roomId']]},
+  sigs:{cols:[['s','roomId',40,1],['s','fromId',40,1],['s','toId',40,1],['s','kind',10,1],['s','data',9000,1]],idx:[['roomId']]},
   presence:{cols:[['s','roomId',40,1],['s','userId',40,1],['s','t',20,1]],idx:[['roomId']]}
 };
 async function run(){
@@ -50,46 +49,17 @@ async function run(){
   $('log').textContent='';bad=0;
   try{await api('GET','/tablesdb');T=true}catch(e){T=false}
   log(T?'モード: TablesDB':'モード: Databases');
+  await make('bucket icons',()=>api('POST','/storage/buckets',{bucketId:'icons',name:'icons',permissions:['read("any")',...PERM],fileSecurity:false,enabled:true,maximumFileSize:5000000,allowedFileExtensions:['jpg','jpeg','png','webp']}));
   const base=T?'/tablesdb':'/databases';
-  let DBID=$('dbid').value.trim();
-  if(!DBID){
-    let ex=[];try{ex=(await api('GET',base)).databases||[]}catch(e){}
-    if(ex.some(d=>d.$id=='gamehub'))DBID='gamehub';
-    else if(await make('database gamehub',()=>api('POST',base,{databaseId:'gamehub',name:'gamehub'})))DBID='gamehub';
-    else if(ex.length){bad=0;DBID=ex[0].$id;log('既存のDB「'+ex[0].name+'」を使います')}
-    else{log('データベースを作れません。Appwriteで不要なDBを消すか、Database IDを入力してください');return}
-  }
-  log('使うDB ID: '+DBID+'  (index.html の const DB を同じ値にしてください)');
-  const dbp=base+'/'+DBID;
+  const dbp=base+'/gamehub';
+  await make('database gamehub',()=>api('POST',base,{databaseId:'gamehub',name:'gamehub'}));
   for(const id in SCHEMA){
     const s=SCHEMA[id];
     const cp=T?dbp+'/tables':dbp+'/collections';
-    const mk=()=>make('table '+id,()=>api('POST',cp,T?{tableId:id,name:id,permissions:PERM,rowSecurity:false}:{collectionId:id,name:id,permissions:PERM,documentSecurity:false}));
-    await mk();
+    await make('table '+id,()=>api('POST',cp,T?{tableId:id,name:id,permissions:PERM,rowSecurity:false}:{collectionId:id,name:id,permissions:PERM,documentSecurity:false}));
     const colp=cp+'/'+id+(T?'/columns/':'/attributes/');
-    const addCols=async()=>{
-      let fail=false;
-      for(const [ty,k,size,req] of s.cols){
-        const sizes=ty==='s'&&size>=2000?[size,8000,4000,2000,1000]:[size];
-        for(let j=0;j<sizes.length;j++){
-          const last=j===sizes.length-1;
-          try{
-            if(ty==='s')await api('POST',colp+'string',{key:k,size:sizes[j],required:!!req});
-            else await api('POST',colp+'integer',{key:k,required:!!req});
-            log('OK  '+id+'.'+k+(j?' (サイズ'+sizes[j]+'に縮小)':''));break;
-          }catch(e){
-            if(e.status===409){log('既存 '+id+'.'+k);break}
-            if(last||!/size|column/i.test(e.message)){log('NG  '+id+'.'+k+' : '+e.message);bad++;fail=true;break}
-          }
-        }
-      }
-      return fail;
-    };
-    let f=await addCols();
-    if(f&&id==='sigs'){
-      log('sigsテーブル(通信用の一時データ)を作り直します');
-      try{await api('DELETE',cp+'/'+id);bad=0;await sleep(1500);await mk();f=await addCols();log(f?'NG  sigs 作り直しても失敗':'OK  sigs 作り直し完了')}
-      catch(e){log('NG  sigs再作成 : '+e.message)}
+    for(const [ty,k,size,req] of s.cols){
+      await make(id+'.'+k,()=>ty==='s'?api('POST',colp+'string',{key:k,size:size,required:!!req}):api('POST',colp+'integer',{key:k,required:!!req}));
     }
   }
   log('列の準備待ち…');await sleep(4000);
