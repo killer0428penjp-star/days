@@ -1323,12 +1323,12 @@ async function coinRoulette(){const n=1+Math.floor(Math.random()*6),gain=n*COIN_
  requestAnimationFrame(frame);await paid;return pr}
 const DM8=['インプのチビ','ダークインプ','ゴブリン兵','オーク兵','ガーゴイルの番兵','スケルトン兵','ゾンビ兵','ゴースト','リッチ見習い','悪魔の下僕','影の魔術師','呪いの人形','ヘルファイア','邪眼のメデュ','闇の騎士','骸骨騎士','魔界の門番','夜叉','鬼火','死霊使い','吸血鬼の伯爵','悪霊','怨霊','魔族の斥候','牢獄の看守'],DM9=['デーモンロード','魔将ベルゼ','魔将アスモ','魔将ルシ','魔将バール','魔将ガープ','闇の司祭','魔王親衛隊長','堕天使','死神','魔剣の亡霊','終焉の騎士','邪神の使徒','冥府の番人','闇の大魔導士','血の伯爵','絶望の化身','魔族の将軍','魔界の裁判官','奈落の王子','混沌の使者','深淵の魔女','破滅の執行者','魔王の影','暗黒騎士団長'],DME=['😈','👿','👹','👺','💀','☠️','👻','🧛','🧟','🧌','🔥','🎃','⛓','🗡','🔮','🌑'],DMC=['グルル…','ククク…','ヒヒヒ…','ガァァ!','闇に染まれ…','ギギギ…'];
 const R_DEMON=DM8.concat(DM9).map((n,i)=>[n,SUB5[i%5],i<25?8:9,DME[(i*5+3)%16],i%6,'r',DMC[i%6]]).concat([['脱獄あかり',SUB5[0],9,'😈',99,'r','ふふーん!',undefined,1]]);
-const BOSS_IN=['あかり「へ〜、ここまで来たんだ。魔族を50体も倒したんだって? すごーい!(ぱちぱちと拍手しながら、ぜんぜん心のこもっていない声で言った)」','脱獄あかり「あたし、脱獄あかり! 四天王のひとり……って言っても、四天王の中でいちばん最弱なんだけどね!(えっへんと胸を張り、堂々と弱さを自慢している)」','あかり「最弱を自慢するなって? いいの! 最弱でも四天王は四天王なんだから!(むっとほっぺをふくらませ、その場でぴょんぴょん地団駄を踏んだ)」','あかり「それにね、勉強なんてさせないよ! 遊んで、あそんで、あそびつくそーよ♪(にやにや笑いながら、あなたのカバンの教科書をつんつんとつついた)」','あかり「……って言いながら、勝負は問題なんだけどね。ほら、さっさとかかっておいで、しょーぶ、しょーぶ!(自分でツッコミを入れて、ケラケラと笑った)」'];
-const BOSS_WIN=['あかり「えぇ〜っ!? あたしが負けた!? ……やっぱり四天王の中でいちばん最弱だったんだ…(その場にぺたんと座りこみ、ぽかんと口を開けている)」','あかり「く、くやしくなんかないもん! でも……勉強、ちょっとだけすごいかも。(ぷいっと顔をそむけたが、耳まで真っ赤になっている)」'];
-const BOSS_LOSE=['あかり「あははっ、やっぱり勉強が足りないんじゃない? ざーこ、ざーこ!(腰に手を当てて、勝ちほこったように高笑いしている)」','あかり「くやしかったら、もう一回かかっておいでよ。何度でも相手になってあげる!(ひらひらと手をふり、余裕たっぷりに待ちかまえている)」'];
-const POYO_IN=['???「ぽよ〜……ぽよ〜……。(闇の中から、ぷるぷるとゼリーのような影がゆっくり近づいてくる。村中にひんやりした空気が広がった)」','ぽよ「ぽよはね、四天王のぽよ。……ぽよ、って鳴くだけで、みんな勘違いするんだよね。(丸い体をゆらして、ちょっと得意げに笑った)」','ぽよ「ぽよを倒すには、10000ダメージが必要だよ。正解するたびに、ルーレットで1〜10倍! 運がよければ一撃だね。(ぽよ〜んと高く跳ねた)」','ぽよ「でもまちがえたら、ぽよの攻撃もルーレットだよ。1〜3倍のダメージ! ぷるぷる、ぽよぽよ、覚悟してね。(体がぐにゃりと大きくふくらんだ)」'];
-const POYO_WIN=['ぽよ「ぽよ〜〜っ!? 10000ダメージ、ぜんぶ受けちゃった…。(ぷるぷると体がしぼんで、小さなゼリーのようにぺたんと広がった)」','ぽよ「……強いんだね。ぽよ、ちょっとだけ楽しかったよ。この先には、もっと強い魔族がいる。気をつけてね。(ふにゃっと笑って、静かに溶けていった)」'];
-const POYO_LOSE=['ぽよ「ぽよ〜ん♪ ルーレットの運も、実力のうちだよ。もう一回やる? ぽよはいつでもここにいるよ。(ぽよぽよ跳ねながら、楽しそうに待っている)」'];
+const BOSS_IN=[];
+const BOSS_WIN=[];
+const BOSS_LOSE=[];
+const POYO_IN=[];
+const POYO_WIN=[];
+const POYO_LOSE=[];
 const isDk=a=>a=='demon'||a=='ruin'||a=='taboo'||a=='villa'||a=='town2'||a=='castle';
 const bossOpen=()=>{const a=cur,n={demon:50,ruin:40,taboo:40,villa:40,town2:100}[cur]||0;for(let i=0;i<n;i++)if(!isDef(a+':r'+i))return false;return true};
 const SIGNS=['ここは平和な村だった。魔王軍が来るまでは。','井戸は毒でけがされ、水を飲む者はいない。','畑は焼かれ、収穫の日は二度と来なかった。','村長の家は砕かれ、鐘の音も消えた。','子どもたちは遠くへ逃げた。無事を祈る。','魔王軍の旗が立ち、村は夜に包まれた。','橋は落とされ、村への道は断たれた。','パン屋の窯は冷え、甘い香りも消えた。','この看板を読む者よ、魔王を止めてくれ。','それでも村の花は、今年も道端に咲いた。'];
@@ -1351,9 +1351,9 @@ function wheelPick(max,title,sub){return new Promise(res=>{const n=1+Math.floor(
   g.save();g.rotate(Math.sin(now/40)*sp*.35);g.fillStyle='#fff';g.strokeStyle='#222';g.lineWidth=2;g.beginPath();g.moveTo(0,-98);g.lineTo(-13,-134);g.lineTo(13,-134);g.closePath();g.fill();g.stroke();g.restore();g.restore();
   if(t<1)requestAnimationFrame(frame);else if(!shown){shown=true;SE.ok();const r=$('wpr');if(r)r.innerHTML=`🎯 <b>${n}</b> が出た!`;setTimeout(()=>{if($('modal').style.display=='flex')closeModal();done()},1100)}};
  requestAnimationFrame(frame)})}
-const KOH_IN=['???「グオオォォ……! 我が眠りを、ひとつ、またひとつと荒らしていたのは……貴様か。(雲の切れ間から、巨大な影がゆっくりと降りてくる)」','ニギニギコハクンチョス「我こそは魔王軍四天王、ニギニギコハクンチョス! 禁忌の村を守る天空の竜なり!(翼を広げると、突風が村じゅうを吹き抜けた)」','コハクンチョス「名前が長いと思ったか? 名乗りは長いほうが強そうだろう。ニギニギとは、我の握手のことだ。(なぜか、ちょっと照れている)」','コハクンチョス「いざ、あらゆる難易度から問題を出してやろう。我に20000のダメージを与えてみせよ!(口から紫の炎が、ちろりとこぼれた)」'];
-const KOH_WIN=['コハクンチョス「グ、グオォォ……! 我が……人間ごときに……敗れるとは……!(巨体がぐらりと傾き、地面に大きな音を立てて倒れた)」','コハクンチョス「見事だ……。禁忌の村の先へ進むがよい。18番への道は、いま開かれた。ニギニギ、してやってもよいぞ。(ゆっくりと目を閉じた)」'];
-const KOH_LOSE=['コハクンチョス「ふはは、その程度か! 我のニギニギ握手の力、思い知ったか!(翼を広げ、天に向かって高らかに咆哮した)」','コハクンチョス「もう一度挑むがよい。何度でも受けて立とう。(紫の炎が、ごうごうと燃えさかっている)」'];
+const KOH_IN=[];
+const KOH_WIN=[];
+const KOH_LOSE=[];
 const R_TABOO=['禁じられた石像','封印の番人','古びた祭壇の霊','禁書の亡者','呪いの井戸守','闇の司祭見習い','忘れられた墓守','黒い霧の影','鎖につながれた亡霊','赤い月の使い','闇の写本の精','咎人の影'].concat(['番人','司祭','騎士','魔導士','祈り手','門番','語り部','守護者','追放者','異端者','処刑人','告解者','巡礼者','封印師','呪術師','祭司','黒衣の者','灰の使徒','沈黙の僧','鐘守'].map(x=>'禁忌の'+x),['禁忌の大司祭','封印を破りし者','黒き聖騎士','異界の使徒','咎人の王','忘却の魔女','禁断の賢者','終末の語り部']).map((n,i)=>[n,SUB5[i%5],i<12?8:i<32?9:10,DME[(i*7+2)%16],i%6,'r',DMC[i%6]]).concat([['ニギニギコハクンチョス',SUB5[4],10,'🐉',99,'r','グオオオォォ!',undefined,1,undefined,1]]);
 
 /* ===== 18 魔王の別荘街 / BOT / 管理者 / ペット / 装備 ===== */
@@ -1364,36 +1364,6 @@ const R_TOWN2=Array.from({length:100},(_,i)=>{const st=1+Math.floor(i/10);return
 const ZAI_IN=['ざいがす「フォッフォッフォッ……最初にあったときよりだいぶつよくなっておるな。だがそれも、終わりじゃ。(杖をつきながら、ゆっくりと姿を現した)」','ざいがす「この城下町を、ずっと裏から操ってきたのは、このわしじゃ。四天王も魔王軍も、すべてわしの手のひらの上よ。(白いひげをゆらして笑った)」','ざいがす「ここからは、4つの面をくぐりぬけてもらうぞ。ひとつの問題の制限時間は、たったの20秒じゃ。(懐から、古びた砂時計を取り出した)」','ざいがす「時間切れは、まちがいと同じじゃ。わしの攻撃は400、おぬしの体力は4000。さあ、どこまで持つかのう。(杖の先が、不気味に光りはじめた)」'];
 const ZAI_WIN=['ざいがす「ぐ、ぐぬぬ……このわしが、負けるとは……。(杖を落とし、がくりとひざをついた)」','ざいがす「……見事じゃ。魔王城への道を開こう。だが魔王さまは、わしよりはるかに恐ろしいぞ。(ふらりと立ち上がり、城のほうを指さした)」'];
 const ZAI_LOSE=['ざいがす「フォッフォッフォッ! やはり時間が足りなかったようじゃのう。(ひげをなでて、満足そうに笑った)」','ざいがす「もう一度来るがよい。何度でも、20秒の恐怖を味わわせてやろう。(杖で床を、とんとんと打ち鳴らした)」'];
-async function zaiBattle(e){await ready;const all=[];(await Promise.all(SUB5.map(loadAllPool))).forEach((p,pi)=>p.all.forEach(q=>{q._sj=q._sj||SUB5[pi];all.push(q)}));
- if(!all.length){await dlg(['問題が まだありません。']);return 'none'}
- try{bgm('demonB')}catch(x){}
- const MZ0=4000+eqHp()+petHp(),ATK=700+eqAtk(),BG=['#1d2b44','#24402a','#4a2a2a','#3a1a4a'],RG=[[1,3],[4,5],[6,7],[7,7]];
- const r=await new Promise(done=>{
-  const ov=document.createElement('div');ov.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:9400;display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;overflow:auto;color:#fff;font-family:sans-serif;transition:background .6s;background:'+BG[0];
-  const bar=(id,col)=>`<div style="background:#333;height:10px;border-radius:5px"><div id="${id}" style="height:10px;border-radius:5px;background:${col};width:100%"></div></div>`;
-  ov.innerHTML=`<div style="width:min(96vw,460px);display:flex;justify-content:space-between;font-weight:bold"><span id="zst">第1面</span><span id="zqn">第1問</span></div><div style="width:min(96vw,460px);font-size:13px">🧙 ざいがす <span id="zeh"></span>${bar('zeb','#e33')}</div><div style="width:min(96vw,460px);font-size:13px">🧑 じぶん <span id="zmh"></span>${bar('zmb','#3c6')}</div><div style="width:min(96vw,460px);font-size:13px">⏱ のこり <b id="ztt">20</b> 秒${bar('ztb','#fc3')}</div><div id="zq" style="width:min(96vw,460px);min-height:70px;font-size:15px;white-space:pre-wrap;border:2px solid #fff;padding:8px;box-sizing:border-box;background:rgba(0,0,0,.35)"></div><div id="zch" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(96vw,460px)"></div><div id="zex" style="width:min(96vw,460px);font-size:13px"></div><button id="zs" style="padding:6px 14px">🏳 降参</button>`;
-  document.body.appendChild(ov);const Q=id=>ov.querySelector('#'+id);
-  let qi=0,me=MZ0,en=20000,fin=false,tm=null,left=20,q=null,locked=false;
-  const stageOf=i=>i<3?1:i<8?2:i<10?3:4;
-  const upd=()=>{Q('zeb').style.width=Math.max(0,en/200)+'%';Q('zmb').style.width=Math.max(0,me/MZ0*100)+'%';Q('zeh').textContent=Math.max(0,en)+' / 20000';Q('zmh').textContent=Math.max(0,me)+' / '+MZ0};
-  const finish=res=>{if(fin)return;fin=true;clearInterval(tm);ov.remove();done(res)};
-  const answer=v=>{if(locked||fin)return;locked=true;clearInterval(tm);const good=v!==null&&v===q.a,c=Q('zch');[...c.children].forEach(x=>{x.disabled=true;if(x.textContent===q.a)x.style.background='#3c6'});
-   S.hist.push({k:(parseInt(q.id)||7)+'|'+(q._sj||'国語'),id:q.id,ok:good,t:Date.now()});let m,pm='';
-   if(good){SE.ok();let dmg=ATK;const pf=PFX();if(pf&&(pf.t=='dbl'||pf.t=='twice')&&Math.random()<1/pf.n){dmg*=2;pm=' 🐾ペットの力で ダメージ2倍!'}en-=dmg;m=`⭕ 正解! ざいがすに ${dmg} ダメージ!${pm}`}
-   else{SE.ng();me-=400;m=`${v===null?'⌛ 時間切れ…':'❌ 不正解…'} ざいがすの攻撃! じぶんに 400 ダメージ!<br>答え: <b>${esc(q.a)}</b>`}
-   {const pf=PFX();if(pf&&me>0&&en>0&&Math.random()<1/pf.n){if(pf.t=='heal'&&me<MZ0){me=Math.min(MZ0,me+pf.v);m+=`<br>🐾 体力が +${pf.v} 回復!`}else if(pf.t=='win'){en=0;m+='<br>🐾 ペットの奇跡! 一瞬で勝利!'}}}
-   upd();Q('zex').innerHTML=m;qi++;
-   if(en<=0)return setTimeout(()=>finish('win'),900);if(me<=0)return setTimeout(()=>finish('lose'),900);
-   if(good)setTimeout(nextQ,800);else{const b=document.createElement('button');b.textContent='次の問題 ▶';b.style.cssText='padding:8px;margin-top:6px;font-size:15px';b.onclick=nextQ;Q('zex').appendChild(b)}};
-  const nextQ=()=>{if(fin)return;const st=stageOf(qi),[lo,hi]=RG[st-1];let pool=all.filter(x=>(x._st||7)>=lo&&(x._st||7)<=hi);if(!pool.length)pool=all;q=pool[Math.floor(Math.random()*pool.length)];locked=false;ov.style.background=BG[st-1];Q('zst').textContent='第'+st+'面';Q('zqn').textContent='第'+(qi+1)+'問';Q('zex').innerHTML='';
-   let fg='';try{fg=figHTML(q)||''}catch(x){}Q('zq').innerHTML=esc(q.q)+fg;const c=Q('zch');c.innerHTML='';shuf([q.a,...shuf(q.w).slice(0,3)]).forEach(v=>{const b=document.createElement('button');b.textContent=v;b.style.cssText='padding:10px;font-size:14px';b.onclick=()=>answer(v);c.appendChild(b)});
-   left=20;Q('ztt').textContent='20';Q('ztb').style.width='100%';clearInterval(tm);tm=setInterval(()=>{left-=.1;Q('ztt').textContent=Math.max(0,Math.ceil(left));Q('ztb').style.width=Math.max(0,left/20*100)+'%';if(left<=0)answer(null)},100)};
-  Q('zs').onclick=()=>finish('lose');upd();nextQ()});
- const st=STAR[10],gain=r=='win'?st.coin:0,xp=r=='win'?st.xp:0;let okSv=false;
- if(sb&&user){try{const{data,error}=await sb.rpc('finish_battle',{result:r,xp,lv:levelOf(S.exp+xp),gain});if(!error&&data&&data[0]){S.coin=data[0].coin;S.exp=data[0].exp;okSv=true}else showSaveErr(error&&error.message)}catch(x){}}
- if(!okSv){S.coin+=gain;S.exp+=xp;if(sb&&user)S.pend=(S.pend||[]).concat({result:r,xp,gain})}
- if(r=='win'&&!isDef(e.id))S.defeated.push(e.id);await persist(true);hud();try{bgm('demon')}catch(x){}
- r=='win'?SE.win():SE.lose();await dlg([r=='win'?`🏆 ざいがすを倒した! 💰+${gain} ⭐+${xp}`:'💧 ざいがすに 敗れた…(もう一度 挑戦できます)']);return r}
 function maouScene(){if(document.getElementById('maouOv'))return;const d=document.createElement('div');d.id='maouOv';d.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:99999;overflow:hidden;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;flex-direction:column';
  d.innerHTML=`<style>@keyframes mFl{0%,100%{opacity:0}6%,12%{opacity:.95}9%{opacity:.15}40%,46%{opacity:.8}43%{opacity:0}}@keyframes mUp{0%{transform:translateY(60vh) scale(.3);opacity:0}60%{opacity:1}100%{transform:translateY(0) scale(1.9);opacity:1}}@keyframes mSk{0%,100%{transform:translate(0)}20%{transform:translate(-10px,8px)}40%{transform:translate(9px,-8px)}60%{transform:translate(-8px,-6px)}80%{transform:translate(8px,7px)}}@keyframes mPl{0%,100%{text-shadow:0 0 14px #f00,0 0 30px #a00}50%{text-shadow:0 0 30px #f33,0 0 60px #f00}}</style><div id="mbg" style="position:absolute;left:0;top:0;right:0;bottom:0;background:radial-gradient(circle at 50% 70%,#5a0010,#050005 72%);opacity:0;transition:opacity 1.5s"></div><div id="mfl" style="position:absolute;left:0;top:0;right:0;bottom:0;background:#fff;opacity:0"></div><div id="mcs" style="position:absolute;bottom:0;font-size:220px;opacity:0;transition:opacity 1.5s;filter:brightness(.25)">🏰</div><div id="mm" style="position:relative;font-size:110px;opacity:0;filter:drop-shadow(0 0 24px #f00)">👹</div><div id="mt" style="position:relative;margin-top:14px;font-size:20px;font-weight:bold;text-align:center;min-height:5em;padding:0 14px;text-shadow:0 0 10px #f00"></div><div style="position:absolute;bottom:8px;font-size:11px;opacity:.55">タップでスキップ</div>`;
  document.body.appendChild(d);const T=[],at=(ms,f)=>T.push(setTimeout(f,ms)),g=id=>d.querySelector('#'+id),tx=h=>{g('mt').innerHTML=h};let fin=false;
@@ -1405,9 +1375,9 @@ function maouScene(){if(document.getElementById('maouOv'))return;const d=documen
  at(7600,()=>tx('魔王「よくぞ ここまで たどりついたな……。<br>待っておったぞ、勇者よ」'));
  at(10200,()=>tx('<small style="color:#fc6">⚠ 魔王との戦いは まだ準備中です。<br>(近日追加予定)</small>'));at(13000,end)}
 const R_VILLA=['別荘の執事','門前の石像','メイド悪魔','庭の番人','見張りの影'].concat(['門番','執事','メイド長','料理人','庭師','警備兵','楽師','給仕','見張り','掃除屋','魔術師','書記','衛兵長','吟遊詩人','酒番','看守','鍵番','荷運び','影の客人','宴の司会'].map(x=>'魔王邸の'+x),['魔王の側近','魔王の侍従長','魔王の料理長','魔王の護衛隊長','魔王の影武者','魔王の秘書','魔王の財務官','魔王の庭師','魔王の楽団長','別荘の管理人','魔王の参謀長','魔王の近衛騎士','魔王の占い師','魔王の大司教','魔王の右腕']).map((n,i)=>[n,SUB5[i%5],i<5?9:i<25?10:11,DME[(i*3+5)%16],i%6,'r',DMC[i%6]]).concat([['BOT',SUB5[0],11,'🤖',99,'r','ピピッ…',undefined,1,undefined,undefined,1]]);
-const BOT_IN=['BOT「ピピッ……ここまで到達した人間を確認。オレは四天王最強のBOT。あかり、ぽよ、コハクンチョス……あいつらは全員、オレが育てた。(無機質な目が、青白く光った)」','BOT「オレの任務は、たったひとつ。お前に勉強をさせないこと。そのために、四天王の中で誰よりも尽くしてきたんだ。(ぐっと拳をにぎりしめている)」','BOT「夜中におもしろい動画を流したのも、宿題のページをこっそり白紙にしたのも、ぜんぶオレだ。努力の方向は、まちがってるけどな。(少し胸を張った)」','BOT「だが勉強は、オレの弾幕をかわしながら解いてもらうぞ。30問正解すれば、お前の勝ちだ。ミスれば弾は速くなる。(四角い戦場が、すっと現れた)」','BOT「赤い弾に当たれば命が減る。残機は3つ。……さあ、勉強してみろ! できるものならな!(カチカチと全身から機械音が鳴りひびいた)」'];
-const BOT_WIN=['BOT「エラー……エラー……。オレの弾幕が、勉強に負けた……? 計算が、合わない……。(ガクンとひざをつき、ピピピと火花を散らした)」','BOT「……ふっ、やるじゃないか。勉強をさせないために尽くしてきたオレが、まさか勉強に教えられるとはな。19番の城下町へ行け。(静かに、目の光が消えた)」'];
-const BOT_LOSE=['BOT「勝利を確認。やはり、オレの弾幕は勉強より強い! さあ、今日はもう勉強なんてやめて、遊ぼうじゃないか。(ふふんと機械の胸を張った)」','BOT「再挑戦を受け付ける。何度でも、オレは尽くし続ける。勉強をさせないためにな!(ピコピコと、頭のランプが楽しそうに点滅している)」'];
+const BOT_IN=[];
+const BOT_WIN=[];
+const BOT_LOSE=[];
 function botBeep(){try{_ac=_ac||new(window.AudioContext||window.webkitAudioContext)();const a=_ac,t=a.currentTime;for(let i=0;i<3;i++){const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=700+i*250;g.gain.setValueAtTime(.06,t+i*.09);g.gain.exponentialRampToValueAtTime(.0001,t+i*.09+.08);o.connect(g);g.connect(a.destination);o.start(t+i*.09);o.stop(t+i*.09+.09)}}catch(e){}}
 async function admAutoWin(e){const st=e.star||2,ST0=STAR[st],gain=ST0.coin,xp=ST0.xp;let ok=false;if(sb&&user){try{const{data,error}=await sb.rpc('finish_battle',{result:'win',xp,lv:levelOf(S.exp+xp),gain});if(!error&&data&&data[0]){S.coin=data[0].coin;S.exp=data[0].exp;ok=true}}catch(x){}}if(!ok){S.coin+=gain;S.exp+=xp}if(!isDef(e.id)){S.defeated.push(e.id);giveKey(e)}await persist(true);hud();toast(`🛠 管理者: ${e.n} を倒した! 💰+${gain} ⭐+${xp}`);return 'win'}
 /* --- BOT戦: 弾幕を避けながら問題を解く(30問正解で勝ち) --- */
@@ -1465,18 +1435,18 @@ function petDesc(i){const f=PET_FX[i];if(!f)return'';return {hpup:`たたかい�
 /* --- 装備(武器の村で買う・変える。最大3つ、同じ装備は重複しない) --- */
 const ATKN=['木のこて','皮のグローブ','銅のうでわ','鉄の腕輪','銀の指輪','金のうでわ','ミスリルの篭手','魔法の指輪','竜のうろこ手甲','勇者の篭手'],HPN=['布のマント','皮の鎧','銅の胸当て','鉄の鎧','銀の鎧','金の鎧','ミスリルの鎧','魔法のローブ','竜のうろこ鎧','勇者の鎧'];
 const EQ=Array.from({length:20},(_,i)=>i%2==0?{n:ATKN[i/2],ic:'🧤',atk:50*(i/2+1),p:25000*(i+1)}:{n:HPN[(i-1)/2],ic:'🛡',hp:200*((i-1)/2+1),p:25000*(i+1)});
-const eqHp=()=>(S.eq||[]).reduce((a,k)=>a+((EQ[k]&&EQ[k].hp)||0),0),eqAtk=()=>(S.eq||[]).reduce((a,k)=>a+((EQ[k]&&EQ[k].atk)||0),0);
+const eqHp=()=>(S.eq||[]).slice(0,1).reduce((a,k)=>a+((EQ[k]&&EQ[k].hp)||0),0),eqAtk=()=>(S.eq||[]).slice(0,1).reduce((a,k)=>a+((EQ[k]&&EQ[k].atk)||0),0);
 const eqEff=k=>EQ[k].atk?`攻撃 +${EQ[k].atk}`:`体力 +${EQ[k].hp}`;
-function eqText(){const eq=S.eq||[];return eq.length?'装備中: '+eq.map(k=>EQ[k].ic+EQ[k].n).join(' / ')+`(攻撃+${eqAtk()} 体力+${eqHp()})`:'装備はまだありません(武器の村の家で買えます)'}
+function eqText(){const eq=(S.eq||[]).slice(0,1);return eq.length?'装備中: '+eq.map(k=>EQ[k].ic+EQ[k].n).join(' / ')+`(攻撃+${eqAtk()} 体力+${eqHp()})`:'装備はまだありません(武器の村の家で買えます)'}
 function eqGrid(g){const eo=S.eqo||[],eq=S.eq||[],ex=document.createElement('div');ex.style.cssText='grid-column:1/-1;text-align:left;font-size:12px';
- ex.innerHTML=`<div class="sm" style="background:#fff3c4;border:2px solid #e8a800;border-radius:10px;padding:8px">🛡 <b>装備は 武器の村 の家で 買う(解放する)と、ここで「装着」できるよ。</b><br>解放した装備をタップ → 装着 / もう一度タップ → はずす。装備は3つまで。同じ装備は重複しません。<br><b>${eqText()}</b></div>`;g.appendChild(ex);
+ ex.innerHTML=`<div class="sm" style="background:#fff3c4;border:2px solid #e8a800;border-radius:10px;padding:8px">🛡 <b>装備は 武器の村 の家で 買う(解放する)と、ここで「装着」できるよ。</b><br>解放した装備をタップ → 装着 / もう一度タップ → はずす。装備は1つまで(新しく装着すると、前のものははずれます)。<br><b>${eqText()}</b></div>`;g.appendChild(ex);
  EQ.forEach((q,k)=>{const has=eo.includes(k),on=eq.includes(k),b=document.createElement('button');b.style.cssText='padding:6px 2px;line-height:1.2;position:relative;border-color:'+(on?'#e8a800':has?'#4a8':'#bbb');if(on)b.className='on';
   b.innerHTML=`<div style="font-size:32px;${has?'':'filter:brightness(0) opacity(.35)'}">${q.ic}</div><small>${has?esc(q.n):'🔒'}</small><br><small style="color:#a60">${eqEff(k)}</small>${on?'<span style="position:absolute;right:2px;top:2px;background:#e8a800;color:#fff;font-size:10px;border-radius:6px;padding:0 4px">装着中</span>':''}`;
   b.onclick=has?()=>eqWear(k):()=>toast('武器の村の家で買えるよ('+q.p.toLocaleString()+'コイン)');g.appendChild(b)})}
-function eqWear(k){const eq=S.eq=S.eq||[],i=eq.indexOf(k);if(i>=0){eq.splice(i,1);toast(EQ[k].n+' をはずしました')}else{if(eq.length>=3)return toast('装備は3つまで。先に1つはずしてね');eq.push(k);toast(EQ[k].n+' を装着しました ('+eqEff(k)+')')}persist();openAvatar(avFrom)}
-function equipBody(si){const eq=S.eq||[],eo=S.eqo||[];return `<div class="c co"><small>所持コイン</small><b id="czc">💰 ${czfm(S.coin)}</b></div><div class="sm">🛡 装備(${eq.length}/3)<br>${eq.length?eq.map(k=>EQ[k].ic+EQ[k].n+'('+eqEff(k)+')').join(' / '):'なし'}<br>※ コスチュームの「装備」タブで確認できます。同じ装備は重複しません。</div>`+EQ.map((q,k)=>{const has=eo.includes(k),on=eq.includes(k);return `<div class="li"><b>${q.ic} ${q.n}<br><small>${eqEff(k)}</small></b>${has?`<button onclick="eqToggle(${k},${si})">${on?'はずす':'そうび'}</button>`:`<button onclick="eqBuy(${k},${si})">${czfm(q.p)}💰</button>`}</div>`}).join('')+`<button style="width:100%;margin-top:6px" onclick="$('mbody').innerHTML=wShopBody(WSH[${si}])">← 道具にもどる</button>`}
+function eqWear(k){const eq=S.eq=S.eq||[],i=eq.indexOf(k);if(i>=0){eq.splice(i,1);toast(EQ[k].n+' をはずしました')}else{const old=eq.length?EQ[eq[0]].n:'';eq.length=0;eq.push(k);toast(EQ[k].n+' を装着しました ('+eqEff(k)+')'+(old?'('+old+'は はずれました)':''))}persist();openAvatar(avFrom)}
+function equipBody(si){const eq=S.eq||[],eo=S.eqo||[];return `<div class="c co"><small>所持コイン</small><b id="czc">💰 ${czfm(S.coin)}</b></div><div class="sm">🛡 装備(${Math.min(1,eq.length)}/1)<br>${eq.length?eq.map(k=>EQ[k].ic+EQ[k].n+'('+eqEff(k)+')').join(' / '):'なし'}<br>※ 装備は1つまで。コスチュームの「装備」タブでも装着・確認できます。</div>`+EQ.map((q,k)=>{const has=eo.includes(k),on=eq.includes(k);return `<div class="li"><b>${q.ic} ${q.n}<br><small>${eqEff(k)}</small></b>${has?`<button onclick="eqToggle(${k},${si})">${on?'はずす':'そうび'}</button>`:`<button onclick="eqBuy(${k},${si})">${czfm(q.p)}💰</button>`}</div>`}).join('')+`<button style="width:100%;margin-top:6px" onclick="$('mbody').innerHTML=wShopBody(WSH[${si}])">← 道具にもどる</button>`}
 async function eqBuy(k,si){if(WBUSY)return;WBUSY=true;try{const q=EQ[k];if(!await cCoin(-q.p))return;(S.eqo=S.eqo||[]).push(k);await persist(true);SE.buy();toast(q.n+' を買いました');$('mbody').innerHTML=equipBody(si)}finally{WBUSY=false}}
-function eqToggle(k,si){const eq=S.eq=S.eq||[],i=eq.indexOf(k);if(i>=0)eq.splice(i,1);else{if(eq.length>=3)return toast('装備は3つまで。先に1つはずしてね');eq.push(k)}persist();SE.click&&SE.click();$('mbody').innerHTML=equipBody(si)}
+function eqToggle(k,si){const eq=S.eq=S.eq||[],i=eq.indexOf(k);if(i>=0)eq.splice(i,1);else{eq.length=0;eq.push(k)}persist();SE.click&&SE.click();$('mbody').innerHTML=equipBody(si)}
 async function loadAllPool(sj){const ps=await Promise.all([1,2,3,4,5,6,7].map(k=>loadPool(k,sj))),seen=new Set(),all=[];ps.forEach((p,pi)=>(p.all||[]).forEach(q=>{if(!seen.has(q.id)){seen.add(q.id);if(!q._st){const n=parseInt(q.id);q._st=(n>=1&&n<=7)?n:pi+1}all.push(q)}}));return{all,borrowed:false,n:all.length,from:[]}}
 function timingBar(boss){return new Promise(res=>{const rc=.12+Math.random()*.76,per=boss?650:900,seg=(c,w,col)=>`<div style="position:absolute;top:0;bottom:0;left:${(c-w)*100}%;width:${w*200}%;background:${col}"></div>`;
  const ov=document.createElement('div');ov.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:9500;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:12px;touch-action:manipulation';
@@ -1499,12 +1469,12 @@ function dragonEntrance(){return new Promise(res=>{const d=document.createElemen
  at(3700,()=>{d.firstChild&&(d.style.animation='dgSk .5s 2');SE.hit&&SE.hit();tx('🐉 禁忌の竜が 天から 舞い戻った!')});
  at(5400,()=>tx('<span style="color:#e8a0ff;font-size:24px">ニギニギコハクンチョス</span><br>降臨!'));
  at(7200,end)})}
-async function afterFight(e,r){const o=outL(e,r);await dlg(Array.isArray(o)?o:[o],e.n,e.v);
+async function afterFight(e,r){const o=outL(e,r),A0=(Array.isArray(o)?o:[o]).filter(Boolean);if(A0.length)await dlg(A0,e.n,e.v);
  if(r=='win'&&cur=='coin')await coinRoulette();
  if(e.boss&&r=='win'){const K=keyArr(),kk=e.zai?'k20':e.bot?'k19':e.kohaku?'k18':e.poyo?'k17':'k16';if(!K.includes(kk)){K.push(kk);await persist(true)}
-  await dlg(e.zai?['🗝 20番「魔王城」へ進む権利を 手に入れた! 全体マップの20番から 行けるよ。']:e.bot?['🗝 19番「城下町」へ進む権利を 手に入れた! 全体マップの19番から 行けるよ。']:e.kohaku?['🗝 18番「魔王の別荘街」へ進む権利を 手に入れた! 全体マップの18番から 行けるよ。']:e.poyo?['🗝 17番「禁忌の村」へ進む権利を 手に入れた! 全体マップの17番から 行けるよ。']:['あかり「ま、まあ約束だから……通してあげる。16番の村は、魔王軍にこわされた村だよ。気をつけてね。(ぼそぼそと、小さな声でつぶやいた)」','🗝 16番「滅びた村」へ進む権利を 手に入れた! 全体マップの16番から 行けるよ。'],e.n,e.v)}
+  await dlg(e.zai?['🗝 20番「魔王城」へ進む権利を 手に入れた! 全体マップの20番から 行けるよ。']:e.bot?['🗝 19番「城下町」へ進む権利を 手に入れた! 全体マップの19番から 行けるよ。']:e.kohaku?['🗝 18番「魔王の別荘街」へ進む権利を 手に入れた! 全体マップの18番から 行けるよ。']:e.poyo?['🗝 17番「禁忌の村」へ進む権利を 手に入れた! 全体マップの17番から 行けるよ。']:['🗝 16番「滅びた村」へ進む権利を 手に入れた! 全体マップの16番から 行けるよ。'],e.n,e.v)}
  if(r=='win'&&cur=='town2'&&!e.zai&&bossOpen()&&!isDef('town2:r100'))await dlg(['……フォッフォッフォッ。(城下町の奥から、不気味な笑い声が響いてきた)','黒幕の長老「ざいがす」が 姿を現した!']);
- if(r=='win'&&cur=='villa'&&!e.bot&&bossOpen()&&!isDef('villa:r40'))await dlg(['……ピピッ。侵入者データを更新。','別荘の奥で、四天王最強の「BOT」が 起動した!(赤い光が、遠くの屋敷から ちらちらと見える)']);
+ if(r=='win'&&cur=='villa'&&!e.bot&&bossOpen()&&!isDef('villa:r40'))await dlg(['別荘の奥で、四天王最強の「BOT」が 起動した!(赤い光が、遠くの屋敷から ちらちらと見える)']);
  if(r=='win'&&cur=='taboo'&&!e.kohaku&&bossOpen()){const be=G.npcs.find(n=>n.e.kohaku);if(be&&!isDef(be.e.id)){const f=[[0,-1],[1,0],[-1,0],[0,1]].map(([a,b])=>[px+a,py+b]).find(([x,y])=>{const c=(G.M[y]||[])[x];return c&&!'THWdKBAECSXPY'.includes(c)&&!G.npcs.some(n=>n.x==x&&n.y==y)});if(f){be.x=f[0];be.y=f[1]}draw();await roadFight(be.e)}}}
 function demonFx(a){const p=.5+.5*Math.sin(bob*.6),c={ruin:['rgba(30,24,34,.30)','rgba(10,6,14,'],taboo:['rgba(40,10,70,.30)','rgba(8,0,20,'],villa:['rgba(90,10,10,.28)','rgba(25,0,5,'],town2:['rgba(40,20,80,.26)','rgba(10,0,25,'],castle:['rgba(90,0,20,.34)','rgba(25,0,5,']}[a]||['rgba(70,0,25,.22)','rgba(20,0,10,'];cx.fillStyle=c[0];cx.fillRect(0,0,720,480);const g=cx.createRadialGradient(360,240,120,360,240,440);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,c[1]+(.55+.15*p)+')');cx.fillStyle=g;cx.fillRect(0,0,720,480)}
 /* --- 謎解きの街の敵: 動物30体(★4が10体・★5が20体)--- */
@@ -1725,7 +1695,7 @@ const introL=e=>e.zai?ZAI_IN:e.bot?BOT_IN:e.kohaku?KOH_IN:e.poyo?POYO_IN:e.boss?
 const outL=(e,w)=>e.zai?(w=='win'?ZAI_WIN:ZAI_LOSE):e.bot?(w=='win'?BOT_WIN:BOT_LOSE):e.kohaku?(w=='win'?KOH_WIN:KOH_LOSE):e.poyo?(w=='win'?POYO_WIN:POYO_LOSE):e.boss?(w=='win'?BOSS_WIN:BOSS_LOSE):e.id=='town:h0'?(w=='win'?'長老「見事じゃ……!これが勉強の力か。」':'長老「まだまだじゃな。出直してまいれ。」'):e.cry?(w=='win'?`${e.n}「${e.cry}(まいった!)」`:`${e.n}「${e.cry}(まだまだ!)」`):(w=='win'?`${e.n}「いい勝負だった!また会おう。」`:`${e.n}「ふふ、まだ勉強が足りないな。」`);
 async function houseFight(e){const rm=isDef(e.id)&&AREAS[cur].rematch;if(isDef(e.id)&&!rm)return dlg([`${e.n}「もう勝負はついた。町を探索してみるがよい。」`],e.n,e.v);
  await dlg(rm?[`${e.n}「また来たな!もう一度 ${e.s}の問題で勝負だ!」`]:introL(e),e.n,e.v);const r=await battle(e);if(r=='none')return;await afterFight(e,r)}
-async function roadFight(e){const rm=isDef(e.id);SE.hit();if(e.kohaku&&!e._ent){e._ent=1;await dragonEntrance()}await dlg([rm?`${e.n} が 再戦を挑んできた!`:`道端で ${e.n} が 待ちかまえていた!`],'',0);await dlg(rm?[`${e.n}「もう一度 ${e.s}の問題で勝負だ!」`]:introL(e),e.n,e.v);const r=await battle(e);if(r=='none')return;await afterFight(e,r)}
+async function roadFight(e){const rm=isDef(e.id);SE.hit();if(e.kohaku&&!e._ent){e._ent=1;await dragonEntrance()}await dlg([rm?`${e.n} が 再戦を挑んできた!`:`道端で ${e.n} が 待ちかまえていた!`],'',0);{const L0=e.boss?[]:rm?[`${e.n}「もう一度 ${e.s}の問題で勝負だ!」`]:introL(e);if(L0.length)await dlg(L0,e.n,e.v)}const r=await battle(e);if(r=='none')return;await afterFight(e,r)}
 /* ===== バトル ===== */
 const anim=(id,c,ms)=>{const e=$(id);e.classList.remove(c);void e.offsetWidth;e.classList.add(c);return sleep(ms).then(()=>e.classList.remove(c))};
 function flo(id,txt,color){const e=$(id),f=document.createElement('div');f.className='f';f.textContent=txt;if(color)f.style.color=color;f.style.left=e.offsetLeft+e.offsetWidth/5+'px';f.style.top=e.offsetTop+'px';$('field').appendChild(f);setTimeout(()=>f.remove(),950)}
@@ -1734,11 +1704,11 @@ function choose(q){return new Promise(res=>{pend=res;$('ch').innerHTML='';shuf([
  b.onclick=()=>{pend=null;[...$('ch').children].forEach(x=>{x.disabled=true;if(x.textContent===q.a)x.classList.add('ok')});if(v!==q.a)b.classList.add('ng');setTimeout(()=>res(v===q.a),500)};$('ch').appendChild(b)})})}
 function drawEnemy(e){const c=$('esp').getContext('2d');c.clearRect(0,0,64,64);if(typeof e.sp=='number'){c.imageSmoothingEnabled=false;c.drawImage(EIMG,e.sp*64,0,64,64,0,0,64,64)}else{c.font='50px serif';c.textAlign='center';c.fillText(e.sp,32,52)}}
 let curQ=null;
-async function battle(e){await ready;if(ADX.on&&ADX.win)return await admAutoWin(e);if(e.bot)return await botBattle(e);if(e.zai)return await zaiBattle(e);const star0=e.star||2,cap=Math.min(7,Math.max(1,S.cap||7)),qs0=Math.min(star0,cap),over=star0-qs0,MM=((e.poyo||e.kohaku)?2000:2000-200*over)+eqHp()+petHp(),ME=e.poyo?10000:e.kohaku?20000:2000+200*over;const allP=!!(e.kohaku||isDk(cur)),pool=allP?await loadAllPool(e.s):await loadPool(qs0,e.s);
+async function battle(e){await ready;if(ADX.on&&ADX.win)return await admAutoWin(e);if(e.bot)return await botBattle(e);const star0=e.star||2,cap=Math.min(7,Math.max(1,S.cap||7)),qs0=Math.min(star0,cap),over=star0-qs0,MM=(e.zai?4000:(e.poyo||e.kohaku)?2000:2000-200*over)+eqHp()+petHp(),ME=e.poyo?10000:(e.kohaku||e.zai)?20000:2000+200*over;const allP=!!(e.kohaku||e.zai||isDk(cur)),pool=allP?await loadAllPool(e.s):await loadPool(qs0,e.s);
  if(!pool.all.length){await dlg([`★${qs0}の${e.s}の問題が まだありません。`,`q_star${qs0}.js の「${e.s}」に問題を追加してください。(⚙→📚問題の数 で確認できます)`]);return 'none'}
  show('battle');let me=MM,en=ME,boost=false,uh=false,ua=false,can=false,surr=false;const fx=wfx(),ctx={};wClose();const star=e.star||2,ST=STAR[star];
  drawEnemy(e);$('field').style.filter=star>=8?'hue-rotate(250deg) saturate(1.5) brightness(.7)':'';spr($('msp'),AIMG,0,256*S.av);['esp','msp'].forEach(i=>$(i).classList.remove('ko'));
- $('en').innerHTML=`${esc(e.n)} <span style="background:${SUBJC[e.s]};color:#fff;border-radius:8px;padding:0 6px;font-size:.85em">${e.s}</span><br><span style="color:${star>=8?'#c026ff':'#e8a800'};font-weight:bold;${star>=8?'text-shadow:0 0 8px #f0f,0 0 3px #000':''}">${'★'.repeat(star)}</span> <small>${ST.lab}</small>${star>=8?'<br><small style="color:#c4f">☠ 魔の力で 体力が さらに調整される</small>':''}${e.poyo?'<br><small style="color:#fc6">🎡 10000ダメージで倒せる! 正解→攻撃ルーレット(1〜10倍) / 不正解→ぽよの反撃ルーレット(1〜3倍)</small>':''}${e.kohaku?'<br><small style="color:#fc6">🐉 20000ダメージで倒せる! 出題は全難易度 / 正解→タイミングバー(紫3000・赤1000・青500・他200)</small>':''}${over&&star<8?`<br><small style="color:#d33">⚠ 上限★${cap}:出題は★${qs0} / 自分HP−${200*over}・敵HP+${200*over}</small>`:''}`;$('mn').textContent=`${S.name} ${t('lv')}.${lvl()}`;$('bst').textContent='';
+ $('en').innerHTML=`${esc(e.n)} <span style="background:${SUBJC[e.s]};color:#fff;border-radius:8px;padding:0 6px;font-size:.85em">${e.s}</span><br><span style="color:${star>=8?'#c026ff':'#e8a800'};font-weight:bold;${star>=8?'text-shadow:0 0 8px #f0f,0 0 3px #000':''}">${'★'.repeat(star)}</span> <small>${ST.lab}</small>${star>=8?'<br><small style="color:#c4f">☠ 魔の力で 体力が さらに調整される</small>':''}${e.poyo?'<br><small style="color:#fc6">🎡 10000ダメージで倒せる! 正解→攻撃ルーレット(1〜10倍) / 不正解→ぽよの反撃ルーレット(1〜3倍)</small>':''}${e.kohaku?'<br><small style="color:#fc6">🐉 20000ダメージで倒せる! 出題は全難易度 / 正解→タイミングバー(紫3000・赤1000・青500・他200)</small>':''}${e.zai?'<br><small style="color:#fc6">🧙 20000ダメージで倒せる! 画面に出る問題が 1→2→3→4問と増えていく・制限時間は各20秒</small>':''}${over&&star<8?`<br><small style="color:#d33">⚠ 上限★${cap}:出題は★${qs0} / 自分HP−${200*over}・敵HP+${200*over}</small>`:''}`;$('mn').textContent=`${S.name} ${t('lv')}.${lvl()}`;$('bst').textContent='';
  $('q').style.display=$('ch').style.display=$('items').style.display=$('fig').style.display='';
  const bar=(id,h,tid,mx)=>{const b=$(id);b.style.width=Math.max(h,0)/mx*100+'%';b.style.background=h>mx/2?'#3c6':h>mx/5?'#ec3':'#e44';$(tid).textContent=Math.max(h,0)+' / '+mx};
  const upd=()=>{bar('eh',en,'et',ME);bar('mh',me,'mt',MM)};upd();
@@ -1749,7 +1719,28 @@ async function battle(e){await ready;if(ADX.on&&ADX.win)return await admAutoWin(
  ctx.can=()=>can;ctx.ri=ri;ctx.res=v=>{if(pend){const p=pend;pend=null;[...$('ch').children].forEach(x=>x.disabled=true);p(v)}};ctx.heal=n=>{me=Math.min(MM,me+n);flo('msp','+'+n,'#1a9a5a');SE.heal();upd()};ctx.feather=()=>{const q=curQ;shuf([...$('ch').children].filter(x=>x.textContent!==q.a&&!x.disabled)).slice(0,2).forEach(x=>{x.disabled=true;x.style.visibility='hidden'})};$('ib').onclick=()=>{if(!$('ib').disabled)wPanel(fx,ctx)};
   $('q').textContent='問題を読み込み中…';$('ch').innerHTML='';
  const qs=e.kohaku?(()=>{const a=[];for(let k=0;k<4;k++)a.push(...shuf(pool.all));return a.slice(0,80)})():shuf(pool.all).slice(0,e.poyo?12:10);if(pool.borrowed)toast(`★${qs0}の${e.s}は ${pool.n}問しかないため、★${pool.from.join('・')}の問題で補います`);
- for(let i=0;i<qs.length&&me>0&&en>0;i++){const q=qs[i];curQ=q;zkAdd(q.id);$('ex').innerHTML='';$('fig').innerHTML=figHTML(q);$('q').textContent=`第${i+1}問${e.kohaku?'':' / '+qs.length}\n${q.q}`;
+
+ if(e.zai){let scr=0;const sz=n=>n<3?1:n<8?2:n<10?3:4,LIM=20;
+  const multiQ=list=>new Promise(res=>{pend=()=>{clearInterval(tm);res(null)};const out=Array(list.length).fill(undefined),ch=$('ch');let left=LIM,dn=0;ch.innerHTML='';
+   const fin=to=>{clearInterval(tm);pend=null;list.forEach((q,j)=>{if(out[j]===undefined)out[j]=to?'t':false});[...ch.querySelectorAll('button')].forEach(x=>x.disabled=true);if(to)[...ch.querySelectorAll('[data-a]')].forEach(x=>{if(x.textContent===x.dataset.a)x.classList.add('ok')});setTimeout(()=>res(out),to?600:500)};
+   list.forEach((q,j)=>{const blk=document.createElement('div');blk.style.cssText='grid-column:1/-1;border:2px solid #8aa;border-radius:10px;padding:6px;background:rgba(255,255,255,.55)';let fg='';try{fg=figHTML(q)||''}catch(x){}
+    blk.innerHTML=`<div style="font-weight:bold;white-space:pre-wrap;margin-bottom:4px">問${j+1}. ${esc(q.q)}${fg}</div>`;const g=document.createElement('div');g.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:6px';
+    shuf([q.a,...shuf(q.w).slice(0,3)]).forEach(v=>{const b=document.createElement('button');b.textContent=v;b.dataset.a=q.a;b.style.padding='.6em .3em';b.onclick=()=>{if(out[j]!==undefined)return;out[j]=v===q.a;[...g.children].forEach(x=>{x.disabled=true;if(x.textContent===q.a)x.classList.add('ok')});if(v!==q.a)b.classList.add('ng');dn++;if(dn>=list.length)fin(false)};g.appendChild(b)});blk.appendChild(g);ch.appendChild(blk)});
+   const tm=setInterval(()=>{left-=.1;const tb=$('ztb2'),tt=$('zqt');if(tb)tb.style.width=Math.max(0,left/LIM*100)+'%';if(tt)tt.textContent=Math.max(0,Math.ceil(left));if(left<=0)fin(true)},100)});
+  while(me>0&&en>0&&!surr){const n=sz(scr),qq=shuf(pool.all).slice(0,n);curQ=qq[0];qq.forEach(x=>zkAdd(x.id));$('ex').innerHTML='';
+   $('fig').innerHTML='<div style="background:#ddd;height:10px;border-radius:5px"><div id="ztb2" style="height:10px;border-radius:5px;background:#fc3;width:100%"></div></div>';
+   $('q').innerHTML=`第${scr+1}画面 ・ 同時に <b>${n}問</b> ・ 制限時間 <b id="zqt">${LIM}</b>秒`;
+   can=true;ri();const rs=await multiQ(qq);can=false;ri();wClose();if(surr||rs===null)break;
+   let good=0,bad=0,to=0,m='',sm='';rs.forEach((v,j)=>{S.hist.push({k:(parseInt(qq[j].id)||7)+'|'+e.s,id:qq[j].id,ok:v===true,t:Date.now()});if(v===true)good++;else{bad++;if(v==='t')to++}});
+   if(good){SE.ok();let dmg=(700+eqAtk()+(boost?400:0))*good,pm='';const pf=PFX();if(pf&&(pf.t=='dbl'||pf.t=='twice')&&Math.random()<1/pf.n){dmg*=2;pm=` 🐾${PETS[S.pet].n}の力で ダメージ2倍!`}boost=false;$('bst').textContent='';await anim('msp','atkP',320);SE.hit();anim('esp','hit',500);flo('esp','-'+dmg);en-=dmg;upd();m+=`⭕ ${good}問 正解! ${esc(e.n)}に ${dmg} ダメージ!${pm}`}
+   if(bad){SE.ng();await anim('esp','atkE',320);let dm=400*bad;if(fx.shield>0){fx.shield--;dm=0;sm='🛡 シールドで ダメージを防いだ!'}else if(fx.mirror>0){fx.mirror--;dm=0;en-=400;flo('esp','-400');sm='🪞 ミラーではね返した! 敵に400ダメージ!'}else{if(fx.half>0){fx.half--;dm=dm/2;sm='🛡 木の盾で ダメージ半分!'}dm=Math.max(0,dm-fx.flag)}
+    SE.hit();anim('msp','hit',500);if(dm>0){flo('msp','-'+dm);$('field').classList.remove('red');void $('field').offsetWidth;$('field').classList.add('red')}me-=dm;upd();m+=(m?'<br>':'')+`${to?'⌛ 時間切れ ':''}❌ ${bad}問 まちがい… はんげきをうけた! じぶんに ${dm} ダメージ!${sm?'<br>'+sm:''}`}
+   {const pf=PFX();if(pf&&me>0&&en>0&&Math.random()<1/pf.n){if(pf.t=='heal'&&me<MM){me=Math.min(MM,me+pf.v);flo('msp','+'+pf.v,'#1a9a5a');SE.heal();upd();m+=`<br>🐾 ${PETS[S.pet].n}の力で 体力が +${pf.v} 回復!`}else if(pf.t=='win'){en=0;upd();m+=`<br>🐾 ${PETS[S.pet].n}の奇跡! 一瞬で勝利!`}}}
+   if(en<=0)$('esp').classList.add('ko');if(me<=0)$('msp').classList.add('ko');
+   await sleep(500);
+   $('ex').innerHTML=`<div class="res ${bad?'r':'g'}">${m}</div>`+qq.map((x,j)=>rs[j]===true?'':`<div class="exp">問${j+1}の答え: <b>${esc(x.a)}</b><br>${eh(x.e)}</div>`).join('')+`<button id="nx">${t('next')} ▶</button>`;
+   await new Promise(r=>$('nx').onclick=r);scr++}}
+ for(let i=0;!e.zai&&i<qs.length&&me>0&&en>0;i++){const q=qs[i];curQ=q;zkAdd(q.id);$('ex').innerHTML='';$('fig').innerHTML=figHTML(q);$('q').textContent=`第${i+1}問${e.kohaku?'':' / '+qs.length}\n${q.q}`;
   can=true;ri();let ok=await choose(q);if(ok===false&&fx.retry>0&&!surr){fx.retry--;toast('🗝 やり直しの鍵! もう一度えらぼう');ok=await choose(q)}const via=ok==='item',skp=ok==='skip';if(via||skp)ok=!!via;can=false;ri();wClose();if(surr)break;if(!via&&!skp)S.hist.push({k:(parseInt(q.id)||star)+'|'+e.s,id:q.id,ok,t:Date.now()});let m,pmsg='';
   if(skp){m='⏭ スキップ! この問題は なかったことになった…'}else if(ok){SE.ok();let dmg=((e.poyo||cur!='taboo')?400:await tbDmg(e))+eqAtk()+(boost?400:0)+fx.atkNext+(fx.atkTurns>0?fx.atkTurnB:0)+fx.atkAll;if(e.poyo)dmg*=await wheelPick(10,'攻撃ルーレット','出た数だけ ダメージが 何倍にもなる!(10000ダメージで勝ち)');{const pf=PFX();if(pf&&(pf.t=='dbl'||pf.t=='twice')&&Math.random()<1/pf.n){dmg*=2;pmsg=pf.t=='dbl'?` 🐾${PETS[S.pet].n}の力で 攻撃2倍!`:` 🐾${PETS[S.pet].n}の 2回攻撃!`}}fx.atkNext=0;if(fx.atkTurns>0)fx.atkTurns--;await anim('msp','atkP',320);SE.hit();anim('esp','hit',500);flo('esp','-'+dmg);en-=dmg;upd();m=`${via?'✨ 道具の力で正解!':'⭕ 正解!'}こうげき命中!${esc(e.n)}に ${dmg} ダメージ!${pmsg}`}
   else{SE.ng();await anim('esp','atkE',320);let dm=400*(e.poyo?await wheelPick(3,'ぽよの反撃ルーレット','出た数だけ ぽよの攻撃が 何倍にもなる…'):1)+(allP?200*Math.max(0,(q._st||0)-cap):0),sm='';if(fx.shield>0){fx.shield--;dm=0;sm='🛡 シールドで ダメージを防いだ!'}else if(fx.mirror>0){fx.mirror--;dm=0;en-=400;flo('esp','-400');sm='🪞 ミラーではね返した! 敵に400ダメージ!'}else{if(fx.half>0){fx.half--;dm=dm/2;sm='🛡 木の盾で ダメージ半分!'}dm=Math.max(0,dm-fx.flag)}SE.hit();anim('msp','hit',500);if(dm>0){flo('msp','-'+dm);$('field').classList.remove('red');void $('field').offsetWidth;$('field').classList.add('red')}me-=dm;upd();m=dm>0?`❌ 不正解… はんげきをうけた!じぶんに ${dm} ダメージ!${sm?'<br>'+sm:''}`:`❌ 不正解… ${sm||'ダメージなし'}`}
@@ -1759,7 +1750,7 @@ async function battle(e){await ready;if(ADX.on&&ADX.win)return await admAutoWin(
   await sleep(500);
   $('ex').innerHTML=`<div class="res ${ok?'g':'r'}">${m}</div><div class="exp">💡 ${t('expl')}<br>${ok?'':'答え: <b>'+esc(q.a)+'</b><br>'}${eh(q.e)}</div><button id="nx">${t('next')} ▶</button>`;
   await new Promise(r=>$('nx').onclick=r);}
- wClose();const r=surr?'lose':(e.poyo||e.kohaku)?(en<=0?'win':'lose'):me>en?'win':me<en?'lose':'draw',gain=r=='win'?ST.coin:0,xp=r=='win'?ST.xp:0,L0=lvl();
+ wClose();const r=surr?'lose':(e.poyo||e.kohaku||e.zai)?(en<=0?'win':'lose'):me>en?'win':me<en?'lose':'draw',gain=r=='win'?ST.coin:0,xp=r=='win'?ST.xp:0,L0=lvl();
  let okSv=false;
  if(sb&&user){const{data,error}=await sb.rpc('finish_battle',{result:r,xp,lv:levelOf(S.exp+xp),gain});if(!error&&data&&data[0]){S.coin=data[0].coin;S.exp=data[0].exp;okSv=true}else showSaveErr(error&&error.message)}
  if(!okSv){S.coin+=gain;S.exp+=xp;if(sb&&user)S.pend=(S.pend||[]).concat({result:r,xp,gain})}
