@@ -1708,7 +1708,7 @@ async function battle(e){await ready;if(ADX.on&&ADX.win)return await admAutoWin(
  if(!pool.all.length){await dlg([`★${qs0}の${e.s}の問題が まだありません。`,`q_star${qs0}.js の「${e.s}」に問題を追加してください。(⚙→📚問題の数 で確認できます)`]);return 'none'}
  show('battle');let me=MM,en=ME,boost=false,uh=false,ua=false,can=false,surr=false;const fx=wfx(),ctx={};wClose();const star=e.star||2,ST=STAR[star];
  drawEnemy(e);$('field').style.filter=star>=8?'hue-rotate(250deg) saturate(1.5) brightness(.7)':'';spr($('msp'),AIMG,0,256*S.av);['esp','msp'].forEach(i=>$(i).classList.remove('ko'));
- $('en').innerHTML=`${esc(e.n)} <span style="background:${SUBJC[e.s]};color:#fff;border-radius:8px;padding:0 6px;font-size:.85em">${e.s}</span><br><span style="color:${star>=8?'#c026ff':'#e8a800'};font-weight:bold;${star>=8?'text-shadow:0 0 8px #f0f,0 0 3px #000':''}">${'★'.repeat(star)}</span> <small>${ST.lab}</small>${star>=8?'<br><small style="color:#c4f">☠ 魔の力で 体力が さらに調整される</small>':''}${e.poyo?'<br><small style="color:#fc6">🎡 10000ダメージで倒せる! 正解→攻撃ルーレット(1〜10倍) / 不正解→ぽよの反撃ルーレット(1〜3倍)</small>':''}${e.kohaku?'<br><small style="color:#fc6">🐉 20000ダメージで倒せる! 出題は全難易度 / 正解→タイミングバー(紫3000・赤1000・青500・他200)</small>':''}${e.zai?'<br><small style="color:#fc6">🧙 20000ダメージで倒せる! 画面に出る問題が 1→2→3→4問と増えていく・制限時間は各20秒</small>':''}${over&&star<8?`<br><small style="color:#d33">⚠ 上限★${cap}:出題は★${qs0} / 自分HP−${200*over}・敵HP+${200*over}</small>`:''}`;$('mn').textContent=`${S.name} ${t('lv')}.${lvl()}`;$('bst').textContent='';
+ $('en').innerHTML=`${esc(e.n)} <span style="background:${SUBJC[e.s]};color:#fff;border-radius:8px;padding:0 6px;font-size:.85em">${e.s}</span><br><span style="color:${star>=8?'#c026ff':'#e8a800'};font-weight:bold;${star>=8?'text-shadow:0 0 8px #f0f,0 0 3px #000':''}">${'★'.repeat(star)}</span> <small>${ST.lab}</small>${star>=8?'<br><small style="color:#c4f">☠ 魔の力で 体力が さらに調整される</small>':''}${e.poyo?'<br><small style="color:#fc6">🎡 10000ダメージで倒せる! 正解→攻撃ルーレット(1〜10倍) / 不正解→ぽよの反撃ルーレット(1〜3倍)</small>':''}${e.kohaku?'<br><small style="color:#fc6">🐉 20000ダメージで倒せる! 出題は全難易度 / 正解→タイミングバー(紫3000・赤1000・青500・他200)</small>':''}${e.zai?'<br><small style="color:#fc6">🧙 20000ダメージで倒せる! 同時に出る問題が 1→2→3→4問と増える・正解するとすぐ次の問題に入れかわる・制限時間は問題ごとに20秒</small>':''}${over&&star<8?`<br><small style="color:#d33">⚠ 上限★${cap}:出題は★${qs0} / 自分HP−${200*over}・敵HP+${200*over}</small>`:''}`;$('mn').textContent=`${S.name} ${t('lv')}.${lvl()}`;$('bst').textContent='';
  $('q').style.display=$('ch').style.display=$('items').style.display=$('fig').style.display='';
  const bar=(id,h,tid,mx)=>{const b=$(id);b.style.width=Math.max(h,0)/mx*100+'%';b.style.background=h>mx/2?'#3c6':h>mx/5?'#ec3':'#e44';$(tid).textContent=Math.max(h,0)+' / '+mx};
  const upd=()=>{bar('eh',en,'et',ME);bar('mh',me,'mt',MM)};upd();
@@ -1720,26 +1720,34 @@ async function battle(e){await ready;if(ADX.on&&ADX.win)return await admAutoWin(
   $('q').textContent='問題を読み込み中…';$('ch').innerHTML='';
  const qs=e.kohaku?(()=>{const a=[];for(let k=0;k<4;k++)a.push(...shuf(pool.all));return a.slice(0,80)})():shuf(pool.all).slice(0,e.poyo?12:10);if(pool.borrowed)toast(`★${qs0}の${e.s}は ${pool.n}問しかないため、★${pool.from.join('・')}の問題で補います`);
 
- if(e.zai){let scr=0;const sz=n=>n<3?1:n<8?2:n<10?3:4,LIM=20;
-  const multiQ=list=>new Promise(res=>{pend=()=>{clearInterval(tm);res(null)};const out=Array(list.length).fill(undefined),ch=$('ch');let left=LIM,dn=0;ch.innerHTML='';
-   const fin=to=>{clearInterval(tm);pend=null;list.forEach((q,j)=>{if(out[j]===undefined)out[j]=to?'t':false});[...ch.querySelectorAll('button')].forEach(x=>x.disabled=true);if(to)[...ch.querySelectorAll('[data-a]')].forEach(x=>{if(x.textContent===x.dataset.a)x.classList.add('ok')});setTimeout(()=>res(out),to?600:500)};
-   list.forEach((q,j)=>{const blk=document.createElement('div');blk.style.cssText='grid-column:1/-1;border:2px solid #8aa;border-radius:10px;padding:6px;background:rgba(255,255,255,.55)';let fg='';try{fg=figHTML(q)||''}catch(x){}
-    blk.innerHTML=`<div style="font-weight:bold;white-space:pre-wrap;margin-bottom:4px">問${j+1}. ${esc(q.q)}${fg}</div>`;const g=document.createElement('div');g.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:6px';
-    shuf([q.a,...shuf(q.w).slice(0,3)]).forEach(v=>{const b=document.createElement('button');b.textContent=v;b.dataset.a=q.a;b.style.padding='.6em .3em';b.onclick=()=>{if(out[j]!==undefined)return;out[j]=v===q.a;[...g.children].forEach(x=>{x.disabled=true;if(x.textContent===q.a)x.classList.add('ok')});if(v!==q.a)b.classList.add('ng');dn++;if(dn>=list.length)fin(false)};g.appendChild(b)});blk.appendChild(g);ch.appendChild(blk)});
-   const tm=setInterval(()=>{left-=.1;const tb=$('ztb2'),tt=$('zqt');if(tb)tb.style.width=Math.max(0,left/LIM*100)+'%';if(tt)tt.textContent=Math.max(0,Math.ceil(left));if(left<=0)fin(true)},100)});
-  while(me>0&&en>0&&!surr){const n=sz(scr),qq=shuf(pool.all).slice(0,n);curQ=qq[0];qq.forEach(x=>zkAdd(x.id));$('ex').innerHTML='';
-   $('fig').innerHTML='<div style="background:#ddd;height:10px;border-radius:5px"><div id="ztb2" style="height:10px;border-radius:5px;background:#fc3;width:100%"></div></div>';
-   $('q').innerHTML=`第${scr+1}画面 ・ 同時に <b>${n}問</b> ・ 制限時間 <b id="zqt">${LIM}</b>秒`;
-   can=true;ri();const rs=await multiQ(qq);can=false;ri();wClose();if(surr||rs===null)break;
-   let good=0,bad=0,to=0,m='',sm='';rs.forEach((v,j)=>{S.hist.push({k:(parseInt(qq[j].id)||7)+'|'+e.s,id:qq[j].id,ok:v===true,t:Date.now()});if(v===true)good++;else{bad++;if(v==='t')to++}});
-   if(good){SE.ok();let dmg=(700+eqAtk()+(boost?400:0))*good,pm='';const pf=PFX();if(pf&&(pf.t=='dbl'||pf.t=='twice')&&Math.random()<1/pf.n){dmg*=2;pm=` 🐾${PETS[S.pet].n}の力で ダメージ2倍!`}boost=false;$('bst').textContent='';await anim('msp','atkP',320);SE.hit();anim('esp','hit',500);flo('esp','-'+dmg);en-=dmg;upd();m+=`⭕ ${good}問 正解! ${esc(e.n)}に ${dmg} ダメージ!${pm}`}
-   if(bad){SE.ng();await anim('esp','atkE',320);let dm=400*bad;if(fx.shield>0){fx.shield--;dm=0;sm='🛡 シールドで ダメージを防いだ!'}else if(fx.mirror>0){fx.mirror--;dm=0;en-=400;flo('esp','-400');sm='🪞 ミラーではね返した! 敵に400ダメージ!'}else{if(fx.half>0){fx.half--;dm=dm/2;sm='🛡 木の盾で ダメージ半分!'}dm=Math.max(0,dm-fx.flag)}
-    SE.hit();anim('msp','hit',500);if(dm>0){flo('msp','-'+dm);$('field').classList.remove('red');void $('field').offsetWidth;$('field').classList.add('red')}me-=dm;upd();m+=(m?'<br>':'')+`${to?'⌛ 時間切れ ':''}❌ ${bad}問 まちがい… はんげきをうけた! じぶんに ${dm} ダメージ!${sm?'<br>'+sm:''}`}
-   {const pf=PFX();if(pf&&me>0&&en>0&&Math.random()<1/pf.n){if(pf.t=='heal'&&me<MM){me=Math.min(MM,me+pf.v);flo('msp','+'+pf.v,'#1a9a5a');SE.heal();upd();m+=`<br>🐾 ${PETS[S.pet].n}の力で 体力が +${pf.v} 回復!`}else if(pf.t=='win'){en=0;upd();m+=`<br>🐾 ${PETS[S.pet].n}の奇跡! 一瞬で勝利!`}}}
-   if(en<=0)$('esp').classList.add('ko');if(me<=0)$('msp').classList.add('ko');
-   await sleep(500);
-   $('ex').innerHTML=`<div class="res ${bad?'r':'g'}">${m}</div>`+qq.map((x,j)=>rs[j]===true?'':`<div class="exp">問${j+1}の答え: <b>${esc(x.a)}</b><br>${eh(x.e)}</div>`).join('')+`<button id="nx">${t('next')} ▶</button>`;
-   await new Promise(r=>$('nx').onclick=r);scr++}}
+ if(e.zai){const LIM=20,sz=n=>n<3?1:n<8?2:n<10?3:4;let resolved=0,fin=false;
+  await new Promise(res=>{
+   const wrap=document.createElement('div');wrap.style.cssText='display:grid;gap:6px;width:min(96vw,560px);grid-column:1/-1;box-sizing:border-box';
+   wrap.innerHTML='<style>.zqq img,.zqq svg{max-width:100%;max-height:4.5em}</style>';
+   const ch=$('ch');ch.innerHTML='';ch.appendChild(wrap);$('ex').innerHTML='';$('fig').innerHTML='';$('q').style.fontSize='12px';$('q').textContent='🧙 問題ごとに20秒! 正解するとすぐ次の問題に入れかわる(同じ画面に出る問題が増えていくよ)';
+   const slots=[];let tm=null;
+   const pickQ=()=>{const u=slots.map(x=>x.q&&x.q.id),c=shuf(pool.all).find(x=>!u.includes(x.id))||pool.all[0];zkAdd(c.id);return c};
+   const fit=()=>{const n=slots.length;let f=n==1?15:n==2?13:11;wrap.style.fontSize=f+'px';const av=window.innerHeight-wrap.getBoundingClientRect().top-8;let g=0;while(wrap.scrollHeight>av&&f>7&&g++<40){f-=.5;wrap.style.fontSize=f+'px'}};
+   const layout=()=>{wrap.style.gridTemplateColumns=slots.length>=3?'1fr 1fr':'1fr'};
+   const setQ=(s,q)=>{s.q=q;s.left=LIM;s.done=false;let fg='';try{fg=figHTML(q)||''}catch(x){}
+    s.el.innerHTML=`<div style="background:#ddd;height:.7em;border-radius:.35em;margin-bottom:.3em"><div class="zb" style="height:.7em;border-radius:.35em;background:#fc3;width:100%"></div></div><div class="zqq" style="font-weight:bold;white-space:pre-wrap;margin-bottom:.3em;line-height:1.25"></div><div class="zg" style="display:grid;grid-template-columns:1fr 1fr;gap:.3em"></div>`;
+    s.bar=s.el.querySelector('.zb');s.el.querySelector('.zqq').innerHTML=esc(q.q)+fg;const g=s.el.querySelector('.zg');
+    shuf([q.a,...shuf(q.w).slice(0,3)]).forEach(v=>{const b=document.createElement('button');b.textContent=v;b.style.cssText='padding:.4em .2em;font-size:inherit;line-height:1.2;min-width:0';b.onclick=()=>ans(s,v,b);g.appendChild(b)})};
+   const grow=()=>{while(slots.length<sz(resolved)){const s={el:document.createElement('div'),q:null};s.el.style.cssText='border:2px solid #8aa;border-radius:10px;padding:.35em;background:rgba(255,255,255,.6);min-width:0;box-sizing:border-box';slots.push(s);wrap.appendChild(s.el);setQ(s,pickQ())}layout();fit()};
+   const end=()=>{if(fin)return;fin=true;clearInterval(tm);pend=null;if(en<=0)$('esp').classList.add('ko');if(me<=0)$('msp').classList.add('ko');setTimeout(res,en<=0||me<=0?900:0)};
+   const ans=(s,v,btn)=>{if(s.done||fin)return;s.done=true;const q=s.q,good=v!==null&&v===q.a,gb=[...s.el.querySelectorAll('button')];gb.forEach(x=>{x.disabled=true;if(x.textContent===q.a)x.classList.add('ok')});
+    S.hist.push({k:(parseInt(q.id)||7)+'|'+e.s,id:q.id,ok:good,t:Date.now()});
+    if(good){SE.ok();let dmg=700+eqAtk()+(boost?400:0);const pf=PFX();if(pf&&(pf.t=='dbl'||pf.t=='twice')&&Math.random()<1/pf.n)dmg*=2;boost=false;$('bst').textContent='';anim('msp','atkP',320);SE.hit();anim('esp','hit',500);flo('esp','-'+dmg);en-=dmg;upd()}
+    else{if(btn)btn.classList.add('ng');SE.ng();anim('esp','atkE',320);let dm=400;if(fx.shield>0){fx.shield--;dm=0}else if(fx.mirror>0){fx.mirror--;dm=0;en-=400;flo('esp','-400')}else{if(fx.half>0){fx.half--;dm=dm/2}dm=Math.max(0,dm-fx.flag)}
+     SE.hit();anim('msp','hit',500);if(dm>0){flo('msp','-'+dm);$('field').classList.remove('red');void $('field').offsetWidth;$('field').classList.add('red')}me-=dm;upd()}
+    {const pf=PFX();if(pf&&me>0&&en>0&&Math.random()<1/pf.n){if(pf.t=='heal'&&me<MM){me=Math.min(MM,me+pf.v);flo('msp','+'+pf.v,'#1a9a5a');SE.heal();upd()}else if(pf.t=='win'){en=0;upd()}}}
+    resolved++;if(en<=0||me<=0)return end();
+    setTimeout(()=>{if(fin)return;setQ(s,pickQ());grow();fit()},good?60:650)};
+   pend=()=>{if(fin)return;fin=true;clearInterval(tm);res()};
+   tm=setInterval(()=>{slots.forEach(s=>{if(s.done||!s.q)return;s.left-=.1;if(s.bar)s.bar.style.width=Math.max(0,s.left/LIM*100)+'%';if(s.left<=0)ans(s,null,null)})},100);
+   can=true;ri();grow()});
+  can=false;ri();wClose();$('q').style.fontSize='';$('ch').innerHTML='';$('q').textContent=''}
+
  for(let i=0;!e.zai&&i<qs.length&&me>0&&en>0;i++){const q=qs[i];curQ=q;zkAdd(q.id);$('ex').innerHTML='';$('fig').innerHTML=figHTML(q);$('q').textContent=`第${i+1}問${e.kohaku?'':' / '+qs.length}\n${q.q}`;
   can=true;ri();let ok=await choose(q);if(ok===false&&fx.retry>0&&!surr){fx.retry--;toast('🗝 やり直しの鍵! もう一度えらぼう');ok=await choose(q)}const via=ok==='item',skp=ok==='skip';if(via||skp)ok=!!via;can=false;ri();wClose();if(surr)break;if(!via&&!skp)S.hist.push({k:(parseInt(q.id)||star)+'|'+e.s,id:q.id,ok,t:Date.now()});let m,pmsg='';
   if(skp){m='⏭ スキップ! この問題は なかったことになった…'}else if(ok){SE.ok();let dmg=((e.poyo||cur!='taboo')?400:await tbDmg(e))+eqAtk()+(boost?400:0)+fx.atkNext+(fx.atkTurns>0?fx.atkTurnB:0)+fx.atkAll;if(e.poyo)dmg*=await wheelPick(10,'攻撃ルーレット','出た数だけ ダメージが 何倍にもなる!(10000ダメージで勝ち)');{const pf=PFX();if(pf&&(pf.t=='dbl'||pf.t=='twice')&&Math.random()<1/pf.n){dmg*=2;pmsg=pf.t=='dbl'?` 🐾${PETS[S.pet].n}の力で 攻撃2倍!`:` 🐾${PETS[S.pet].n}の 2回攻撃!`}}fx.atkNext=0;if(fx.atkTurns>0)fx.atkTurns--;await anim('msp','atkP',320);SE.hit();anim('esp','hit',500);flo('esp','-'+dmg);en-=dmg;upd();m=`${via?'✨ 道具の力で正解!':'⭕ 正解!'}こうげき命中!${esc(e.n)}に ${dmg} ダメージ!${pmsg}`}
