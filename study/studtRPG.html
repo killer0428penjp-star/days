@@ -612,7 +612,7 @@ function i18n(){document.documentElement.lang=S.lang;
 function setLang(){S.lang=S.lang=='ja'?'en':'ja';persist();i18n();}
 function hud(){$('hud').innerHTML=`⚔ ${S.name||'-'} &nbsp; ${t('lv')}.${lvl()}<br>💰 ${S.coin} &nbsp; 💎 ${S.jewel||0}`;$('bs').textContent=S.snd.on?'🔊 サウンド ON':'🔇 サウンド OFF';$('bv').textContent=S.snd.voice===false?'🤐 ボイス OFF':'🗣 ボイス ON'}
 const navOK=()=>!busy&&$('dlg').style.display!='block'&&!modalOpen();
-function navGo(k){if(k=='sub'){const s=$('sub');s.style.display=s.style.display=='flex'?'none':'flex';return}$('sub').style.display='none';
+function navGo(k){if(k=='sub'){if(!navOK())return;window.subGo('battle');return}$('sub').style.display='none';
  if(k=='study'){if(navOK())openStudy();return}
  if(!navOK())return;
  if(k=='cos')openAvatar('nav');else if(k=='map')show('map');else if(k=='fr')openFriends()}
@@ -1976,6 +1976,7 @@ const chk=(v,it)=>String(it.ans).split('/').some(a=>nz(a)&&nz(a)==nz(v));
 const bar=(n,h,m)=>`<div class="ohb"><b>${esc(n)}</b> ${Math.max(h,0)}/${m}<div class="bar"><i style="width:${Math.max(0,h)/m*100}%;background:${h>m/2?'#3c6':h>m/5?'#ec3':'#e44'}"></i></div></div>`;
 const $B=()=>$('ob'),lock=b=>b.insertAdjacentHTML('beforeend','<div class="sm">🔒 ロック!結果を待っています…</div>');
 
+const tabsH=v=>{const mk=v=='make',b=(k,l,on)=>`<button class="${on?'on':''}" data-a="otab" data-v="${k}">${l}</button>`;return `<span class="seg" style="display:inline-flex;margin-left:8px">${b('battle','⚔ 対戦',!mk)}${b('make','✍ 作成',mk)}</span>`};
 function open(mode){O.prev=lastScr;show('ol');lastScr=O.prev;$('hud').style.display='none';$('tb').style.display='none';O.v=mode=='battle'?(O.room?'room':'hub'):'make';render()}
 function leave(){if(O.room){const r=O.room;try{O.ch&&O.ch.unsubscribe()}catch(e){}if(sb)sb.rpc('close_battle',{p_id:r});O.room=null;O.ch=null;O.peer=null}}
 function back(){if(O.v=='play'&&!confirm('対戦中です。降参して戻りますか?'))return;if(O.v=='play')A.sur(1);leave();O.bot=0;$('tb').style.display='';show(O.prev||'map');lastScr=O.prev||'map'}
@@ -1985,7 +1986,7 @@ window.olOpen=()=>open('battle');
 window.olJoin=async id=>{if(!need_())return;leave();open('battle');await joinRoom(id,false)};
 
 /* ---- 画面 ---- */
-function render(){const v=O.v;$('ott').textContent=['make'].includes(v)?'✍ 問題作成・観覧':'⚔ 対戦';
+function render(){const v=O.v;$('ott').innerHTML=tabsH(v);
  const f={hub,create,list,room,make,pick}[v];if(f){$B().innerHTML=f();if(v=='list')loadList();if(v=='pick'||(v=='make'&&O.mt=='view'))loadSets()}ft()}
 function ft(){const e=$('of');if(!O.room){e.style.display='none';return}e.style.display='block';const o=O.peer;
  e.innerHTML=o?`🟢 ${esc(O.role=='h'?o.name:O.hn)}${O.role=='h'?' が参加しました':' (ホスト) と接続OK'}`:(O.role=='h'?'⏳ 相手の参加を待っています…':`⚠ ホスト ${esc(O.hn)} と接続中…`)}
@@ -2134,7 +2135,7 @@ async function claim(p){if(!p.length)return;let coin=0,jw=0;const skins=[],own=o
  closeModal();renderRoad(true)}
 const _hud=window.hud;window.hud=function(){_hud();try{if(Array.isArray(S.lr)||true){if(pend().length)$('hud').innerHTML+=' 🎁'}}catch(e){}};
 /* ---- 操作 ---- */
-const A={nav:d=>{O.v=d.dataset.v;render()},who:d=>{O.d.who=d.dataset.v;O.v='create';render()},ctab:0,mode:d=>{O.d.mode=d.dataset.v;render()},rnd:()=>{O.d.pw=String(Math.random()*1e6|0).padStart(6,'0');render()},
+const A={otab:d=>{const k=d.dataset.v;if(k=='make'){if(O.v=='make')return;if(O.v=='play'){toast('対戦中は切り替えられません');return}if(O.room&&!confirm('部屋から出て「作成」に切り替えますか?'))return;leave();O.bot=0;O.v='make'}else{if(O.v!='make')return;O.v=O.room?'room':'hub'}render()},nav:d=>{O.v=d.dataset.v;render()},who:d=>{O.d.who=d.dataset.v;O.v='create';render()},ctab:0,mode:d=>{O.d.mode=d.dataset.v;render()},rnd:()=>{O.d.pw=String(Math.random()*1e6|0).padStart(6,'0');render()},
  blv:d=>{O.d.lv=+d.dataset.v;render()},fast:d=>{O.d.fast=d.dataset.v=='1';render()},src:d=>{O.d.src=d.dataset.v;render()},topick:()=>{O.v='pick';render()},
  pk:d=>{const r=O.sets.find(x=>x.id==d.dataset.v);O.d.src='set';O.d.setId=r.id;O.d.setTitle=r.title;O.v='create';render()},
  tg:d=>{const f=d.dataset.f,v=f=='stars'?+d.dataset.v.slice(1):d.dataset.v,a=O.d[f],i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);render()},
