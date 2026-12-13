@@ -1568,11 +1568,11 @@ function admMbHtml(){const B=MB0();return `<div class="sm" style="background:#fd
 function admMb(z){if(!ADM)return;if(z)ADX.mb=null;else{const o={};['hp','atk','boss','miss','form'].forEach(k=>{o[k]=Math.max(1,Math.floor(+$('mb_'+k).value)||1)});o.form=Math.min(4,o.form);ADX.mb=o}adxSave();toast(z?'初期値にもどしました':'ラスボス設定を保存しました');admPanel()}
 /* ===== ぬるプレイ: 別フォルダ(nuru/index.html)の別サイトへ移動。本体データには一切さわらない ===== */
 async function openNuru(){if(busy||modalOpen()||$('dlg').style.display=='block')return;
- if(!confirm('🌈【ぬるプレイ】\n\n別のサイト(nuruフォルダ)で、新しいワールドが始まります。\n・Lv.999 / コイン999999 / ジュエル999999 / 体力99999\n・全マップ・全ての敵(四天王・ざいがす・魔王)と戦える\n・あるのは マップとコスチュームだけ(セーブなし)\n・普通のワールドのデータには 一切えいきょうしません\n・戻るときは ぬるプレイの ⚙メニュー →「普通のワールドに戻る」\n\n開きますか?'))return;
+ if(!confirm('🌈【ぬるプレイ】\n\n別のサイト(nuru.html)で、新しいワールドが始まります。\n・Lv.999 / コイン999999 / ジュエル999999 / 体力99999\n・全マップ・全ての敵(四天王・ざいがす・魔王)と戦える\n・あるのは マップとコスチュームだけ(セーブなし)\n・普通のワールドのデータには 一切えいきょうしません\n・戻るときは ぬるプレイの ⚙メニュー →「普通のワールドに戻る」\n\n開きますか?'))return;
  try{await persist(true)}catch(e){}
  let f='';try{f=decodeURIComponent(location.pathname.split('/').pop()||'')}catch(e){}
  const q=new URLSearchParams({from:f,cap:Math.min(7,Math.max(1,S.cap||7)),lang:S.lang=='en'?'en':'ja',voice:S.snd.voice===false?0:1,snd:S.snd.on?1:0});
- location.href='nuru/index.html?'+q}
+ location.href='nuru.html?'+q}
 /* --- 管理者: キャラ一覧 --- */
 function admX(){ADX.all=$('ax1').checked;ADX.win=$('ax2').checked;ADX.pets=$('ax3').checked;adxSave();try{refreshPins()}catch(e){}toast('管理者オプションを更新しました')}
 const eidOf=(a,j)=>{const E=AREAS[a].E,r=E[j];return a+':'+r[5]+E.slice(0,j).filter(q=>q[5]==r[5]).length};
