@@ -138,23 +138,43 @@ details:not([open]){gap:0}
 #onx{background:linear-gradient(#ffe9a3,#f3c93f);border-color:var(--gold2);box-shadow:0 3px 0 var(--gold3);font-weight:bold;padding:.7em;font-size:15px}
 #onx:disabled{filter:grayscale(.5)}
 
+
+/* ---------- 設定リボン(Excel風: タブ + グループ) ---------- */
+.rb{display:flex;flex-direction:column}
+.rbt{display:flex;gap:2px;padding:0 6px;align-items:flex-end;margin-bottom:-2px;position:relative;z-index:1}
+.rbt button{flex:1;padding:.6em .3em;font-size:14px;font-weight:bold;border:2px solid transparent;border-bottom:0;border-radius:10px 10px 0 0;background:transparent;box-shadow:none;color:#6b5636}
+.rbt button.on{background:var(--paper);border-color:var(--bd);color:#3a2d1c;padding-bottom:calc(.6em + 2px)}
+.rbt button:active,.rbt button:hover{transform:none;box-shadow:none}
+.rbp{background:var(--paper);border:2px solid var(--bd);border-radius:12px;overflow:hidden;box-shadow:0 0 0 3px #e8d49a55}
+.rbi{display:flex;flex-wrap:wrap;margin:0 -1px -1px 0}
+.rg.w{flex-basis:100%}.rg{flex:1 1 150px;display:flex;flex-direction:column;min-width:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.rgb{flex:1;display:flex;flex-direction:column;gap:8px;padding:10px 12px 4px}
+.rgl{text-align:center;font-size:11px;color:var(--mute);padding:2px 0 6px}
+.ctl{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:bold;color:var(--mute)}
+.ctl select,.ctl input{font-size:16px;padding:.4em .5em;width:100%}
+.ns{display:flex;gap:4px}.ns button{flex:none;width:42px;padding:0;font-size:18px;line-height:1}.ns input{text-align:center}
+.cks{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:0 6px}
+.ck{display:flex;align-items:center;gap:8px;min-height:40px;font-size:14px;cursor:pointer}
+.ck input{width:20px;height:20px;margin:0;accent-color:var(--gold3);flex:none}
+.rsum{display:flex;flex-wrap:wrap;gap:6px}.rsum span{font-size:12px;padding:2px 9px;border-radius:99px;background:#eadfbf;border:1px solid var(--line)}
+@media(max-width:420px){.rbt button{font-size:13px}.rg,.rg.w{flex-basis:100%}#ob{padding:10px}}
 </style></head><body>
 <div id="auth" class="scr"><div class="ac">
-<h1>⚔ 勉強RPG</h1><div class="sub">オンライン対戦にはログインが必要です</div>
-<input id="em" placeholder="ID(英数字3〜20字)" autocapitalize="none" autocomplete="username" maxlength="20">
-<input id="pw" type="password" placeholder="パスワード(6文字以上)" autocomplete="current-password">
+<h1>⚔ 勉強RPG</h1>
+<input id="em" placeholder="ID" autocapitalize="none" autocomplete="username" maxlength="20">
+<input id="pw" type="password" placeholder="パスワード" autocomplete="current-password">
 <button class="big go" onclick="login()">ログイン</button>
-<button onclick="guest()">ゲストで始める(名前: ゲスト)</button>
-<details><summary>はじめての方は新規登録</summary>
+<button onclick="guest()">ゲストで始める</button>
+<details><summary>新規登録</summary>
 <input id="nm" placeholder="名前">
 <div class="orow"><input id="ag" type="number" min="1" max="120" placeholder="年齢"><select id="ge"><option value="m">男性</option><option value="f">女性</option><option value="n">選択しない</option></select></div>
-<button onclick="signup()">新規登録</button></details>
+<button onclick="signup()">登録</button></details>
 <div id="msg"></div>
 </div></div>
 
 <div id="ol" class="scr">
-<nav id="tabs" role="tablist" style="--n:3;--i:0"><i class="th"></i><button role="tab" class="on" data-a="otab" data-v="battle">⚔ 対戦</button><button role="tab" data-a="otab" data-v="make">✍ 問題作成</button><button role="tab" data-a="otab" data-v="view">👀 観覧</button></nav>
-<div id="oh"><button id="obk">← 戻る</button><b id="ott">勉強RPG 対戦</b><span id="who"></span></div>
+<nav id="tabs" role="tablist" style="--n:3;--i:0"><i class="th"></i><button role="tab" class="on" data-a="otab" data-v="battle">⚔ 対戦</button><button role="tab" data-a="otab" data-v="make">✍ 作成</button><button role="tab" data-a="otab" data-v="view">👀 観覧</button></nav>
+<div id="oh"><button id="obk">← 戻る</button><b id="ott">勉強RPG</b><span id="who"></span></div>
 <div id="ob"></div><div id="of"></div>
 </div>
 <div id="toast"></div>
@@ -271,15 +291,20 @@ const exp=it=>`<div class="exp">答え: <b>${esc(ansOf(it))}</b>${it.e?'<br>'+eh
 const nz=s=>String(s).normalize('NFKC').toLowerCase().replace(/\s+/g,'');
 const chk=(v,it)=>String(it.ans).split('/').some(a=>nz(a)&&nz(a)==nz(v));
 const bar=(n,h,m)=>`<div class="ohb"><div class="hn"><b>${esc(n)}</b><span>${Math.max(h,0)} / ${m}</span></div><div class="bar"><i style="width:${Math.max(0,h)/m*100}%;background:${h>m/2?'#3c6':h>m/5?'#ec3':'#e44'}"></i></div></div>`;
-const $B=()=>$('ob'),lock=b=>b.insertAdjacentHTML('beforeend','<div class="sm">🔒 ロック!結果を待っています…</div>');
+const $B=()=>$('ob'),lock=b=>b.insertAdjacentHTML('beforeend','<div class="sm">🔒</div>');
 let lastV='';
 const tabOf=()=>['make','solo','sres'].includes(O.v)?(O.mt=='view'?2:1):0;
-function open(mode){O.v=mode=='battle'?(O.room?'room':'list'):'make';render()}
-function leave(){if(O.room){const r=O.room;try{O.ch&&O.ch.unsubscribe()}catch(e){}if(sb)sb.rpc('close_battle',{p_id:r});O.room=null;O.ch=null;O.peer=null}}
+function open(mode){lobby();O.v=mode=='battle'?(O.room?'room':'list'):'make';render()}
+function leave(){if(O.room){const r=O.room;try{O.ch&&O.ch.unsubscribe()}catch(e){}if(sb)sb.rpc('close_battle',{p_id:r}).then(()=>ping(),()=>ping());O.room=null;O.ch=null;O.peer=null}}
 function back(){if(O.v=='solo'){toast('プレイ中は戻れません');return}if(O.v=='play'&&!confirm('対戦中です。降参して戻りますか?'))return;if(O.v=='play')A.sur(1);leave();O.bot=0;O.v='list';render()}
-window.olHost=async nm=>{if(!need_())throw new Error('ログインが必要です');leave();const d=O.d;d.who='h';d.mode='free';d.name=nm;const s=mkS(),{data,error}=await sb.rpc('create_battle',{p_name:nm,p_host_name:S.name||'名無し',p_pw:null,p_settings:s});if(error)throw error;Object.assign(O,{s,room:data,role:'h',nm,hn:S.name,v:'room',bot:0});connect();return data};
+window.olHost=async nm=>{if(!need_())throw new Error('ログインが必要です');leave();const d=O.d;d.who='h';d.mode='free';d.name=nm;const s=mkS(),{data,error}=await sb.rpc('create_battle',{p_name:nm,p_host_name:S.name||'名無し',p_pw:null,p_settings:s});if(error)throw error;Object.assign(O,{s,room:data,role:'h',nm,hn:S.name,v:'room',bot:0});connect();ping();return data};
 window.olOpen=()=>open('battle');
 window.olJoin=async id=>{if(!need_())return;leave();open('battle');await joinRoom(id,false)};
+/* ---- ロビー(部屋一覧のリアルタイム更新) ---- */
+let lob=null;const ping=()=>{try{lob&&lob.send({type:'broadcast',event:'c',payload:1})}catch(e){}};
+function lobby(){if(lob||!sb||!user)return;lob=sb.channel('lobby').on('broadcast',{event:'c'},()=>{if(O.v=='list')loadList()}).subscribe()}
+setInterval(()=>{if(O.v=='list'&&!document.hidden&&sb&&user&&$('rl'))loadList()},4000);
+addEventListener('pagehide',()=>{if(O.room&&O.role=='h'&&O.tok)try{fetch(SB_URL+'/rest/v1/rpc/close_battle',{method:'POST',keepalive:true,headers:{apikey:SB_KEY,Authorization:'Bearer '+O.tok,'Content-Type':'application/json'},body:JSON.stringify({p_id:O.room})})}catch(e){}});
 /* ---- 画面 ---- */
 function render(){const v=O.v=='hub'?'list':O.v,B=$B(),same=v===lastV,st=B.scrollTop,t=tabOf(),tb=$('tabs');tb.style.setProperty('--i',t);[...tb.querySelectorAll('button')].forEach((b,i)=>{b.classList.toggle('on',i==t);b.setAttribute('aria-selected',i==t)});$('obk').style.visibility=(t==0&&v=='list')?'hidden':'visible';
  const f={list,create,room,make,pick}[v];if(f){B.innerHTML=f();sgAnim(B);if(v=='list')loadList();if(v=='pick'||(v=='make'&&O.mt=='view'))loadSets()}
@@ -287,25 +312,32 @@ function render(){const v=O.v=='hub'?'list':O.v,B=$B(),same=v===lastV,st=B.scrol
 function ft(){const e=$('of');if(!O.room){e.style.display='none';return}e.style.display='block';const o=O.peer;
  e.innerHTML=o?`🟢 ${esc(O.role=='h'?o.name:O.hn)}${O.role=='h'?' が参加しました':' (ホスト) と接続OK'}`:(O.role=='h'?'⏳ 相手の参加を待っています…':`⚠ ホスト ${esc(O.hn)} と接続中…`)}
 const pinH=v=>`<button class="pinb" data-a="pinset" aria-label="パスワードを入力">${[0,1,2,3].map(i=>`<i class="${v[i]?'f':''}">${v[i]||''}</i>`).join('')}</button>`;
-function create(){const d=O.d,bt=d.who=='b',num=(f,l)=>`<label>${l}<input type="number" data-p="d.${f}" data-n="1" value="${d[f]}" min="0"></label>`;
- return `<div class="ct"><b>${bt?'🤖 bot戦':'👤 人と対戦(部屋作成)'}</b></div>`+
- `<div class="pn">`+(bt?seg('blv',[1,2,3,4,5].map(x=>[x,'Lv'+x]),d.lv):`<input data-p="d.name" placeholder="対戦の名前" maxlength="30" value="${esc(d.name)}">`+seg('mode',[['free','🔓 自由参加'],['pw','🔒 パスワード']],d.mode)+(d.mode=='pw'?`<div class="orow">${pinH(d.pw)}<button data-a="rnd" style="flex:none" aria-label="ランダムな4桁">🎲</button></div>`:''))+`</div>`+
- `<div class="pn">`+seg('fast',[['1','⚡ 早押し'],['0','📝 同時回答']],d.fast?'1':'0')+seg('src',[['pool','既存問題'],['set','カスタム問題']],d.src)+
- (d.src=='set'?`<div class="orow"><button data-a="topick">📚 セットを選ぶ</button><span class="sm">${d.setId?'選択中: '+esc(d.setTitle):'未選択'}</span></div>`:`<div class="mg">${[1,2,3,4,5,6,7].map(l=>ch('stars','★'+l,d.stars.includes(l))).join('')}</div><div class="mg">${SUBJ.map(s=>ch('subs',s,d.subs.includes(s))).join('')}</div>`)+`</div>`+
- dtl('c-h','❤ 体力・ダメージ',`<div class="og">${num('hh','自分の体力')}${num('gh','相手の体力')}${num('hd','自分のダメージ')}${num('gd','相手のダメージ')}</div>`)+dtl('c-q','⏱ 問題数・制限時間',`<div class="og">${num('n','問題の数')}${num('time','1問の秒数(0=なし)')}</div>`)+
- `<button class="big go" data-a="mk">${bt?'🤖 対戦開始':'この設定で部屋を作る'}</button><button data-a="nav" data-v="list">← 戻る</button>`}
-function list(){return `<div class="lh"><div class="lt"><b>部屋一覧</b><small>参加できる部屋</small></div><button class="rf" data-a="nav" data-v="list" aria-label="更新">🔄</button><button class="mkb" data-a="who" data-v="h">＋ 作成</button></div><div class="rm cpu fr" data-a="who" data-v="b"><span class="mk">🤖</span><div class="rt"><b>CPU対戦</b><small>作成者: CPU</small></div><span class="kd">フリー</span></div><div id="rl"><div class="sm">読み込み中…</div></div>`}
+function create(){const d=O.d,bt=d.who=='b',t=d.tab||'b',
+ pre=(l,k,list)=>`<label class="ctl">${l}<select data-pre="${k}"><option value="">—</option>${list.map(v=>`<option value="${v}">${v}</option>`).join('')}</select></label>`,
+ nc=(l,f,st,dis)=>`<div class="ctl">${l}<div class="ns"><button data-a="step" data-f="${f}" data-s="-${st}" aria-label="−" ${dis?'disabled':''}>−</button><input type="number" inputmode="numeric" data-p="d.${f}" data-n="1" min="1" value="${d[f]}" ${dis?'disabled':''}><button data-a="step" data-f="${f}" data-s="${st}" aria-label="＋" ${dis?'disabled':''}>＋</button></div></div>`,
+ grp=(l,b,w)=>`<div class="rg ${w?'w':''}"><div class="rgb">${b}</div><div class="rgl">${l}</div></div>`;
+ let P='';
+ if(t=='b')P=grp('相手',bt?`<label class="ctl">Lv<select data-p="d.lv" data-n="1">${[1,2,3,4,5].map(x=>`<option value="${x}" ${d.lv==x?'selected':''}>${x}</option>`).join('')}</select></label>`:`<input data-p="d.name" placeholder="部屋名" maxlength="30" value="${esc(d.name)}">`+seg('mode',[['free','🔓 自由'],['pw','🔒 鍵']],d.mode)+(d.mode=='pw'?`<div class="orow">${pinH(d.pw)}<button data-a="rnd" style="flex:none" aria-label="ランダム">🎲</button></div>`:''))+grp('方式',seg('fast',[['1','⚡ 早押し'],['0','📝 同時']],d.fast?'1':'0'));
+ else if(t=='q')P=grp('出題',seg('src',[['pool','既存'],['set','カスタム']],d.src)+(d.src=='set'?`<button data-a="topick">📚 セット</button><span class="sm">${d.setId?esc(d.setTitle):'—'}</span>`:''),d.src!='set')+
+  (d.src=='set'?'':grp('難易度',`<div class="mg">${[1,2,3,4,5,6,7].map(l=>ch('stars','★'+l,d.stars.includes(l))).join('')}</div>`,1)+grp('教科',`<div class="mg">${SUBJ.map(x=>ch('subs',x,d.subs.includes(x))).join('')}</div>`,1));
+ else if(t=='s')P=grp('自分',nc('❤','hh',100)+nc('⚔','hd',50))+grp('相手',nc('❤','gh',100)+nc('⚔','gd',50))+grp('両方',pre('❤','hp',[500,1000,2000,3000,5000,10000])+pre('⚔','dm',[100,200,400,600,800,1000]));
+ else P=grp('問題数',nc('問','n',1)+pre('≡','n',[5,10,15,20,30]))+grp('制限',`<label class="ck"><input type="checkbox" ${d.time>0?'checked':''} data-a="tmon">⏱</label>`+nc('秒','time',5,!(d.time>0))+pre('≡','tm',[10,15,20,30,60]));
+ return `<div class="ct"><b>${bt?'🤖 bot戦':'👤 部屋作成'}</b></div>`+
+ `<div class="rb"><div class="rbt" role="tablist">${[['b','基本'],['q','問題'],['s','体力'],['t','時間']].map(([k,l])=>`<button role="tab" class="${t==k?'on':''}" data-a="rtab" data-v="${k}">${l}</button>`).join('')}</div><div class="rbp"><div class="rbi">${P}</div></div></div>`+
+ `<div class="rsum"><span>❤ ${d.hh} / ${d.gh}</span><span>⚔ ${d.hd} / ${d.gd}</span><span>${d.n}問</span><span>⏱ ${d.time>0?d.time+'秒':'—'}</span></div>`+
+ `<button class="big go" data-a="mk">${bt?'🤖 開始':'部屋を作る'}</button><button data-a="nav" data-v="list">← 戻る</button>`}
+function list(){return `<div class="lh"><div class="lt"><b>部屋一覧</b></div><button class="rf" data-a="nav" data-v="list" aria-label="更新">🔄</button><button class="mkb" data-a="who" data-v="h">＋ 作成</button></div><div class="rm cpu fr" data-a="who" data-v="b"><span class="mk">🤖</span><div class="rt"><b>CPU対戦</b><small>CPU</small></div><span class="kd">フリー</span></div><div id="rl"><div class="sm">…</div></div>`}
 async function loadList(){const{data,error}=await sb.from('battle_list').select('*').order('created_at',{ascending:false}).limit(30);const e=$('rl');if(!e)return;
- e.innerHTML=error?`<div class="sm" style="color:#c22">${esc(error.message)}(supabase_online.sql を実行しましたか?)</div>`:(data&&data.length?data.map(r=>`<div class="rm ${r.locked?'lk':'fr'}" data-a="join" data-v="${r.id}" data-l="${r.locked?1:''}"><span class="mk">${r.locked?'🔒':'🔓'}</span><div class="rt"><b>${esc(r.name)}</b><small>作成者: ${esc(r.host_name)}</small></div><span class="kd">${r.locked?'鍵付き':'フリー'}</span></div>`).join(''):'<div class="slot">いま参加できる部屋はありません</div>')}
-function room(){const s=O.s,h=O.role=='h';return `<div class="oc"><b>${esc(O.nm)}</b> <span class="sm">${h?'あなたが作成':'作成者: '+esc(O.hn)}</span><span class="sm">${s.mode=='n'?'📝 同時回答':'⚡ 早押し'} / ${s.setId?'📚 '+esc(s.setTitle):s.stars.map(x=>'★'+x).join('')+' '+s.subs.join('・')}<br>${s.n}問 / ${s.time?s.time+'秒':'時間なし'} / 体力 ホスト${s.hh}・ゲスト${s.gh} / ダメージ ホスト${s.hd}・ゲスト${s.gd}<br>アイテム不可・降参OK・結果は履歴/図鑑に残りません</span></div>`+
- (h?`<button class="big go" data-a="start" ${O.peer?'':'disabled'}>⚔ 対戦開始</button><button data-a="toset">対戦前設定に戻る</button>`:`<div class="slot">ホストが開始するのを待っています…</div><button data-a="toset">部屋を出る</button>`)}
+ const h=error?`<div class="sm" style="color:#c22">${esc(error.message)}(supabase_online.sql を実行しましたか?)</div>`:(data&&data.length?data.map(r=>`<div class="rm ${r.locked?'lk':'fr'}" data-a="join" data-v="${r.id}" data-l="${r.locked?1:''}"><span class="mk">${r.locked?'🔒':'🔓'}</span><div class="rt"><b>${esc(r.name)}</b><small>${esc(r.host_name)}</small></div><span class="kd">${r.locked?'鍵':'フリー'}</span></div>`).join(''):'<div class="slot">部屋なし</div>');if(e.dataset.sig!==h){e.dataset.sig=h;e.innerHTML=h}}
+function room(){const s=O.s,h=O.role=='h';return `<div class="oc"><b>${esc(O.nm)}</b> <span class="sm">${h?'ホスト':esc(O.hn)}</span><span class="sm">${s.mode=='n'?'📝 同時回答':'⚡ 早押し'} / ${s.setId?'📚 '+esc(s.setTitle):s.stars.map(x=>'★'+x).join('')+' '+s.subs.join('・')}<br>${s.n}問 / ${s.time?s.time+'秒':'—'} / ❤ ${s.hh}・${s.gh} / ⚔ ${s.hd}・${s.gd}</span></div>`+
+ (h?`<button class="big go" data-a="start" ${O.peer?'':'disabled'}>⚔ 対戦開始</button><button data-a="toset">戻る</button>`:`<div class="slot">待機中…</div><button data-a="toset">部屋を出る</button>`)}
 function chkD(){const d=O.d;if(d.src=='set'&&!d.setId)return'問題セットを選んでください';if(d.src=='pool'&&(!d.stars.length||!d.subs.length))return'難易度と教科を選んでください';return''}
 const mkS=()=>{const d=O.d;return{mode:d.fast?'f':'n',stars:d.stars,subs:d.subs,setId:d.src=='set'?d.setId:'',setTitle:d.setTitle,hh:Math.max(1,d.hh|0),gh:Math.max(1,d.gh|0),hd:Math.max(1,d.hd|0),gd:Math.max(1,d.gd|0),n:Math.min(50,Math.max(1,d.n|0)),time:Math.max(0,d.time|0)}};
 async function mkRoom(){const d=O.d,e=chkD();if(e)return toast(e);
  if(d.who=='b'){const s=mkS(),qs=await buildQs(s);if(!qs.length)return toast('問題がありません');O.s=s;O.bot=BOT[d.lv-1];O.botLv=d.lv;return runBot(qs)}
  if(user.local)return toast(NOONL);if(!d.name.trim())return toast('対戦の名前を入れてください');if(d.mode=='pw'&&!/^\d{4}$/.test(d.pw))return toast('パスワードは4桁の数字です');
  const s=mkS(),{data,error}=await sb.rpc('create_battle',{p_name:d.name.trim(),p_host_name:S.name||'名無し',p_pw:d.mode=='pw'?d.pw:null,p_settings:s});if(error)return toast(error.message);
- Object.assign(O,{s,room:data,role:'h',nm:d.name.trim(),hn:S.name,v:'room',bot:0});connect();render()}
+ Object.assign(O,{s,room:data,role:'h',nm:d.name.trim(),hn:S.name,v:'room',bot:0});connect();ping();render()}
 /* ---- パスワード入力(数字キーパッド) ---- */
 function pinPad(o){o=o||{};return new Promise(res=>{let v=String(o.init||'').replace(/\D/g,'').slice(0,4),lk=false;
  const w=document.createElement('div');w.id='pp';
@@ -316,11 +348,12 @@ function pinPad(o){o=o||{};return new Promise(res=>{let v=String(o.init||'').rep
  const kd=e=>{if(/^\d$/.test(e.key))push(e.key);else if(e.key=='Backspace')push('b');else if(e.key=='Escape')push('x');else return;e.preventDefault();e.stopPropagation()};
  w.addEventListener('click',e=>{if(e.target===w)return push('x');const b=e.target.closest('[data-k]');if(b)push(b.dataset.k)});
  document.body.appendChild(w);document.addEventListener('keydown',kd,true);draw()})}
-async function joinRoom(id,locked){if(user.local)return toast(NOONL);let pw=null;if(locked){pw=await pinPad({title:'🔒 パスワード',sub:'4けたの数字を入力してください'});if(pw==null)return}
+async function joinRoom(id,locked){if(user.local)return toast(NOONL);let pw=null;if(locked){pw=await pinPad({title:'🔒 パスワード',sub:''});if(pw==null)return}
  const{data,error}=await sb.rpc('join_battle',{p_id:id,p_pw:pw,p_name:S.name||'名無し'});if(error)return toast(error.message);
- Object.assign(O,{s:data.settings,room:id,role:'g',nm:data.name,hn:data.host_name,v:'room',bot:0});connect();render()}
-function connect(){O.msg={};O.w=[];O.peer=null;O.opSur=O.mySur=false;const c=sb.channel('ob-'+O.room,{config:{broadcast:{self:false},presence:{key:user.id}}});O.ch=c;
- c.on('broadcast',{event:'m'},({payload:p})=>onMsg(p)).on('presence',{event:'sync'},()=>{const st=c.presenceState(),ks=Object.keys(st).filter(k=>k!=user.id),was=O.peer;O.peer=ks.length?{name:(st[ks[0]][0]||{}).name||'相手'}:null;ft();if(O.v=='room'){const b=document.querySelector('[data-a=start]');if(b)b.disabled=!O.peer}
+ Object.assign(O,{s:data.settings,room:id,role:'g',nm:data.name,hn:data.host_name,v:'room',bot:0});connect();ping();render()}
+function connect(){sb.auth.getSession().then(r=>{O.tok=r.data.session&&r.data.session.access_token}).catch(()=>{});O.msg={};O.w=[];O.peer=null;O.opSur=O.mySur=false;const c=sb.channel('ob-'+O.room,{config:{broadcast:{self:false},presence:{key:user.id}}});O.ch=c;
+ c.on('broadcast',{event:'m'},({payload:p})=>onMsg(p)).on('presence',{event:'sync'},()=>{const st=c.presenceState(),ks=Object.keys(st).filter(k=>k!=user.id),was=O.peer;O.peer=ks.length?{name:(st[ks[0]][0]||{}).name||'相手'}:null;ft();if(!was&&O.peer&&O.role=='h'){toast(O.peer.name+' が参加しました');SE.item()}
+  if(was&&!O.peer&&O.role=='g'&&(O.v=='room'||O.v=='result'))setTimeout(()=>{if(!O.peer&&O.room&&(O.v=='room'||O.v=='result')){toast('ホストが退出しました');leave();O.v='list';render()}},2500);if(O.v=='room'){const b=document.querySelector('[data-a=start]');if(b)b.disabled=!O.peer}
   if(was&&!O.peer&&O.v=='play')setTimeout(()=>{if(!O.peer&&O.v=='play'){O.opSur=true;flush();O.cancel&&O.cancel()}},6000)}).subscribe(s=>{if(s=='SUBSCRIBED')c.track({name:S.name||'名無し'})})}
 const send=(k,v)=>O.ch&&O.ch.send({type:'broadcast',event:'m',payload:{k,v}}),flush=()=>{const w=O.w;O.w=[];w.forEach(f=>f())};
 const got=k=>new Promise(r=>{const c=()=>{if(O.mySur||O.opSur)r(null);else if(k in O.msg)r(O.msg[k]);else O.w.push(c)};c()});
@@ -343,15 +376,15 @@ const wait=b=>new Promise(r=>{b.onclick=r});
 /* ---- 対戦本編(人・bot共通) ---- */
 async function battle(T){const{s,qs}=T,hp={...T.mx};O.mySur=false;if(!O.room)O.opSur=false;O.v='play';render();
  $B().innerHTML='<div id="phd"></div><div id="opq" class="oc"></div><button data-a="sur" style="background:#f5d0d0">🏳 降参</button>';
- const hd=i=>$('phd').innerHTML=`<div class="sm">第${i+1}問 / ${qs.length} ${T.fast?'⚡早押し':'📝同時回答'}</div>`+bar(T.nm.m+'(あなた)',hp.m,T.mx.m)+bar(T.nm.o,hp.o,T.mx.o);
+ const hd=i=>$('phd').innerHTML=`<div class="sm">${i+1} / ${qs.length}</div>`+bar(T.nm.m+'(あなた)',hp.m,T.mx.m)+bar(T.nm.o,hp.o,T.mx.o);
  const dmg=(side,it)=>Math.max(1,Math.round((it.dmg||400)*T.dm[side]/400));
  for(let i=0;i<qs.length;i++){hd(i);const it={...qs[i],fast:T.fast},box=$('opq'),r=await T.round(i,it,box,it.time>0?it.time:s.time);if(!r||O.mySur||O.opSur)break;
-  let msg,g;if(T.fast){if(r.w=='m'){hp.o-=dmg('m',it);msg='⚡ あなたが先に正解!';g=1}else if(r.w=='o'){hp.m-=dmg('o',it);msg='⚡ 相手が先に正解…'}else msg='どちらも不正解'}
-  else{if(r.m)hp.o-=dmg('m',it);if(r.o)hp.m-=dmg('o',it);msg=`あなた: ${r.m?'⭕':'❌'} / 相手: ${r.o?'⭕':'❌'}`;g=r.m}
+  let msg,g;if(T.fast){if(r.w=='m'){hp.o-=dmg('m',it);msg='⚡ 先に正解';g=1}else if(r.w=='o'){hp.m-=dmg('o',it);msg='相手が先'}else msg='どちらも不正解'}
+  else{if(r.m)hp.o-=dmg('m',it);if(r.o)hp.m-=dmg('o',it);msg=`${r.m?'⭕':'❌'} / ${r.o?'⭕':'❌'}`;g=r.m}
   hd(i);g?SE.ok():SE.ng();if(g||r.o||r.w=='o')SE.hit();box.innerHTML=`<div class="res ${g?'g':'r'}">${msg}</div>${exp(it)}<button id="onx">次へ ▶</button>`;
   const nb=$('onx');await wait(nb);if(O.mySur||O.opSur)break;if(T.next){nb.disabled=true;nb.textContent='相手を待っています…';if(!await T.next(i))break}if(hp.m<=0||hp.o<=0)break}
  const res=O.mySur?'lose':O.opSur?'win':(hp.m<=0&&hp.o<=0)||hp.m==hp.o?'draw':hp.m>hp.o?'win':'lose';O.cancel=null;O.v='result';res=='win'?SE.win():res=='lose'?SE.lose():SE.item();
- $B().innerHTML=`<div class="rc ${res=='lose'?'lose':''}"><h2>${res=='win'?'🏆 勝ち!':res=='lose'?'💧 負け…':'🤝 引き分け'}</h2>${O.mySur?'(降参)':O.opSur?'(相手が降参または退出)':''}<div>${esc(T.nm.m)}: ${Math.max(hp.m,0)} / ${esc(T.nm.o)}: ${Math.max(hp.o,0)}</div><div class="sm">履歴・図鑑・コイン・EXPには反映されません</div></div><button class="big go" data-a="again">🔁 もう一度</button><button class="big" data-a="toset">対戦前設定に戻る(終わる)</button>`;ft()}
+ $B().innerHTML=`<div class="rc ${res=='lose'?'lose':''}"><h2>${res=='win'?'🏆 勝ち!':res=='lose'?'💧 負け…':'🤝 引き分け'}</h2>${O.mySur?'(降参)':O.opSur?'(相手が退出)':''}<div>${esc(T.nm.m)}: ${Math.max(hp.m,0)} / ${esc(T.nm.o)}: ${Math.max(hp.o,0)}</div></div><button class="big go" data-a="again">🔁 もう一度</button><button class="big" data-a="toset">戻る</button>`;ft()}
 function runOnline(qs){const s=O.s,h=O.role=='h',fast=s.mode!='n';O.msg={};O.opSur=O.mySur=false;
  const T={s,qs,fast,mx:h?{m:s.hh,o:s.gh}:{m:s.gh,o:s.hh},dm:h?{m:s.hd,o:s.gd}:{m:s.gd,o:s.hd},nm:{m:S.name||'あなた',o:(O.peer&&O.peer.name)||(h?'相手':O.hn)},
   next:async i=>{send('n'+i,1);return await got('n'+i)!==null}};
@@ -373,12 +406,12 @@ function runBot(qs){const s=O.s,b=O.bot,fast=s.mode!='n';O.qs0=qs;
  battle(T)}
 /* ---- 問題作成 ---- */
 const make=()=>(O.mt=='edit'?editor():`<div id="vw"></div>`);
-function editor(){const m=O.m;return `<div class="orow"><input data-p="m.title" placeholder="タイトル" maxlength="40" value="${esc(m.title)}"><select data-p="m.subject">${[...SUBJ,'その他'].map(s=>`<option ${m.subject==s?'selected':''}>${s}</option>`).join('')}</select><select data-p="m.vis"><option value="public" ${m.vis=='public'?'selected':''}>🌐公開</option><option value="friends" ${m.vis=='friends'?'selected':''}>👥フレンド</option></select></div>`+
- dtl('g','⚙ 全問まとめて設定',`<div class="orow"><input id="gdm" type="number" value="400"><button data-a="qall" data-v="dmg">ダメージ反映</button></div><div class="orow"><input id="gtm" type="number" value="0"><button data-a="qall" data-v="time">制限秒反映</button></div>`)+
+function editor(){const m=O.m;return `<div class="orow"><input data-p="m.title" placeholder="タイトル" maxlength="40" value="${esc(m.title)}"><select data-p="m.subject">${[...SUBJ,'その他'].map(s=>`<option ${m.subject==s?'selected':''}>${s}</option>`).join('')}</select></div>${seg('mvis',[['public','🌐 公開'],['friends','👥 友達']],m.vis)}`+
+ dtl('g','⚙ 一括',`<div class="orow"><input id="gdm" type="number" value="400"><button data-a="qall" data-v="dmg">ダメージ</button></div><div class="orow"><input id="gtm" type="number" value="0"><button data-a="qall" data-v="time">秒</button></div>`)+
  m.qs.map(qcard).join('')+`<div class="orow"><button data-a="qadd">➕ 追加(${m.qs.length}/30)</button><button data-a="qtry">▶ 試す</button><button class="go" data-a="qpub">📤 投稿</button></div>`}
 function qcard(x,i){const P=`m.qs.${i}.`,fl=(k,l)=>`<div class="orow"><label class="fl">${l}<input type="file" accept="${k=='aud'?'audio/*':'image/*'}" data-file="${P+k}"></label>${x[k]?`<span>✅</span><button data-a="qclr" data-v="${P+k}">✖</button>`:''}</div>`,tl={c4:'4択',c2:'2択',w:'筆記'}[x.t];
- return `<details class="qd" data-d="q${i}" ${O.dt['q'+i]?'open':''}><summary>第${i+1}問 ・ ${tl} ・ ${esc((x.q||'(未入力)').slice(0,14))}</summary><div class="orow"><select data-p="${P}t" data-r="1">${[['c4','4択'],['c2','2択'],['w','筆記']].map(([v,l])=>`<option value="${v}" ${x.t==v?'selected':''}>${l}</option>`).join('')}</select><button data-a="qdel" data-v="${i}">🗑 削除</button></div><textarea data-p="${P}q" placeholder="問題文">${esc(x.q)}</textarea>`+
- (x.t=='w'?`<input data-p="${P}ans" placeholder="正解(複数の正解は / で区切る)" value="${esc(x.ans)}">`:x.c.map((c,j)=>`<div class="orow"><input type="radio" name="k${i}" style="flex:none" data-p="${P}k" data-n="1" value="${j}" ${x.k==j?'checked':''}><input data-p="${P}c.${j}" placeholder="選択肢${'ABCD'[j]}(○=正解)" value="${esc(c)}"></div>`).join('')+`<input data-p="${P}ans" placeholder="答えの文章(任意)" value="${esc(x.ans)}">`)+
+ return `<details class="qd" data-d="q${i}" ${O.dt['q'+i]?'open':''}><summary>${i+1} ・ ${tl} ・ ${esc((x.q||'—').slice(0,14))}</summary><div class="orow"><select data-p="${P}t" data-r="1">${[['c4','4択'],['c2','2択'],['w','筆記']].map(([v,l])=>`<option value="${v}" ${x.t==v?'selected':''}>${l}</option>`).join('')}</select><button data-a="qdel" data-v="${i}">🗑 削除</button></div><textarea data-p="${P}q" placeholder="問題文">${esc(x.q)}</textarea>`+
+ (x.t=='w'?`<input data-p="${P}ans" placeholder="正解(/で複数)" value="${esc(x.ans)}">`:x.c.map((c,j)=>`<div class="orow"><input type="radio" name="k${i}" style="flex:none" data-p="${P}k" data-n="1" value="${j}" ${x.k==j?'checked':''}><input data-p="${P}c.${j}" placeholder="${'ABCD'[j]} (○=正解)" value="${esc(c)}"></div>`).join('')+`<input data-p="${P}ans" placeholder="答え文(任意)" value="${esc(x.ans)}">`)+
  dtl(`q${i}s`,'⚙ ダメージ・制限時間',`<div class="og"><label>ダメージ<input type="number" data-p="${P}dmg" data-n="1" value="${x.dmg}"></label><label>秒(0=なし)<input type="number" data-p="${P}time" data-n="1" value="${x.time}"></label></div>`)+dtl(`q${i}m`,'🖼🔊 画像・音声',fl('img','🖼 画像')+fl('aud','🔊 音声'))+dtl(`q${i}e`,'💡 解説',`<textarea data-p="${P}e" placeholder="解説">${esc(x.e)}</textarea>${fl('eimg','🖼 解説の画像')}`)+`</details>`}
 function chkSet(){const m=O.m;if(!m.title.trim())return'タイトルを入れてください';if(!m.qs.length)return'問題がありません';
  for(let i=0;i<m.qs.length;i++){const x=m.qs[i],n=`第${i+1}問: `;if(!x.q.trim())return n+'問題文が空です';if(x.t=='w'){if(!x.ans.trim())return n+'正解を入れてください'}else{const c=x.c.map(s=>s.trim());if(c.some(s=>!s))return n+'選択肢が空です';if(new Set(c).size<c.length)return n+'同じ選択肢があります'}}return''}
@@ -387,7 +420,7 @@ function shrink(f,max){return new Promise((res,rej)=>{const im=new Image,u=URL.c
 async function onFile(inp){const f=inp.files[0];if(!f)return;const p=inp.dataset.file;try{let d;if(p.endsWith('aud')){if(f.size>400*1024)return toast('音声は400KBまでです');d=await new Promise((r,j)=>{const x=new FileReader;x.onload=()=>r(x.result);x.onerror=j;x.readAsDataURL(f)})}else d=await shrink(f,640);setP(O,p,d);render()}catch(e){toast('読み込めませんでした')}}
 async function pub(){if(user.local)return toast(NOONL);const e=chkSet();if(e)return toast(e);const m=O.m;const{error}=await sb.from('qsets').insert({author_name:S.name||'名無し',title:m.title.trim(),subject:m.subject,vis:m.vis,items:clean()});if(error)return toast(error.message);toast('投稿しました!');O.m={title:'',subject:'数学',vis:'public',qs:[mkq()]};O.dt={q0:1};O.mt='view';O.f.src='mine';render()}
 /* ---- 観覧 ---- */
-const pick=()=>`<div class="sm"><b>対戦に使う問題セットを選ぶ</b></div><div id="vw"></div><button data-a="nav" data-v="create">← 戻る</button>`;
+const pick=()=>`<div id="vw"></div><button data-a="nav" data-v="create">← 戻る</button>`;
 async function loadSets(){const f=O.f,pk=O.v=='pick';
  const draw=()=>{const e=$('vw');if(!e)return;e.innerHTML=seg('bsrc',[['all','全て'],['friend','フレンド'],['public','公開'],['mine','自分']],f.src)+seg('bsort',[['new','新規順'],['pop','人気順']],f.sort)+`<div class="orow"><input id="bq" placeholder="タイトル・作者で検索" value="${esc(f.q)}"><button data-a="bs">🔍</button></div><div id="sl"></div>`;
   $('sl').innerHTML=O.sets.length?O.sets.map(r=>`<div class="oc"><div><b>${esc(r.title)}</b> <span class="tg b">${esc(r.subject)}</span>${r.vis=='friends'?' 👥':''}</div><span class="sm">${esc(r.author_name)} ・ ${String(r.created_at).slice(0,10)} ・ ❤${r.likes}</span><div class="orow">${pk?`<button class="go" data-a="pk" data-v="${r.id}">✔ これで対戦</button>`:`<button data-a="bplay" data-v="${r.id}">▶遊ぶ</button><button data-a="bbat" data-v="${r.id}">⚔対戦</button><button data-a="blike" data-v="${r.id}">${O.lk.has(r.id)?'❤':'🤍'}</button>${r.author_id==user.id?`<button data-a="bdel" data-v="${r.id}">🗑</button>`:''}`}</div></div>`).join(''):'<div class="slot">投稿がありません</div>';sgAnim($B())};
@@ -400,13 +433,13 @@ async function loadSets(){const f=O.f,pk=O.v=='pick';
  O.sets=data||[];O.lk=new Set((lk||[]).map(x=>x.set_id));draw()}
 /* ---- 1人で遊ぶ(履歴・図鑑なし) ---- */
 async function solo(items,title,back){O.v='solo';let me=2000,en=2000,sur=false;O.mySur=false;$B().innerHTML='<div id="phd"></div><div id="opq" class="oc"></div><button data-a="sur" style="background:#f5d0d0">🏳 降参</button>';
- const hd=i=>$('phd').innerHTML=`<div class="sm">${esc(title)} 第${i+1}問 / ${items.length}</div>`+bar(S.name||'あなた',me,2000)+bar('相手',en,2000);
+ const hd=i=>$('phd').innerHTML=`<div class="sm">${esc(title)} ${i+1} / ${items.length}</div>`+bar(S.name||'あなた',me,2000)+bar('相手',en,2000);
  for(let i=0;i<items.length&&me>0&&en>0;i++){hd(i);const it=items[i],box=$('opq'),r=await ask(box,it,it.time|0);if(r===null){sur=true;break}
   const d=it.dmg||400;if(r){en-=d;SE.ok();SE.hit()}else{me-=d;SE.ng()}hd(i);box.innerHTML=`<div class="res ${r?'g':'r'}">${r?'⭕ 正解! '+d+'ダメージ':'❌ 不正解… '+d+'ダメージをうけた'}</div>${exp(it)}<button id="onx">次へ ▶</button>`;await wait($('onx'));if(O.mySur){sur=true;break}}
  const res=sur?'lose':me>en?'win':me<en?'lose':'draw';O.v='sres';res=='win'?SE.win():SE.lose();
- $B().innerHTML=`<div class="rc ${res=='lose'?'lose':''}"><h2>${res=='win'?'🏆 勝ち!':res=='lose'?'💧 負け…':'🤝 引き分け'}</h2><div class="sm">履歴・図鑑には記録されません</div></div><button class="big go" data-a="sagain">🔁 もう一度</button><button class="big" data-a="sback">もどる</button>`;O.again=()=>solo(items,title,back);O.sback=back}
+ $B().innerHTML=`<div class="rc ${res=='lose'?'lose':''}"><h2>${res=='win'?'🏆 勝ち!':res=='lose'?'💧 負け…':'🤝 引き分け'}</h2></div><button class="big go" data-a="sagain">🔁 もう一度</button><button class="big" data-a="sback">もどる</button>`;O.again=()=>solo(items,title,back);O.sback=back}
 /* ---- 操作 ---- */
-const A={otab:d=>{const k=d.dataset.v,inMk=['make','solo','sres'].includes(O.v);if(O.v=='solo'){toast('対戦中は切り替えられません');return}if(k=='battle'){if(!inMk)return;O.v=O.room?'room':'list'}else{if(O.v=='play'){toast('対戦中は切り替えられません');return}if(!inMk){if(O.room&&!confirm('部屋から出て「問題作成」に切り替えますか?'))return;leave();O.bot=0}O.mt=k=='view'?'view':'edit';O.v='make'}render()},nav:d=>{O.v=d.dataset.v;render()},who:d=>{O.d.who=d.dataset.v;O.v='create';render()},ctab:0,mode:d=>{O.d.mode=d.dataset.v;render()},rnd:()=>{O.d.pw=String(Math.random()*1e4|0).padStart(4,'0');render()},pinset:async()=>{const v=await pinPad({title:'🔒 部屋のパスワード',sub:'4けたの数字を入力してください',init:O.d.pw,reveal:true});if(v!=null){O.d.pw=v;render()}},
+const A={otab:d=>{const k=d.dataset.v,inMk=['make','solo','sres'].includes(O.v);if(O.v=='solo'){toast('対戦中は切り替えられません');return}if(k=='battle'){if(!inMk)return;O.v=O.room?'room':'list'}else{if(O.v=='play'){toast('対戦中は切り替えられません');return}if(!inMk){if(O.room&&!confirm('部屋から出て「問題作成」に切り替えますか?'))return;leave();O.bot=0}O.mt=k=='view'?'view':'edit';O.v='make'}render()},nav:d=>{O.v=d.dataset.v;render()},who:d=>{O.d.who=d.dataset.v;O.v='create';render()},ctab:0,mode:d=>{O.d.mode=d.dataset.v;render()},mvis:d=>{O.m.vis=d.dataset.v;render()},rtab:d=>{O.d.tab=d.dataset.v;render()},step:d=>{const f=d.dataset.f;O.d[f]=Math.max(1,(+O.d[f]||0)+ +d.dataset.s);render()},tmon:()=>{const D=O.d;if(D.time>0){D._t=D.time;D.time=0}else D.time=D._t||20;render()},tgall:d=>{const f=d.dataset.f,a=f=='stars'?[1,2,3,4,5,6,7]:[...SUBJ];O.d[f]=O.d[f].length==a.length?[]:a;render()},rnd:()=>{O.d.pw=String(Math.random()*1e4|0).padStart(4,'0');render()},pinset:async()=>{const v=await pinPad({title:'🔒 鍵',sub:'',init:O.d.pw,reveal:true});if(v!=null){O.d.pw=v;render()}},
  blv:d=>{O.d.lv=+d.dataset.v;render()},fast:d=>{O.d.fast=d.dataset.v=='1';render()},src:d=>{O.d.src=d.dataset.v;render()},topick:()=>{O.v='pick';render()},
  pk:d=>{const r=O.sets.find(x=>x.id==d.dataset.v);O.d.src='set';O.d.setId=r.id;O.d.setTitle=r.title;O.v='create';render()},
  tg:d=>{const f=d.dataset.f,v=f=='stars'?+d.dataset.v.slice(1):d.dataset.v,a=O.d[f],i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);render()},
@@ -425,7 +458,7 @@ const A={otab:d=>{const k=d.dataset.v,inMk=['make','solo','sres'].includes(O.v);
 const L=$('ol');
 $('obk').onclick=back;
 L.addEventListener('click',e=>{const d=e.target.closest('[data-a]');if(d&&A[d.dataset.a]){SE.click&&SE.click();A[d.dataset.a](d)}});
-L.addEventListener('input',e=>{const t=e.target,p=t.dataset.p;if(!p)return;if(t.type=='radio'&&!t.checked)return;let v=t.value;if(t.dataset.n)v=+v;setP(O,p,v);if(t.dataset.r){const q=O.m.qs[+p.split('.')[2]];if(q.t=='c2')q.c.length=2;else if(q.t=='c4')while(q.c.length<4)q.c.push('');if(q.k>=q.c.length)q.k=0;render()}});
+L.addEventListener('input',e=>{const t=e.target,p=t.dataset.p;if(t.dataset.pre){const v=+t.value;if(v){const D=O.d,k=t.dataset.pre;if(k=='hp')D.hh=D.gh=v;else if(k=='dm')D.hd=D.gd=v;else if(k=='n')D.n=v;else D.time=v;render()}return}if(!p)return;if(t.type=='radio'&&!t.checked)return;let v=t.value;if(t.dataset.n)v=+v;if(t.dataset.b)v=v=='1';setP(O,p,v);if(t.dataset.rr){render();return}if(t.dataset.r){const q=O.m.qs[+p.split('.')[2]];if(q.t=='c2')q.c.length=2;else if(q.t=='c4')while(q.c.length<4)q.c.push('');if(q.k>=q.c.length)q.k=0;render()}});
 L.addEventListener('change',e=>{if(e.target.dataset.file)onFile(e.target)});
 L.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.d;if(k)O.dt[k]=e.target.open},true);
 })();
