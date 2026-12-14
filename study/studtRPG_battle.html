@@ -154,7 +154,7 @@ details:not([open]){gap:0}
 
 <div id="ol" class="scr">
 <nav id="tabs" role="tablist" style="--n:3;--i:0"><i class="th"></i><button role="tab" class="on" data-a="otab" data-v="battle">⚔ 対戦</button><button role="tab" data-a="otab" data-v="make">✍ 問題作成</button><button role="tab" data-a="otab" data-v="view">👀 観覧</button></nav>
-<div id="oh"><button id="obk">← 閉じる</button><b id="ott">勉強RPG 対戦</b><span id="who"></span></div>
+<div id="oh"><button id="obk">← 戻る</button><b id="ott">勉強RPG 対戦</b><span id="who"></span></div>
 <div id="ob"></div><div id="of"></div>
 </div>
 <div id="toast"></div>
@@ -167,8 +167,6 @@ details:not([open]){gap:0}
 <script src="q_star6.js"></script>
 <script src="q_star7.js"></script>
 <script>
-/* ===== 設定: 「← 閉じる」で戻る本体ファイル ===== */
-const HOME='studtRPG11.html';
 const SB_URL='https://wxvodrdrkapoulivmzyr.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind4dm9kcmRya2Fwb3VsaXZtenlyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMxOTEwODUsImV4cCI6MjEwODc2NzA4NX0.D54gcTMqfdHNYjs29U41zgEQpRC8v4QkBC7m4XkUSXE';
 const sbStore=(()=>{try{const k='__sbt';localStorage.setItem(k,'1');localStorage.removeItem(k);return localStorage}catch(e){const m={};return{getItem:k=>(k in m?m[k]:null),setItem:(k,v)=>{m[k]=v},removeItem:k=>{delete m[k]}}}})();
 let sb=(SB_URL&&window.supabase)?supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:sbStore}}):null;
@@ -278,12 +276,12 @@ let lastV='';
 const tabOf=()=>['make','solo','sres'].includes(O.v)?(O.mt=='view'?2:1):0;
 function open(mode){O.v=mode=='battle'?(O.room?'room':'list'):'make';render()}
 function leave(){if(O.room){const r=O.room;try{O.ch&&O.ch.unsubscribe()}catch(e){}if(sb)sb.rpc('close_battle',{p_id:r});O.room=null;O.ch=null;O.peer=null}}
-function back(){if(O.v=='play'&&!confirm('対戦中です。降参して戻りますか?'))return;if(O.v=='play')A.sur(1);leave();O.bot=0;location.href=HOME}
+function back(){if(O.v=='solo'){toast('プレイ中は戻れません');return}if(O.v=='play'&&!confirm('対戦中です。降参して戻りますか?'))return;if(O.v=='play')A.sur(1);leave();O.bot=0;O.v='list';render()}
 window.olHost=async nm=>{if(!need_())throw new Error('ログインが必要です');leave();const d=O.d;d.who='h';d.mode='free';d.name=nm;const s=mkS(),{data,error}=await sb.rpc('create_battle',{p_name:nm,p_host_name:S.name||'名無し',p_pw:null,p_settings:s});if(error)throw error;Object.assign(O,{s,room:data,role:'h',nm,hn:S.name,v:'room',bot:0});connect();return data};
 window.olOpen=()=>open('battle');
 window.olJoin=async id=>{if(!need_())return;leave();open('battle');await joinRoom(id,false)};
 /* ---- 画面 ---- */
-function render(){const v=O.v=='hub'?'list':O.v,B=$B(),same=v===lastV,st=B.scrollTop,t=tabOf(),tb=$('tabs');tb.style.setProperty('--i',t);[...tb.querySelectorAll('button')].forEach((b,i)=>{b.classList.toggle('on',i==t);b.setAttribute('aria-selected',i==t)});
+function render(){const v=O.v=='hub'?'list':O.v,B=$B(),same=v===lastV,st=B.scrollTop,t=tabOf(),tb=$('tabs');tb.style.setProperty('--i',t);[...tb.querySelectorAll('button')].forEach((b,i)=>{b.classList.toggle('on',i==t);b.setAttribute('aria-selected',i==t)});$('obk').style.visibility=(t==0&&v=='list')?'hidden':'visible';
  const f={list,create,room,make,pick}[v];if(f){B.innerHTML=f();sgAnim(B);if(v=='list')loadList();if(v=='pick'||(v=='make'&&O.mt=='view'))loadSets()}
  if(!same){B.classList.remove('vin');void B.offsetWidth;B.classList.add('vin');lastV=v;B.scrollTop=0}else B.scrollTop=st;ft()}
 function ft(){const e=$('of');if(!O.room){e.style.display='none';return}e.style.display='block';const o=O.peer;
