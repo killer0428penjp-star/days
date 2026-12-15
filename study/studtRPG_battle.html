@@ -314,6 +314,60 @@ html:is([data-d=mono],[data-d=milk],[data-d=mint]) .pd i,html:is([data-d=mono],[
 html:is([data-d=mono],[data-d=milk],[data-d=mint]) #toast{background:var(--ac);color:var(--on);border-radius:999px}
 html:is([data-d=mono],[data-d=milk],[data-d=mint]) #ob.vin{animation:monoIn .38s cubic-bezier(.2,.8,.2,1)}
 @keyframes monoIn{from{opacity:0;transform:translateY(8px)}}
+
+/* ---------- 観覧カード(左:題名/いいね 右:教科/作成者/日付) ---------- */
+.sh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:stretch}
+.sL{display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-width:0}
+.sR{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;gap:7px;min-width:0;max-width:44vw}
+.sL .st{font-size:16px;font-weight:bold;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sR .ss{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sR .sa,.sR .sdt{font-size:12px;line-height:1.2;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lr{display:flex;align-items:center;gap:8px;font-size:12px;line-height:1;color:var(--mute)}
+.lr .lk{font-size:12px;line-height:1;padding:.35em .75em;border-radius:999px;box-shadow:none;filter:grayscale(1);opacity:.7}
+.lr .lk.on{filter:none;opacity:1}
+/* ---------- 作成画面 ---------- */
+#ed{display:flex;flex-direction:column;gap:12px;width:100%;min-width:0;max-width:100%}#ed>*{flex:none;min-width:0}
+.eh{display:flex;gap:8px;align-items:center}.eh .sp{flex:1}.eh b{font-size:15px}.eh>button:not(.sq){flex:none;padding:.5em 1em}
+.qn{min-width:4.5em;text-align:center}
+.ea{display:block;width:100%;resize:none;overflow:hidden;font:inherit;color:inherit;line-height:1.55;border:1px dashed var(--bd);border-radius:10px;background:transparent;padding:.5em;box-shadow:none}
+.eq{font-size:max(18px,3vmin);font-weight:bold;text-align:center;min-height:3.6em}
+.emd{display:flex;flex-direction:column;align-items:center;gap:8px}
+.eadd{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:84px;border:2px dashed var(--bd);border-radius:12px;color:var(--mute);font-weight:bold;font-size:14px;cursor:pointer}.eadd.s{min-height:44px;font-size:13px}
+.eim{position:relative;display:flex;justify-content:center;width:100%}
+.eib{position:absolute;top:6px;right:6px;display:flex;gap:6px}.eib button{width:36px;height:36px;padding:0;flex:none;border-radius:50%;font-size:15px}
+.eau{display:flex;align-items:center;gap:8px;width:100%}.eau audio{flex:1;min-width:0}
+.ech{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ech.w{grid-template-columns:minmax(0,1fr)}
+.ecr{display:flex;align-items:center;gap:8px;padding:.3em .5em;border:2px solid var(--line);border-radius:12px;background:var(--paper);min-height:56px}
+.ecr input,.ew{flex:1;min-width:0;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;padding:.3em!important;font-size:15px;color:inherit}
+.ew{border:2px solid var(--line)!important;border-radius:12px!important;background:var(--paper)!important;min-height:56px;width:100%}
+.ecb{flex:none;width:30px;height:30px;padding:0;border-radius:50%;background:var(--oak2);color:#ffe9a3;font-size:13px;font-weight:bold;box-shadow:none}
+.ecr.okc{background:#bdebc8!important;border-color:#5bb974}.ecr.okc .ecb{background:var(--ok);color:#fff}
+.ex{display:flex;flex-direction:column;gap:8px}.ex .ea{min-height:3.4em;font-size:14px}.ex input{font-size:14px}
+.cap{font-size:11px;color:var(--mute);text-align:center}
+.fin{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:bold;color:var(--mute)}.fin input,.fin select,.fin textarea{font-size:16px;font-weight:normal;color:var(--tx);width:100%}
+/* 問題一覧(サイドバー) */
+#qside{position:fixed;inset:0;z-index:80;pointer-events:none}#qside.open{pointer-events:auto}
+.qsb{position:absolute;inset:0;background:#0007;opacity:0;transition:opacity .28s}#qside.open .qsb{opacity:1}
+.qsp{position:absolute;left:0;top:0;bottom:0;width:min(88vw,360px);background:var(--paper);display:flex;flex-direction:column;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 0 env(safe-area-inset-bottom);transform:translateX(-102%);transition:transform .3s cubic-bezier(.2,.8,.2,1);box-shadow:6px 0 30px #0005}
+#qside.open .qsp{transform:none}
+.qsp .eh{padding:0 12px}.qsl{flex:1;overflow:auto;display:flex;flex-direction:column}
+.qsi{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer}.qsi.on{background:color-mix(in srgb,var(--gold3) 22%,transparent)}
+.qsi .qnum{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;background:var(--oak2);color:#ffe9a3}
+.qsi .rt{flex:1;min-width:0;display:flex;flex-direction:column}.qsi .rt b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qsi small{color:var(--mute);font-size:11px}
+.qsi .ic{flex:none;width:34px;height:34px;padding:0}
+.qsp .fmf{padding:8px 12px}
+.crw{display:flex;justify-content:center;padding:4px 0}#crc{touch-action:none;max-width:100%;border-radius:8px;cursor:crosshair}
+/* フラット系の調整 */
+html:is([data-d=mono],[data-d=milk],[data-d=mint]) .sc .lr .lk{border:1px solid var(--ol);background:none}
+html:is([data-d=mono],[data-d=milk],[data-d=mint]) .sc .lr .lk.on{background:var(--ac);color:var(--on);border-color:var(--ac)}
+html:is([data-d=mono],[data-d=milk],[data-d=mint]) #ob>#ed{margin-inline:0}html:is([data-d=mono],[data-d=milk],[data-d=mint]) #ed>*{margin-inline:16px}html:is([data-d=mono],[data-d=milk],[data-d=mint]) #ed>.big{margin-inline:0}
+html:is([data-d=mono],[data-d=milk],[data-d=mint]) .ecr{background:var(--pg);border-color:var(--ol)}html:is([data-d=mono],[data-d=milk],[data-d=mint]) .ecb{background:var(--sf2);color:var(--ink)}
+html:is([data-d=mono],[data-d=milk],[data-d=mint]) .ecr.okc{background:color-mix(in srgb,var(--ac) 14%,var(--pg))!important;border-color:var(--ac)}html:is([data-d=mono],[data-d=milk],[data-d=mint]) .ecr.okc .ecb{background:var(--ac);color:var(--on)}
+html:is([data-d=mono],[data-d=milk],[data-d=mint]) .ew{background:var(--pg)!important;border-color:var(--ol)!important}
+html:is([data-d=mono],[data-d=milk],[data-d=mint]) .eadd,html:is([data-d=mono],[data-d=milk],[data-d=mint]) .ea{border-color:var(--ol)}
+html:is([data-d=mono],[data-d=milk],[data-d=mint]) .qsp{background:var(--md)}html:is([data-d=mono],[data-d=milk],[data-d=mint]) .qsi{border-color:var(--hl)}html:is([data-d=mono],[data-d=milk],[data-d=mint]) .qsi.on{background:var(--sf)}html:is([data-d=mono],[data-d=milk],[data-d=mint]) .qsi .qnum{background:var(--sf2);color:var(--ink)}
+html:is([data-d=mono],[data-d=milk],[data-d=mint]) .eib button{background:var(--md)}
+html:is([data-d=mono],[data-d=milk],[data-d=mint]) .oc.ev{border-bottom:1px solid var(--hl)}
 </style></head><body>
 <div id="auth" class="scr"><div class="ac">
 <h1>⚔ 勉強RPG</h1>
@@ -454,7 +508,7 @@ let lastV='';
 const tabOf=()=>['make','solo','sres'].includes(O.v)?1:0;
 function open(mode){lobby();O.v=mode=='battle'?(O.room?'room':'list'):'make';render()}
 function leave(){if(O.room){const r=O.room;try{O.ch&&O.ch.unsubscribe()}catch(e){}if(sb)sb.rpc('close_battle',{p_id:r}).then(()=>ping(),()=>ping());O.room=null;O.ch=null;O.peer=null}}
-function back(){if(O.v=='make'&&O.mt!='view'){if(O.mt=='edit')saveDraft();O.mt=O.mt=='edit'?'drafts':'view';render();return}if(O.v=='solo'){toast('プレイ中は戻れません');return}if(O.v=='play'&&!confirm('対戦中です。降参して戻りますか?'))return;if(O.v=='play')A.sur(1);leave();O.bot=0;O.v='list';render()}
+function back(){if(O.v=='make'&&O.fin){O.fin=false;render();return}if(O.v=='make'&&O.mt!='view'){if(O.mt=='edit')saveDraft();O.mt=O.mt=='edit'?'drafts':'view';render();return}if(O.v=='solo'){toast('プレイ中は戻れません');return}if(O.v=='play'&&!confirm('対戦中です。降参して戻りますか?'))return;if(O.v=='play')A.sur(1);leave();O.bot=0;O.v='list';render()}
 window.olHost=async nm=>{if(!need_())throw new Error('ログインが必要です');leave();const d=O.d;d.who='h';d.mode='free';d.name=nm;const s=mkS(),{data,error}=await sb.rpc('create_battle',{p_name:nm,p_host_name:S.name||'名無し',p_pw:null,p_settings:s});if(error)throw error;Object.assign(O,{s,room:data,role:'h',nm,hn:S.name,v:'room',bot:0});connect();ping();return data};
 window.olOpen=()=>open('battle');
 window.olJoin=async id=>{if(!need_())return;leave();open('battle');await joinRoom(id,false)};
@@ -489,7 +543,7 @@ function openDesign(){const c=document.documentElement.dataset.d||'classic';moda
 const syncHead=f=>{const act=f.src!='all'||f.sort!='new'||(f.subj&&f.subj!='all');document.querySelectorAll('#ob .chips button').forEach(b=>b.classList.toggle('on',b.dataset.v==f.src));const fb=document.querySelector('#ob .fi');if(fb)fb.classList.toggle('on',act)};
 /* ---- 画面 ---- *//* ---- 画面 ---- */
 function render(){const v=O.v=='hub'?'list':O.v,B=$B(),same=v===lastV,st=B.scrollTop,t=tabOf(),tb=$('tabs');tb.style.setProperty('--i',t);[...tb.querySelectorAll('button')].forEach((b,i)=>{b.classList.toggle('on',i==t);b.setAttribute('aria-selected',i==t)});$('obk').style.visibility=(t==0&&v=='list')?'hidden':'visible';document.querySelectorAll('#bn [data-t]').forEach(b=>b.classList.toggle('on',+b.dataset.t==t));
- const f={list,create,room,make,pick}[v];if(f){B.innerHTML=f();sgAnim(B);if(v=='list'){loadList();loadHist('rooms')}if(v=='pick'||(v=='make'&&O.mt=='view'))loadSets()}
+ const f={list,create,room,make,pick}[v];if(f){B.innerHTML=f();sgAnim(B);autoTA(B);if(v=='list'){loadList();loadHist('rooms')}if(v=='pick'||(v=='make'&&O.mt=='view'))loadSets()}
  if(v=='make'&&O.mt=='edit')saveDraft();
  if(!same){B.classList.remove('vin');void B.offsetWidth;B.classList.add('vin');lastV=v;B.scrollTop=0}else B.scrollTop=st;ft()}
 function ft(){const e=$('of');if(!O.room){e.style.display='none';return}e.style.display='block';const o=O.peer;
@@ -592,24 +646,47 @@ function runBot(qs){const s=O.s,b=O.bot,fast=s.mode!='n';O.qs0=qs;
 /* ---- 問題作成 ---- */
 function drafts(){return `<div class="sr"><button class="sq" data-a="bk" aria-label="戻る">←</button><div class="rm cpu fr" style="flex:1" data-a="dnew"><span class="mk">＋</span><div class="rt"><b>新規</b></div></div></div>`+(DR.length?'<div class="sm">下書き</div>':'')+DR.map(x=>`<div class="rm lk" data-a="dopen" data-v="${x.id}"><span class="mk">✍</span><div class="rt"><b>${esc(x.title||((x.data.qs||[]).find(q=>q.q)||{q:''}).q.slice(0,16)||'無題')}</b><small>${(x.data.qs||[]).length}問 ・ ${ago(new Date(x.updated_at).getTime())}</small></div><button class="ic" data-a="ddel" data-v="${x.id}" aria-label="削除">🗑</button></div>`).join('')}
 const make=()=>O.mt=='edit'?editor():O.mt=='drafts'?drafts():`<div id="vw"></div>`;
-function editor(){const m=O.m;return `<div class="orow"><button class="sq" data-a="bk" aria-label="戻る">←</button><input data-p="m.title" placeholder="タイトル" maxlength="40" value="${esc(m.title)}"><select data-p="m.subject">${[...SUBJ,'その他'].map(s=>`<option ${m.subject==s?'selected':''}>${s}</option>`).join('')}</select></div><textarea data-p="m.desc" placeholder="説明(任意・観覧でカードを開くと表示)" maxlength="200" rows="2">${esc(m.desc||'')}</textarea>${seg('mvis',[['public','🌐 公開'],['friends','👥 友達']],m.vis)}`+
- dtl('g','⚙ 一括',`<div class="orow"><input id="gdm" type="number" value="400"><button data-a="qall" data-v="dmg">ダメージ</button></div><div class="orow"><input id="gtm" type="number" value="0"><button data-a="qall" data-v="time">秒</button></div>`)+
- m.qs.map(qcard).join('')+`<div class="orow"><button data-a="qadd">➕ 追加(${m.qs.length}/30)</button><button data-a="qtry">▶ 試す</button><button class="go" data-a="qpub">📤 投稿</button></div>`}
-function qcard(x,i){const P=`m.qs.${i}.`,fl=(k,l)=>`<div class="orow"><label class="fl">${l}<input type="file" accept="${k=='aud'?'audio/*':'image/*'}" data-file="${P+k}"></label>${x[k]?`<span>✅</span><button data-a="qclr" data-v="${P+k}">✖</button>`:''}</div>`,tl={c4:'4択',c2:'2択',w:'筆記'}[x.t];
- return `<details class="qd" data-d="q${i}" ${O.dt['q'+i]?'open':''}><summary>${i+1} ・ ${tl} ・ ${esc((x.q||'—').slice(0,14))}</summary><div class="orow"><select data-p="${P}t" data-r="1">${[['c4','4択'],['c2','2択'],['w','筆記']].map(([v,l])=>`<option value="${v}" ${x.t==v?'selected':''}>${l}</option>`).join('')}</select><button data-a="qdel" data-v="${i}">🗑 削除</button></div><textarea data-p="${P}q" placeholder="問題文">${esc(x.q)}</textarea>`+
- (x.t=='w'?`<input data-p="${P}ans" placeholder="正解(/で複数)" value="${esc(x.ans)}">`:x.c.map((c,j)=>`<div class="orow"><input type="radio" name="k${i}" style="flex:none" data-p="${P}k" data-n="1" value="${j}" ${x.k==j?'checked':''}><input data-p="${P}c.${j}" placeholder="${'ABCD'[j]} (○=正解)" value="${esc(c)}"></div>`).join('')+`<input data-p="${P}ans" placeholder="答え文(任意)" value="${esc(x.ans)}">`)+
- dtl(`q${i}s`,'⚙ ダメージ・制限時間',`<div class="og"><label>ダメージ<input type="number" data-p="${P}dmg" data-n="1" value="${x.dmg}"></label><label>秒(0=なし)<input type="number" data-p="${P}time" data-n="1" value="${x.time}"></label></div>`)+dtl(`q${i}m`,'🖼🔊 画像・音声',fl('img','🖼 画像')+fl('aud','🔊 音声'))+dtl(`q${i}e`,'💡 解説',`<textarea data-p="${P}e" placeholder="解説">${esc(x.e)}</textarea>${fl('eimg','🖼 解説の画像')}`)+`</details>`}
+const qtl={c4:'4択',c2:'2択',w:'筆記'},QMAX=300;
+const qi=()=>{const m=O.m;m.cur=Math.min(Math.max(0,m.cur|0),m.qs.length-1);return m.cur};
+const nq=s=>{const q=mkq();if(s){q.t=s.t;q.dmg=s.dmg;q.time=s.time;if(s.t=='c2')q.c=['','']}return q};
+const getP=(o,p)=>p.split('.').reduce((c,k)=>c[k],o);
+const autoTA=B=>B.querySelectorAll('textarea.ea').forEach(t=>{t.style.height='auto';t.style.height=Math.max(t.scrollHeight,40)+'px'});
+function imgSlot(P,k,x,lab){return okI(x[k])?`<div class="eim"><img class="oim" src="${esc(x[k])}" alt=""><div class="eib"><button data-a="qcrop" data-v="${P+k}" aria-label="切り取り">✂</button><button data-a="qclr" data-v="${P+k}" aria-label="削除">🗑</button></div></div>`:`<label class="eadd">＋ ${lab}<input type="file" accept="image/*" data-file="${P+k}" hidden></label>`}
+function editor(){const m=O.m;if(O.fin)return finish();const i=qi(),n=m.qs.length,x=m.qs[i],P=`m.qs.${i}.`,t=O.qt||'b';
+const pr=(f,list)=>`<div class="mg">${list.map(v=>`<button class="${x[f]==v?'on':''}" data-a="qset" data-f="${f}" data-v="${v}">${v}</button>`).join('')}</div>`,
+nc=(l,f,st)=>`<div class="ctl">${l}<div class="ns"><button data-a="qstep" data-f="${f}" data-s="-${st}" aria-label="−">−</button><input type="number" inputmode="numeric" data-p="${P}${f}" data-n="1" min="${f=='dmg'?1:0}" value="${x[f]}"><button data-a="qstep" data-f="${f}" data-s="${st}" aria-label="＋">＋</button></div></div>`,
+grp=(l,b,w)=>`<div class="rg ${w?'w':''}"><div class="rgb">${b}</div><div class="rgl">${l}</div></div>`;
+let S;
+if(t=='b')S=grp('形式',seg('qt',[['c4','4択'],['c2','2択'],['w','筆記']],x.t),1)+grp('操作',`<div class="orow"><button data-a="qdup">⧉ 複製</button><button data-a="qdel" data-v="${i}">🗑 削除</button></div>`,1);
+else if(t=='s')S=grp('ダメージ',nc('⚔','dmg',50)+pr('dmg',[100,200,400,600,800,1000]),1);
+else if(t=='t')S=grp('制限時間(0=なし)',nc('⏱ 秒','time',5)+pr('time',[0,10,15,20,30,60]),1);
+else S=grp('全問に反映',`<div class="orow"><button data-a="qall" data-f="dmg">⚔ ${x.dmg} を全問へ</button><button data-a="qall" data-f="time">⏱ ${x.time>0?x.time+'秒':'なし'} を全問へ</button></div>`,1);
+const media=imgSlot(P,'img',x,'画像を追加')+(okA(x.aud)?`<div class="eau"><audio controls src="${esc(x.aud)}"></audio><button class="ic" data-a="qclr" data-v="${P}aud" aria-label="音声を削除">🗑</button></div>`:`<label class="eadd s">🔊 音声を追加(400KBまで)<input type="file" accept="audio/*" data-file="${P}aud" hidden></label>`);
+const chs=x.t=='w'?`<input class="ew" data-p="${P}ans" placeholder="正解を入力(/で複数)" value="${esc(x.ans)}">`:x.c.map((c,j)=>`<div class="ecr ${x.k==j?'okc':''}"><button class="ecb" data-a="qk" data-v="${j}" aria-label="正解にする">${x.k==j?'✓':'ABCD'[j]}</button><input data-p="${P}c.${j}" placeholder="選択肢" value="${esc(c)}"></div>`).join('');
+let an='';try{an=ansOf(x)}catch(e){}
+const side=`<div id="qside" class="${O.qside?'open':''}"><div class="qsb" data-a="qside"></div><aside class="qsp"><div class="eh"><b>問題一覧(${n}/${QMAX})</b><span class="sp"></span><button class="sq" data-a="qside" aria-label="閉じる">×</button></div><div class="qsl">${m.qs.map((q,j)=>`<div class="qsi ${j==i?'on':''}" data-a="qsel" data-v="${j}"><span class="qnum">${j+1}</span><div class="rt"><b>${esc((q.q||'(未入力)').slice(0,30))}</b><small>${qtl[q.t]} ・ ⚔${q.dmg}${q.time>0?' ・ ⏱'+q.time+'秒':''}</small></div><button class="ic" data-a="qmv" data-v="${j}:-1" aria-label="上へ" ${j==0?'disabled':''}>↑</button><button class="ic" data-a="qmv" data-v="${j}:1" aria-label="下へ" ${j==n-1?'disabled':''}>↓</button></div>`).join('')}</div><div class="fmf"><button class="go" data-a="qadd">＋ 問題を追加</button></div></aside></div>`;
+return `<div id="ed"><div class="eh"><button class="sq" data-a="bk" aria-label="戻る">←</button><button data-a="qside">☰ 一覧</button><span class="sp"></span><button class="sq" data-a="qtry" aria-label="試す">▶</button><button class="go" data-a="qfin">確定する</button></div>`+
+`<div class="eh"><button class="sq" data-a="qnav" data-v="-1" aria-label="前へ" ${i==0?'disabled':''}>‹</button><b class="qn">${i+1} / ${n}</b><button class="sq" data-a="qnav" data-v="1" aria-label="次へ" ${i==n-1?'disabled':''}>›</button><span class="sp"></span><button data-a="qadd">＋ 追加</button></div>`+
+`<div class="oc ev"><textarea class="ea eq" data-p="${P}q" placeholder="問題文を入力" rows="2">${esc(x.q)}</textarea><div class="emd">${media}</div><div class="otm">⏱ ${x.time>0?x.time+'秒':'制限なし'}</div><div class="ech ${x.t=='w'?'w':''}">${chs}</div>${x.t=='w'?'':'<div class="cap">左の丸をタップすると正解になります</div>'}</div>`+
+`<div class="exp ex"><div>答え: <b>${esc(an||'—')}</b></div>${x.t=='w'?'':`<input data-p="${P}ans" placeholder="答え文(任意・空なら正解の選択肢)" value="${esc(x.ans)}">`}<textarea class="ea" data-p="${P}e" placeholder="解説を入力(任意)" rows="2">${esc(x.e)}</textarea>${imgSlot(P,'eimg',x,'解説に画像を追加')}</div>`+
+`<div class="rb"><div class="rbt" role="tablist">${[['b','基本'],['s','ダメージ'],['t','時間'],['a','一括']].map(([k,l])=>`<button role="tab" class="${t==k?'on':''}" data-a="qtab" data-v="${k}">${l}</button>`).join('')}</div><div class="rbp"><div class="rbi">${S}</div></div></div>`+
+`<button class="big go" data-a="qfin">確定する</button></div>`+side}
+function finish(){const m=O.m;return `<div id="ed"><div class="eh"><button class="sq" data-a="bk" aria-label="編集に戻る">←</button><b>確定(${m.qs.length}問)</b></div><label class="fin">名前<input data-p="m.title" placeholder="タイトル" maxlength="40" value="${esc(m.title)}"></label><label class="fin">項目<select data-p="m.subject">${[...SUBJ,'その他'].map(s=>`<option ${m.subject==s?'selected':''}>${s}</option>`).join('')}</select></label><label class="fin">説明<textarea data-p="m.desc" placeholder="説明(任意・観覧でカードを開くと表示)" maxlength="200" rows="3">${esc(m.desc||'')}</textarea></label><div class="fin">公開${seg('mvis',[['public','🌐 公開'],['friends','👥 友達']],m.vis)}</div><button class="big go" data-a="qpub">📤 投稿</button><button class="big" data-a="qdraft">↩ 戻る(下書きにする)</button></div>`}
 function chkSet(){const m=O.m;if(!m.title.trim())return'タイトルを入れてください';if(!m.qs.length)return'問題がありません';
  for(let i=0;i<m.qs.length;i++){const x=m.qs[i],n=`第${i+1}問: `;if(!x.q.trim())return n+'問題文が空です';if(x.t=='w'){if(!x.ans.trim())return n+'正解を入れてください'}else{const c=x.c.map(s=>s.trim());if(c.some(s=>!s))return n+'選択肢が空です';if(new Set(c).size<c.length)return n+'同じ選択肢があります'}}return''}
 const clean=()=>O.m.qs.map(x=>({...x,c:x.t=='w'?[]:x.c.map(s=>s.trim()),dmg:Math.max(1,x.dmg|0),time:Math.max(0,x.time|0)}));
 function shrink(f,max){return new Promise((res,rej)=>{const im=new Image,u=URL.createObjectURL(f);im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.7))};im.onerror=rej;im.src=u})}
-async function onFile(inp){const f=inp.files[0];if(!f)return;const p=inp.dataset.file;try{let d;if(p.endsWith('aud')){if(f.size>400*1024)return toast('音声は400KBまでです');d=await new Promise((r,j)=>{const x=new FileReader;x.onload=()=>r(x.result);x.onerror=j;x.readAsDataURL(f)})}else d=await shrink(f,640);setP(O,p,d);render()}catch(e){toast('読み込めませんでした')}}
-async function pub(){if(user.local)return toast(NOONL);const e=chkSet();if(e)return toast(e);const m=O.m,ds=(m.desc||'').trim(),row={author_name:S.name||'名無し',title:m.title.trim(),subject:m.subject,vis:m.vis,items:clean()};let r=await sb.from('qsets').insert(ds?{...row,description:ds}:row),noD=0;if(r.error&&ds&&/description/i.test(r.error.message||'')){noD=1;r=await sb.from('qsets').insert(row)}const error=r.error;if(error)return toast(error.message);toast(noD?'投稿しました(説明の保存には description 列が必要です)':'投稿しました!');delDraft(m.id);SCclear();O.m={title:'',subject:'数学',vis:'public',desc:'',qs:[mkq()]};O.dt={q0:1};O.mt='view';O.f.src='mine';render()}
+const CR={};
+function cropOut(im,sx,sy,sw,sh){const k=Math.min(1,640/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(sw*k));c.height=Math.max(1,Math.round(sh*k));c.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.75)}
+function drawCr(){const c=$('crc');if(!c)return;const x=c.getContext('2d'),s=CR.s;x.clearRect(0,0,c.width,c.height);x.drawImage(CR.im,0,0,c.width,c.height);if(s&&s.w>0&&s.h>0){x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,0,c.width,c.height);x.drawImage(CR.im,s.x/CR.k,s.y/CR.k,s.w/CR.k,s.h/CR.k,s.x,s.y,s.w,s.h);x.lineWidth=2;x.strokeStyle='#fff';x.strokeRect(s.x,s.y,s.w,s.h);x.setLineDash([6,5]);x.strokeStyle='#000';x.strokeRect(s.x,s.y,s.w,s.h);x.setLineDash([])}}
+function openCrop(srcUrl,p){const im=new Image;im.onload=()=>{CR.im=im;CR.p=p;CR.s=null;modal(`<div class="fmc"><div class="fmh">画像の切り取り<button class="fx" data-a="fclose" aria-label="閉じる">×</button></div><div class="fmb"><div class="crw"><canvas id="crc"></canvas></div><div class="sm" style="text-align:center">ドラッグで残す範囲を選んでください</div></div><div class="fmf"><button data-a="crall">そのまま使う</button><button class="go" data-a="crok">✂ 切り取る</button></div></div>`);const c=$('crc'),w=Math.min(innerWidth-64,380),k=Math.min(w/im.width,innerHeight*.5/im.height);CR.k=k;c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));drawCr();let st=null;const pt=e=>{const r=c.getBoundingClientRect();return{x:Math.min(Math.max(0,(e.clientX-r.left)*c.width/r.width),c.width),y:Math.min(Math.max(0,(e.clientY-r.top)*c.height/r.height),c.height)}};c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);st=pt(e);CR.s={x:st.x,y:st.y,w:0,h:0}};c.onpointermove=e=>{if(!st)return;const q=pt(e);CR.s={x:Math.min(st.x,q.x),y:Math.min(st.y,q.y),w:Math.abs(q.x-st.x),h:Math.abs(q.y-st.y)};drawCr()};c.onpointerup=()=>{st=null;if(CR.s&&(CR.s.w<10||CR.s.h<10))CR.s=null;drawCr()}};im.onerror=()=>toast('画像を開けませんでした');im.src=srcUrl}
+async function onFile(inp){const f=inp.files[0];if(!f)return;const p=inp.dataset.file;try{if(p.endsWith('aud')){if(f.size>400*1024)return toast('音声は400KBまでです');const d=await new Promise((r,j)=>{const x=new FileReader;x.onload=()=>r(x.result);x.onerror=j;x.readAsDataURL(f)});setP(O,p,d);render()}else{const d=await shrink(f,1000);inp.value='';openCrop(d,p)}}catch(e){toast('読み込めませんでした')}}
+async function pub(){if(user.local)return toast(NOONL);const e=chkSet();if(e)return toast(e);const m=O.m,ds=(m.desc||'').trim(),row={author_name:S.name||'名無し',title:m.title.trim(),subject:m.subject,vis:m.vis,items:clean()};let r=await sb.from('qsets').insert(ds?{...row,description:ds}:row),noD=0;if(r.error&&ds&&/description/i.test(r.error.message||'')){noD=1;r=await sb.from('qsets').insert(row)}const error=r.error;if(error)return toast(error.message);toast(noD?'投稿しました(説明の保存には description 列が必要です)':'投稿しました!');delDraft(m.id);SCclear();O.m={title:'',subject:'数学',vis:'public',desc:'',qs:[mkq()]};O.dt={q0:1};O.fin=false;O.qside=false;O.mt='view';O.f.src='mine';render()}
 /* ---- 観覧 ---- */
 const pick=()=>`<div id="vw"></div><button data-a="nav" data-v="create">← 戻る</button>`;
 const SC={};let sreq=0;const SCclear=()=>{for(const k in SC)delete SC[k]};
 let HD=true;
-const setCard=(r,pk)=>{const lk=O.lk.has(r.id),ds=(r.description||'').trim();return `<div class="sc" data-id="${r.id}"><div class="sh" data-a="bopen" data-v="${r.id}" role="button" tabindex="0"><div class="s1"><b class="st">${esc(r.title)}</b><span class="ss">${esc(r.subject)}</span><span class="sa">${esc(r.author_name)}${r.vis=='friends'?' 👥':''}</span></div><div class="s2"><span>${String(r.created_at).slice(0,10)}</span><span>いいね ${r.likes|0}</span><button class="lk ${lk?'on':''}" data-a="blike" data-v="${r.id}" aria-pressed="${lk}">${lk?'♥':'♡'} いいね!</button></div></div><div class="sd"><div><div class="sdi"><p class="sdsc ${ds?'':'no'}">${ds?eh(ds):'説明はありません'}</p><div class="orow">${pk?`<button class="go" data-a="pk" data-v="${r.id}">✔ これで対戦</button>`:`<button data-a="bplay" data-v="${r.id}">▶ プレイ</button><button data-a="bbat" data-v="${r.id}">⚔ 対戦</button>${r.author_id==user.id?`<button data-a="bdel" data-v="${r.id}">🗑</button>`:''}`}</div></div></div></div></div>`};
+const setCard=(r,pk)=>{const lk=O.lk.has(r.id),ds=(r.description||'').trim();return `<div class="sc" data-id="${r.id}"><div class="sh" data-a="bopen" data-v="${r.id}" role="button" tabindex="0"><div class="sL"><b class="st">${esc(r.title)}</b><div class="lr"><span>👍 ${r.likes|0}</span><button class="lk ${lk?'on':''}" data-a="blike" data-v="${r.id}" aria-pressed="${lk}" aria-label="いいね">👍</button></div></div><div class="sR"><span class="ss">${esc(r.subject)}</span><span class="sa">${esc(r.author_name)}${r.vis=='friends'?' 👥':''}</span><span class="sdt">${String(r.created_at).slice(0,10)}</span></div></div><div class="sd"><div><div class="sdi"><p class="sdsc ${ds?'':'no'}">${ds?eh(ds):'説明はありません'}</p><div class="orow">${pk?`<button class="go" data-a="pk" data-v="${r.id}">✔ これで対戦</button>`:`<button data-a="bplay" data-v="${r.id}">▶ プレイ</button><button data-a="bbat" data-v="${r.id}">⚔ 対戦</button>${r.author_id==user.id?`<button data-a="bdel" data-v="${r.id}">🗑</button>`:''}`}</div></div></div></div></div>`};
 function drawSets(pk){const e=$('sl');if(!e)return;const h=O.sets.map(r=>setCard(r,pk)).join('')||'<div class="sm" style="text-align:center;padding:28px 0">見つかりませんでした</div>';if(e.dataset.sig!==h){e.dataset.sig=h;e.innerHTML=h}const c=O.open&&e.querySelector('.sc[data-id="'+O.open+'"]');e.querySelectorAll('.sc.open').forEach(x=>x!==c&&x.classList.remove('open'));if(c)c.classList.add('open')}
 async function loadSets(){const f=O.f,pk=O.v=='pick';if(!$('vw'))return;
  if(!$('sl')){$('vw').innerHTML=`<div class="sr">${pk?'':'<button class="sq go" data-a="newq" aria-label="作成">＋</button>'}<div class="si"><input id="bq" placeholder="検索" value="${esc(f.q)}" enterkeyhint="search"><button class="sgo" data-a="bs" aria-label="検索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button></div><button class="sq fi ${f.src!='all'||f.sort!='new'||(f.subj&&f.subj!='all')?'on':''}" data-a="bfo" aria-label="絞り込み">${FIA}</button></div><div id="hsw">${hist('sets')}</div><div id="sl"></div>`}else syncHead(f);
@@ -632,8 +709,8 @@ async function solo(items,title,back){O.v='solo';for(const k in HP)delete HP[k];
  $B().innerHTML=`<div class="rc ${res=='lose'?'lose':''}"><h2>${res=='win'?'🏆 勝ち!':res=='lose'?'💧 負け…':'🤝 引き分け'}</h2></div><button class="big go" data-a="sagain">🔁 もう一度</button><button class="big" data-a="sback">もどる</button>`;O.again=()=>solo(items,title,back);O.sback=back}
 /* ---- 操作 ---- */
 const A={otab:d=>{const k=d.dataset.v,inMk=['make','solo','sres'].includes(O.v);if(O.v=='solo'){toast('対戦中は切り替えられません');return}if(k=='battle'){if(!inMk)return;O.v=O.room?'room':'list'}else{if(O.v=='play'){toast('対戦中は切り替えられません');return}if(O.v=='make'&&O.mt=='edit')saveDraft();if(!inMk){if(O.room&&!confirm('部屋から出て「観覧」に切り替えますか?'))return;leave();O.bot=0}O.mt='view';O.v='make'}render()},nav:d=>{O.v=d.dataset.v;render()},who:d=>{O.d.who=d.dataset.v;O.v='create';render()},ctab:0,mode:d=>{O.d.mode=d.dataset.v;render()},mvis:d=>{O.m.vis=d.dataset.v;render()},newq:()=>{O.mt='drafts';render();loadDrafts()},bk:()=>back(),plus:()=>{if(O.v=='list')A.who({dataset:{v:'h'}});else if(O.v=='make'&&O.mt=='view')A.newq()},gear:()=>openDesign(),
- dnew:()=>{O.m={id:'',title:'',subject:'数学',vis:'public',desc:'',qs:[mkq()]};dsig='';O.dt={q0:1};O.mt='edit';render()},
- dopen:d=>{const x=DR.find(y=>y.id==d.dataset.v);if(x){O.m={id:x.id,title:x.title,subject:x.data.subject||'数学',vis:x.data.vis||'public',desc:x.data.desc||'',qs:JSON.parse(JSON.stringify(x.data.qs||[mkq()]))};dsig=sj([x.id,x.title,x.data]);O.dt={q0:1};O.mt='edit';render()}},
+ dnew:()=>{O.fin=false;O.qside=false;O.m={id:'',title:'',subject:'数学',vis:'public',desc:'',qs:[mkq()]};dsig='';O.dt={q0:1};O.mt='edit';render()},
+ dopen:d=>{const x=DR.find(y=>y.id==d.dataset.v);if(x){O.fin=false;O.qside=false;O.m={id:x.id,title:x.title,subject:x.data.subject||'数学',vis:x.data.vis||'public',desc:x.data.desc||'',qs:JSON.parse(JSON.stringify(x.data.qs||[mkq()]))};dsig=sj([x.id,x.title,x.data]);O.dt={q0:1};O.mt='edit';render()}},
  ddel:d=>{if(confirm('削除?')){delDraft(d.dataset.v);render()}},
  bfo:()=>openFilter('sets'),rfo:()=>openFilter('rooms'),fclose:()=>mclose(),fopt:d=>{d.parentNode.querySelectorAll('.fo').forEach(b=>b.classList.toggle('on',b===d))},
  fclear:()=>{$('fm').querySelectorAll('.fo').forEach(b=>b.classList.toggle('on',b===b.parentNode.firstElementChild));$('fsort').value='new'},
@@ -649,9 +726,27 @@ const A={otab:d=>{const k=d.dataset.v,inMk=['make','solo','sres'].includes(O.v);
  mk:mkRoom,join:d=>joinRoom(d.dataset.v,d.dataset.l),start,toset:()=>{const h=O.role=='h'||O.bot;leave();O.v=h?'create':'list';render()},
  again:()=>{if(O.bot){buildQs(O.s).then(q=>q.length?runBot(q):toast('問題がありません'));return}O.v='room';render()},
  sur:q=>{if(q!==1&&!confirm('降参しますか?'))return;if(O.v=='play'||O.v=='solo'){O.mySur=true;if(O.room)send('sur',1);flush();O.botEnd&&O.botEnd();O.cancel&&O.cancel();const n=$('onx');if(n)n.click()}},
- mtab:d=>{O.mt=d.dataset.v;render()},qadd:()=>{if(O.m.qs.length<30){O.m.qs.push(mkq());O.dt['q'+(O.m.qs.length-1)]=1;render()}},qdel:d=>{if(O.m.qs.length>1&&confirm('この問題を削除しますか?')){O.m.qs.splice(+d.dataset.v,1);render()}},
- qall:d=>{const v=Math.max(0,+$(d.dataset.v=='dmg'?'gdm':'gtm').value|0);O.m.qs.forEach(x=>x[d.dataset.v]=v);render();toast('全問に反映しました')},qclr:d=>{setP(O,d.dataset.v,'');render()},
- qtry:()=>{const e=chkSet();if(e)return toast(e);solo(clean(),O.m.title,()=>{O.v='make';render()})},qpub:pub,
+ mtab:d=>{O.mt=d.dataset.v;render()},qadd:()=>{const m=O.m;if(m.qs.length>=QMAX)return toast('上限は'+QMAX+'問です');m.qs.push(nq(m.qs[qi()]));m.cur=m.qs.length-1;O.qside=false;render();$B().scrollTop=0},
+ qdel:d=>{const m=O.m,j=+d.dataset.v;if(m.qs.length<=1)return toast('最後の1問は削除できません');if(!confirm('この問題を削除しますか?'))return;m.qs.splice(j,1);if(j<m.cur)m.cur--;render()},
+ qdup:()=>{const m=O.m;if(m.qs.length>=QMAX)return toast('上限は'+QMAX+'問です');const i=qi();m.qs.splice(i+1,0,JSON.parse(JSON.stringify(m.qs[i])));m.cur=i+1;render()},
+ qside:()=>{O.qside=!O.qside;const e=$('qside');if(e)e.classList.toggle('open',O.qside)},
+ qsel:d=>{O.m.cur=+d.dataset.v;O.qside=false;render();$B().scrollTop=0},
+ qnav:d=>{O.m.cur=qi()+(+d.dataset.v);render();$B().scrollTop=0},
+ qmv:d=>{const m=O.m,[j,s]=d.dataset.v.split(':').map(Number),k=j+s;if(k<0||k>=m.qs.length)return;[m.qs[j],m.qs[k]]=[m.qs[k],m.qs[j]];if(m.cur==j)m.cur=k;else if(m.cur==k)m.cur=j;render()},
+ qk:d=>{O.m.qs[qi()].k=+d.dataset.v;render()},
+ qt:d=>{const x=O.m.qs[qi()],v=d.dataset.v;x.t=v;if(v=='c2')x.c.length=2;else if(v=='c4')while(x.c.length<4)x.c.push('');if(x.k>=x.c.length)x.k=0;render()},
+ qtab:d=>{O.qt=d.dataset.v;render()},
+ qstep:d=>{const x=O.m.qs[qi()],f=d.dataset.f;x[f]=Math.max(f=='dmg'?1:0,(x[f]|0)+(+d.dataset.s));render()},
+ qset:d=>{O.m.qs[qi()][d.dataset.f]=+d.dataset.v;render()},
+ qall:d=>{const f=d.dataset.f,v=O.m.qs[qi()][f];O.m.qs.forEach(x=>x[f]=v);toast('全問に反映しました')},
+ qfin:()=>{O.fin=true;O.qside=false;render();$B().scrollTop=0},
+ qdraft:()=>{const m=O.m,has=m.title.trim()||m.qs.some(q=>q.q.trim());dsig='';saveDraft();O.fin=false;O.qside=false;O.mt='drafts';toast(has?'下書きに保存しました':'内容が空のため保存されませんでした');render()},
+ qcrop:d=>{const v=getP(O,d.dataset.v);if(v)openCrop(v,d.dataset.v)},
+ crall:()=>{try{setP(O,CR.p,cropOut(CR.im,0,0,CR.im.width,CR.im.height))}catch(e){return toast('切り取れませんでした')}mclose();render()},
+ crok:()=>{const s=CR.s;if(!s)return toast('範囲をドラッグで選んでください');try{setP(O,CR.p,cropOut(CR.im,s.x/CR.k,s.y/CR.k,s.w/CR.k,s.h/CR.k))}catch(e){return toast('切り取れませんでした')}mclose();render()},
+ 
+ qclr:d=>{setP(O,d.dataset.v,'');render()},
+ qtry:()=>{const e=chkSet();if(e)return toast(e);solo(clean(),O.m.title,()=>{O.v='make';render()})},qpub:()=>{const e=chkSet();if(e){const k=e.match(/^第(\d+)問/);if(k){O.m.cur=+k[1]-1;O.fin=false;render();$B().scrollTop=0}return toast(e)}pub()},
  bsrc:d=>{O.f.src=d.dataset.v;loadSets()},bsort:d=>{O.f.sort=d.dataset.v;loadSets()},bs:()=>{O.f.q=$('bq').value;hadd('sets',O.f.q);loadSets()},
  bplay:async d=>{const{data,error}=await sb.from('qsets').select('items,title').eq('id',d.dataset.v).single();if(error)return toast(error.message);solo(data.items,data.title,()=>{O.v='make';O.mt='view';render()})},
  bbat:d=>{const r=O.sets.find(x=>x.id==d.dataset.v);O.d.src='set';O.d.setId=r.id;O.d.setTitle=r.title;O.d.who='h';O.v='create';render()},
@@ -662,7 +757,7 @@ const A={otab:d=>{const k=d.dataset.v,inMk=['make','solo','sres'].includes(O.v);
 const L=$('ol');
 $('obk').onclick=back;
 L.addEventListener('click',e=>{if(e.target.id=='fm'){mclose();return}const d=e.target.closest('[data-a]');if(d&&A[d.dataset.a]){SE.click&&SE.click();A[d.dataset.a](d)}});
-L.addEventListener('input',e=>{const t=e.target,p=t.dataset.p;if(t.id=='rq'){O.rf.q=t.value;drawRooms();return}if(t.dataset.pre){const v=+t.value;if(v){const D=O.d,k=t.dataset.pre;if(k=='hp')D.hh=D.gh=v;else if(k=='dm')D.hd=D.gd=v;else if(k=='n')D.n=v;else D.time=v;render()}return}if(!p)return;if(t.type=='radio'&&!t.checked)return;let v=t.value;if(t.dataset.n)v=+v;if(t.dataset.b)v=v=='1';setP(O,p,v);if(p[0]=='m')dsoon();if(t.dataset.rr){render();return}if(t.dataset.r){const q=O.m.qs[+p.split('.')[2]];if(q.t=='c2')q.c.length=2;else if(q.t=='c4')while(q.c.length<4)q.c.push('');if(q.k>=q.c.length)q.k=0;render()}});
+L.addEventListener('input',e=>{const t=e.target,p=t.dataset.p;if(t.classList&&t.classList.contains('ea')){t.style.height='auto';t.style.height=Math.max(t.scrollHeight,40)+'px'}if(t.id=='rq'){O.rf.q=t.value;drawRooms();return}if(t.dataset.pre){const v=+t.value;if(v){const D=O.d,k=t.dataset.pre;if(k=='hp')D.hh=D.gh=v;else if(k=='dm')D.hd=D.gd=v;else if(k=='n')D.n=v;else D.time=v;render()}return}if(!p)return;if(t.type=='radio'&&!t.checked)return;let v=t.value;if(t.dataset.n)v=+v;if(t.dataset.b)v=v=='1';setP(O,p,v);if(p[0]=='m')dsoon();if(t.dataset.rr){render();return}if(t.dataset.r){const q=O.m.qs[+p.split('.')[2]];if(q.t=='c2')q.c.length=2;else if(q.t=='c4')while(q.c.length<4)q.c.push('');if(q.k>=q.c.length)q.k=0;render()}});
 L.addEventListener('keydown',e=>{if(e.key=='Enter'&&(e.target.id=='bq'||e.target.id=='rq')){e.preventDefault();e.target.id=='bq'?A.bs():A.rs()}});
 L.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.classList&&e.target.classList.contains('sh')){e.preventDefault();e.target.click()}});
 L.addEventListener('change',e=>{if(e.target.dataset.file)onFile(e.target)});
