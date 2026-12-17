@@ -457,6 +457,36 @@ html:is([data-d=mono],[data-d=milk],[data-d=mint]) .vc{background:var(--pg);bord
 html:is([data-d=mono],[data-d=milk],[data-d=mint]) #sl.vg.sz-s{gap:10px 8px}html:is([data-d=mono],[data-d=milk],[data-d=mint]) #sl.vg.sz-l{gap:16px}
 html:is([data-d=mono],[data-d=milk],[data-d=mint]) #sl.vlist{padding:0;gap:0}html:is([data-d=mono],[data-d=milk],[data-d=mint]) .vr{border:0;border-bottom:1px solid var(--hl);border-radius:0;background:var(--pg)}
 .sdrow{display:flex;gap:12px;align-items:flex-start}.sdrow .sdim{flex:0 0 46%;width:46%}.sdinf{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+
+/* ---------- Xのようないいね / 詳細(画像は端から端) / コメント ---------- */
+html body button.xlk,html body button.xlk:hover,html body button.xlk:active{display:inline-flex;align-items:center;gap:3px;align-self:flex-start;background:none;border:0;box-shadow:none;transform:none;filter:none;padding:2px 6px 2px 0;border-radius:999px;color:var(--mute);font-size:13px;line-height:1;font-weight:normal;cursor:pointer}
+.xlk .xh{position:relative;display:inline-flex;width:1.9em;height:1.9em;align-items:center;justify-content:center}
+.xlk .xh svg{width:1.45em;height:1.45em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+.xlk .xc{font-variant-numeric:tabular-nums}
+html body button.xlk.on{color:#f91880}.xlk.on .xh svg{fill:#f91880;stroke:#f91880}
+.xlk.pop .xh svg{animation:hpop .5s cubic-bezier(.2,.9,.3,1.4)}
+.xlk.pop .xh::before{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #c084fc;animation:hring .55s ease-out forwards}
+.xlk.pop .xh::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:50%;animation:hspark .6s ease-out forwards;box-shadow:0 -11px #e879f9,9px -7px #60a5fa,11px 3px #34d399,6px 10px #fbbf24,-6px 10px #f472b6,-11px 3px #a78bfa,-9px -7px #fb7185}
+@keyframes hpop{0%{transform:scale(0)}45%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes hring{0%{transform:scale(.3);opacity:1;border-width:3px}70%{transform:scale(1.4);opacity:1}100%{transform:scale(1.8);opacity:0;border-width:0}}
+@keyframes hspark{0%{transform:scale(.4);opacity:1}100%{transform:scale(2.4);opacity:0}}
+.sz-s .xlk{font-size:10px}.sz-l .xlk{font-size:16px}
+.vr{grid-template-columns:auto minmax(0,1fr) auto}
+#sdp{height:auto;min-height:0}
+#sdp .sdim{margin-inline:-12px;width:calc(100% + 24px);border-radius:0;box-shadow:none}
+#sdp .sdfr{flex:none;max-height:32vh;min-height:0}
+.sdhd{align-items:center}
+#cmw{display:flex;flex-direction:column;gap:10px;padding-bottom:16px}
+.cmh0{font-size:14px;font-weight:bold}.cmh0 span{color:var(--mute);font-weight:normal}
+.cmf{display:flex;gap:8px;align-items:flex-end}.cmf textarea{flex:1;min-width:0;font-size:14px}.cmf button{flex:none}
+#cml{display:flex;flex-direction:column}
+.cmi{padding:10px 2px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:5px}
+.cmh{display:flex;align-items:center;gap:8px;font-size:12px}.cmh .sp{flex:1}.cmn1{font-size:13px}.cmd{color:var(--mute);font-size:11px}
+.cmb{font-size:11px;padding:.25em .7em}
+.cmt{margin:0;font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.cmi textarea{font-size:14px;width:100%}
+.cmem,.cmer,.cmpv{text-align:center;padding:10px 0}
+html:is([data-d=mono],[data-d=milk],[data-d=mint]) #ob>#sdp{margin-inline:0}html:is([data-d=mono],[data-d=milk],[data-d=mint]) #sdp>*{margin-inline:16px}html:is([data-d=mono],[data-d=milk],[data-d=mint]) #sdp>.sdim{margin-inline:0;width:100%}
 </style></head><body>
 <div id="auth" class="scr"><div class="ac">
 <h1>⚔ 勉強RPG</h1>
@@ -635,7 +665,7 @@ function openDesign(){const c=document.documentElement.dataset.d||'classic';moda
 const syncHead=f=>{const act=f.src!='all'||f.sort!='new'||(f.subj&&f.subj!='all');document.querySelectorAll('#ob .chips button').forEach(b=>b.classList.toggle('on',b.dataset.v==f.src));const fb=document.querySelector('#ob .fi');if(fb)fb.classList.toggle('on',act)};
 /* ---- 画面 ---- *//* ---- 画面 ---- */
 function render(){const v=O.v=='hub'?'list':O.v,B=$B(),same=v===lastV,st=B.scrollTop,t=tabOf(),tb=$('tabs');tb.style.setProperty('--i',t);[...tb.querySelectorAll('button')].forEach((b,i)=>{b.classList.toggle('on',i==t);b.setAttribute('aria-selected',i==t)});$('obk').style.visibility=(t==0&&v=='list')?'hidden':'visible';document.querySelectorAll('#bn [data-t]').forEach(b=>b.classList.toggle('on',+b.dataset.t==t));
- const f={list,create,room,make,pick}[v];if(f){B.innerHTML=f();sgAnim(B);autoTA(B);if(v=='list'){loadList();loadHist('rooms')}if(v=='pick'||(v=='make'&&O.mt=='view'))loadSets()}
+ const f={list,create,room,make,pick}[v];if(f){B.innerHTML=f();sgAnim(B);autoTA(B);if(v=='list'){loadList();loadHist('rooms')}if(v=='pick'||(v=='make'&&O.mt=='view'))loadSets();if($('cmw'))cmInit()}
  if(!same){B.classList.remove('vin');void B.offsetWidth;B.classList.add('vin');lastV=v;B.scrollTop=0}else B.scrollTop=st;ft()}
 function ft(){const e=$('of');if(!O.room){e.style.display='none';return}e.style.display='block';const o=O.peer;
  e.innerHTML=o?`🟢 ${esc(O.role=='h'?o.name:O.hn)}${O.role=='h'?' が参加しました':' (ホスト) と接続OK'}`:(O.role=='h'?'⏳ 相手の参加を待っています…':`⚠ ホスト ${esc(O.hn)} と接続中…`)}
@@ -822,16 +852,27 @@ let HD=true;
 let HT=true;
 const SJK=s=>SKEY[s]||'other';
 const thumbH=r=>okI(r.thumb)?`<img src="${esc(r.thumb)}" alt="" loading="lazy">`:`<div class="vph"><span>${esc(String(r.subject||'?').slice(0,1))}</span></div>`;
-const lkH=(r,lk,act)=>`<span class="lkp ${lk?'on':''}"><span class="lc">👍 ${r.likes|0}</span><button class="lk ${lk?'on':''}" data-a="${act||'blike'}" data-v="${r.id}" aria-pressed="${lk}" aria-label="いいね">👍</button></span>`;
+const HRT='<svg viewBox="0 0 24 24"><path d="M12 20.5s-8-4.9-8-10.6C4 6.9 6.2 5 8.6 5c1.5 0 2.6.8 3.4 2 .8-1.2 1.9-2 3.4-2C17.8 5 20 6.9 20 9.9c0 5.7-8 10.6-8 10.6z"/></svg>';
+const lkH=(r,lk,act)=>`<button class="xlk ${lk?'on':''}" data-a="${act||'blike'}" data-v="${r.id}" aria-pressed="${lk}" aria-label="いいね"><span class="xh">${HRT}</span><span class="xc">${r.likes|0}</span></button>`;
+function updLk(id,liked){const r=O.sets.find(x=>x.id==id);if(!r)return;document.querySelectorAll('.xlk[data-a="blike"]').forEach(b=>{if(b.dataset.v!=id)return;const t=document.createElement('div');t.innerHTML=lkH(r,liked);const n=t.firstChild;b.replaceWith(n);if(liked){n.classList.add('pop');setTimeout(()=>n.classList.remove('pop'),700)}})}
 let VM=(()=>{try{return localStorage.getItem('bt_vmode')||'m'}catch(e){return'm'}})();
 const VMA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>';
 const setCard=r=>{const lk=O.lk.has(r.id);return `<div class="vc sj-${SJK(r.subject)}" data-id="${r.id}" data-a="bopen" data-v="${r.id}" role="button" tabindex="0"><div class="vth">${thumbH(r)}<span class="ss">${esc(r.subject)}</span></div><div class="vmt"><b class="vtt">${esc(r.title)}</b><span class="vsb">${esc(r.author_name)}${r.vis=='friends'?' 👥':''} ・ ${String(r.created_at).slice(0,10)}</span>${lkH(r,lk)}</div></div>`};
-const rowCard=r=>{const lk=O.lk.has(r.id);return `<div class="vr sj-${SJK(r.subject)}" data-id="${r.id}" data-a="bopen" data-v="${r.id}" role="button" tabindex="0"><div class="vrl"><b class="vtt">${esc(r.title)}</b>${lkH(r,lk)}</div><div class="vrr"><span class="ss">${esc(r.subject)}</span><span class="sa">${esc(r.author_name)}${r.vis=='friends'?' 👥':''}</span><span class="sdt">${String(r.created_at).slice(0,10)}</span></div><div class="vrt"><div class="vth">${thumbH(r)}</div></div></div>`};
+const rowCard=r=>{const lk=O.lk.has(r.id);return `<div class="vr sj-${SJK(r.subject)}" data-id="${r.id}" data-a="bopen" data-v="${r.id}" role="button" tabindex="0"><div class="vrt"><div class="vth">${thumbH(r)}</div></div><div class="vrl"><b class="vtt">${esc(r.title)}</b>${lkH(r,lk)}</div><div class="vrr"><span class="ss">${esc(r.subject)}</span><span class="sa">${esc(r.author_name)}${r.vis=='friends'?' 👥':''}</span><span class="sdt">${String(r.created_at).slice(0,10)}</span></div></div>`};
 function detailH(r,mode){const pv=mode=='pv',lk=pv?false:O.lk.has(r.id),own=!pv&&r.author_id==user.id,ds=(r.description||'').trim(),
 btn=mode=='pk'?`<button class="go" data-a="pk" data-v="${r.id}">✔ これで対戦</button>`:pv?'<button class="go" data-a="qpvplay">▶ プレイ</button><button data-a="qpvbat">⚔ 対戦</button>':`<button class="go" data-a="bplay" data-v="${r.id}">▶ プレイ</button><button data-a="bbat" data-v="${r.id}">⚔ 対戦</button>`;
-return `${pv?'<div class="pvbn"><span>👁 プレビュー(投稿後の見え方)</span><button data-a="qpvx">閉じる</button></div>':''}<div id="sdp" class="sj-${SJK(r.subject)}">${pv?'':'<div class="sdtop"><button class="sq" data-a="sdback" aria-label="一覧に戻る">←</button><span>観覧一覧に戻る</span></div>'}<div class="sdrow"><div class="vth sdim">${thumbH(r)}</div><div class="sdinf"><h2 class="sdtt">${esc(r.title)}</h2>${lkH(r,lk,pv?'qpvlk':'blike')}<div class="sdnm">${esc(r.author_name)}${r.vis=='friends'?' 👥':''}</div></div></div><div class="sdbt2">${btn}</div><div class="sdfr"><div class="sdh">説明</div><p class="sdsc ${ds?'':'no'}">${ds?eh(ds):'説明はありません'}</p></div><div class="sdmt">${own?`<button class="sdx" data-a="bdel" data-v="${r.id}">🗑 削除</button>`:''}<span class="ss">${esc(r.subject)}</span><span>${String(r.created_at).slice(0,10)}</span></div></div>`}
+return `${pv?'<div class="pvbn"><span>👁 プレビュー(投稿後の見え方)</span><button data-a="qpvx">閉じる</button></div>':''}<div id="sdp" class="sj-${SJK(r.subject)}">${pv?'':'<div class="sdtop"><button class="sq" data-a="sdback" aria-label="一覧に戻る">←</button><span>観覧一覧に戻る</span></div>'}<div class="vth sdim">${thumbH(r)}</div><div class="sdhd"><h2 class="sdtt">${esc(r.title)}</h2>${lkH(r,lk,pv?'qpvlk':'blike')}</div><div class="sdnm">${esc(r.author_name)}${r.vis=='friends'?' 👥':''}</div><div class="sdbt2">${btn}</div><div class="sdfr"><div class="sdh">説明</div><p class="sdsc ${ds?'':'no'}">${ds?eh(ds):'説明はありません'}</p></div><div class="sdmt">${own?`<button class="sdx" data-a="bdel" data-v="${r.id}">🗑 削除</button>`:''}<span class="ss">${esc(r.subject)}</span><span>${String(r.created_at).slice(0,10)}</span></div>${pv?'<div class="sm cmpv">💬 コメント欄(投稿後に使えます)</div>':'<div id="cmw"></div>'}</div>`}
 function drawSets(pk){const e=$('sl');if(!e)return;const h=O.sets.map(r=>VM=='list'?rowCard(r):setCard(r)).join('')||'<div class="sm vem">見つかりませんでした</div>',sig=VM+'|'+h;e.className=VM=='list'?'vlist':'vg sz-'+VM;if(e.dataset.sig!==sig){e.dataset.sig=sig;e.innerHTML=h}}
 function openView(){modal(`<div class="fmc"><div class="fmh">表示方法<button class="fx" data-a="fclose" aria-label="閉じる">×</button></div><div class="fmb"><div class="fog" style="grid-template-columns:1fr">${[['s','小アイコン(1列に3つ)'],['m','中アイコン(1列に2つ)'],['l','大アイコン(1列に1つ)'],['list','一覧(横長・画像は右)']].map(([v,l])=>`<button class="fo ${VM==v?'on':''}" data-a="vmset" data-v="${v}"><i>✓</i>${l}</button>`).join('')}</div></div><div style="height:14px"></div></div>`)}
+let CM={id:null,rows:null,err:'',edit:'',draft:''};
+const fmtD=s=>{const d=new Date(s);if(isNaN(d))return String(s).slice(0,10);const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}/${z(d.getMonth()+1)}/${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
+function cmInit(){const id=O.sd,w=$('cmw');if(!id||!w)return;if(CM.id!=id)CM={id,rows:null,err:'',edit:'',draft:''};
+w.innerHTML=`<div class="cmh0">💬 コメント<span id="cmn"></span></div>${user.local?'<div class="sm">ゲスト(通信なし)ではコメントできません</div>':`<div class="cmf"><textarea id="cmin" rows="2" maxlength="300" placeholder="コメントを書く(300字まで)">${esc(CM.draft)}</textarea><button class="go" data-a="cmpost">送信</button></div>`}<div id="cml"></div>`;
+if(CM.rows)drawCm();else loadCm()}
+async function loadCm(){const id=CM.id;if(user.local||!sb){CM.rows=[];drawCm();return}const{data,error}=await sb.from('qcomments').select('id,user_id,author_name,body,created_at,edited_at').eq('set_id',String(id)).order('created_at',{ascending:true}).limit(300);if(CM.id!=id)return;if(error){CM.err=error.message;CM.rows=[]}else{CM.err='';CM.rows=data||[]}drawCm()}
+function drawCm(){const l=$('cml');if(!l)return;const row=O.sets.find(x=>x.id==CM.id),own=row&&row.author_id==user.id,rows=CM.rows||[],n=$('cmn');if(n)n.textContent=' '+rows.length;
+if(CM.err){l.innerHTML=`<div class="sm cmer">コメントを読み込めません。${/qcomments|relation|schema cache|does not exist/i.test(CM.err)?'Supabaseに qcomments テーブルの作成が必要です。':esc(CM.err)}</div>`;return}
+l.innerHTML=rows.length?rows.map(c=>{const mine=c.user_id==user.id,ed=CM.edit==c.id;return `<div class="cmi" data-id="${c.id}"><div class="cmh"><b class="cmn1">${esc(c.author_name||'名無し')}</b><span class="cmd">${fmtD(c.created_at)}${c.edited_at?'(編集済み)':''}</span><span class="sp"></span>${mine&&!ed?`<button class="cmb" data-a="cme" data-v="${c.id}">編集</button>`:''}${(mine||own)&&!ed?`<button class="cmb" data-a="cmd" data-v="${c.id}">削除</button>`:''}</div>${ed?`<textarea id="cmed" rows="2" maxlength="300">${esc(c.body)}</textarea><div class="orow"><button data-a="cmx">キャンセル</button><button class="go" data-a="cms" data-v="${c.id}">保存</button></div>`:`<p class="cmt">${eh(c.body)}</p>`}</div>`}).join(''):'<div class="sm cmem">まだコメントはありません</div>'}
 function openQPrev(j){const x=O.m.qs[j];if(!x)return;let ex='';try{ex=exp(x)}catch(e){}modal(`<div class="fmc"><div class="fmh">📺 第${j+1}問 プレビュー<button class="fx" data-a="fclose" aria-label="閉じる">×</button></div><div class="fmb"><div class="oc"><div class="oq">${eh(x.q||'(問題文なし)')}</div>${media(x)}${x.time>0?`<div class="otm">⏱ ${x.time}秒</div>`:''}<div id="och" class="pvc">${x.t=='w'?'<input disabled placeholder="答えを入力"><button disabled>こたえる</button>':x.c.map((c,i)=>`<button disabled class="${i==x.k?'ok':''}">${esc(c)||'(空)'}</button>`).join('')}</div></div>${ex}</div><div class="fmf"><button class="go" data-a="fclose">閉じる</button></div></div>`)}
 async function loadSets(){const f=O.f,pk=O.v=='pick';if(!$('vw'))return;
  if(!$('sl')){$('vw').innerHTML=`<div class="sr">${pk?'':'<button class="sq go" data-a="newq" aria-label="作成">＋</button>'}<div class="si"><input id="bq" placeholder="検索" value="${esc(f.q)}" enterkeyhint="search"><button class="sgo" data-a="bs" aria-label="検索"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button></div><button class="sq fi ${f.src!='all'||f.sort!='new'||(f.subj&&f.subj!='all')?'on':''}" data-a="bfo" aria-label="絞り込み">${FIA}</button><button class="sq vmb" data-a="bvm" aria-label="表示方法">${VMA}</button></div><div id="hsw">${hist('sets')}</div><div id="sl" class="vg"></div>`}else syncHead(f);
@@ -900,10 +941,14 @@ const A={otab:d=>{if(O.v!='solo'&&O.v!='drill')O.sd=null;const k=d.dataset.v,inM
  bplay:async d=>{const{data,error}=await sb.from('qsets').select('items,title').eq('id',d.dataset.v).single();if(error)return toast(error.message);solo(data.items,data.title,()=>{O.v='make';O.mt='view';render()})},
  bbat:d=>{const r=O.sets.find(x=>x.id==d.dataset.v);O.d.src='set';O.d.setId=r.id;O.d.setTitle=r.title;O.d.who='h';O.v='create';render();guideHp(r.id)},
  bopen:d=>{O.sd=d.dataset.v;render();const B=$B();B.scrollTop=0;B.classList.remove('vin');void B.offsetWidth;B.classList.add('vin')},
- blike:async d=>{const{data,error}=await sb.rpc('toggle_like',{p_id:d.dataset.v});if(error)return toast(error.message);data.liked?O.lk.add(d.dataset.v):O.lk.delete(d.dataset.v);const r0=O.sets.find(x=>x.id==d.dataset.v);if(r0)r0.likes=Math.max(0,(r0.likes|0)+(data.liked?1:-1));SCclear();if(O.sd)render();else{drawSets(O.v=='pick');loadSets()}},
+ blike:async d=>{const{data,error}=await sb.rpc('toggle_like',{p_id:d.dataset.v});if(error)return toast(error.message);data.liked?O.lk.add(d.dataset.v):O.lk.delete(d.dataset.v);const r0=O.sets.find(x=>x.id==d.dataset.v);if(r0)r0.likes=Math.max(0,(r0.likes|0)+(data.liked?1:-1));SCclear();updLk(d.dataset.v,data.liked)},
  bdel:async d=>{if(!confirm('この投稿を削除しますか?'))return;const{error}=await sb.from('qsets').delete().eq('id',d.dataset.v);if(error)return toast(error.message);O.sets=O.sets.filter(x=>x.id!=d.dataset.v);O.sd=null;SCclear();render()},
  rsh:()=>openRes(),
  qprev:d=>openQPrev(+d.dataset.v),
+ cmpost:async()=>{const t=$('cmin'),body=((t&&t.value)||'').trim();if(!body)return toast('コメントを入力してください');if(user.local||!sb)return toast(NOONL);const{data,error}=await sb.from('qcomments').insert({set_id:String(CM.id),user_id:user.id,author_name:S.name||'名無し',body}).select('id,user_id,author_name,body,created_at,edited_at').single();if(error)return toast(error.message);CM.rows=[...(CM.rows||[]),data];CM.err='';t.value='';CM.draft='';drawCm()},
+ cme:d=>{CM.edit=d.dataset.v;drawCm()},cmx:()=>{CM.edit='';drawCm()},
+ cms:async d=>{const t=$('cmed'),body=((t&&t.value)||'').trim();if(!body)return toast('コメントを入力してください');const now=new Date().toISOString(),{error}=await sb.from('qcomments').update({body,edited_at:now}).eq('id',d.dataset.v);if(error)return toast(error.message);const c=CM.rows.find(x=>x.id==d.dataset.v);if(c){c.body=body;c.edited_at=now}CM.edit='';drawCm()},
+ cmd:async d=>{if(!confirm('このコメントを削除しますか?'))return;const{error}=await sb.from('qcomments').delete().eq('id',d.dataset.v);if(error)return toast(error.message);CM.rows=CM.rows.filter(x=>x.id!=d.dataset.v);drawCm()},
  bvm:()=>openView(),
  vmset:d=>{VM=d.dataset.v;try{localStorage.setItem('bt_vmode',VM)}catch(e){}mclose();drawSets(O.v=='pick')},
  sdback:()=>{O.sd=null;render()},
@@ -925,7 +970,7 @@ const A={otab:d=>{if(O.v!='solo'&&O.v!='drill')O.sd=null;const k=d.dataset.v,inM
 const L=$('ol');
 $('obk').onclick=back;
 L.addEventListener('click',e=>{if(e.target.id=='fm'){mclose();return}const d=e.target.closest('[data-a]');if(d&&A[d.dataset.a]){SE.click&&SE.click();A[d.dataset.a](d)}});
-L.addEventListener('input',e=>{const t=e.target,p=t.dataset.p;if(t.classList&&t.classList.contains('ea')){t.style.height='auto';t.style.height=Math.max(t.scrollHeight,40)+'px'}if(t.id=='rq'){O.rf.q=t.value;drawRooms();return}if(t.dataset.pre){const v=+t.value;if(v){const D=O.d,k=t.dataset.pre;if(k=='hp')D.hh=D.gh=v;else if(k=='dm')D.hd=D.gd=v;else if(k=='n')D.n=v;else D.time=v;render()}return}if(!p)return;if(t.type=='radio'&&!t.checked)return;let v=t.value;if(t.dataset.n)v=+v;if(t.dataset.b)v=v=='1';setP(O,p,v);if(p.startsWith('m.cfg.'))applyCfg();if(p[0]=='m')dsoon();if(t.dataset.rr){render();return}if(t.dataset.r){const q=O.m.qs[+p.split('.')[2]];if(q.t=='c2')q.c.length=2;else if(q.t=='c4')while(q.c.length<4)q.c.push('');if(q.k>=q.c.length)q.k=0;render()}});
+L.addEventListener('input',e=>{const t=e.target,p=t.dataset.p;if(t.classList&&t.classList.contains('ea')){t.style.height='auto';t.style.height=Math.max(t.scrollHeight,40)+'px'}if(t.id=='cmin'){CM.draft=t.value;return}if(t.id=='rq'){O.rf.q=t.value;drawRooms();return}if(t.dataset.pre){const v=+t.value;if(v){const D=O.d,k=t.dataset.pre;if(k=='hp')D.hh=D.gh=v;else if(k=='dm')D.hd=D.gd=v;else if(k=='n')D.n=v;else D.time=v;render()}return}if(!p)return;if(t.type=='radio'&&!t.checked)return;let v=t.value;if(t.dataset.n)v=+v;if(t.dataset.b)v=v=='1';setP(O,p,v);if(p.startsWith('m.cfg.'))applyCfg();if(p[0]=='m')dsoon();if(t.dataset.rr){render();return}if(t.dataset.r){const q=O.m.qs[+p.split('.')[2]];if(q.t=='c2')q.c.length=2;else if(q.t=='c4')while(q.c.length<4)q.c.push('');if(q.k>=q.c.length)q.k=0;render()}});
 L.addEventListener('keydown',e=>{if(e.key=='Enter'&&(e.target.id=='bq'||e.target.id=='rq')){e.preventDefault();e.target.id=='bq'?A.bs():A.rs()}});
 L.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.classList&&(e.target.classList.contains('sh')||e.target.classList.contains('vc')||e.target.classList.contains('vr'))){e.preventDefault();e.target.click()}});
 const LP={t:null,on:0,from:-1,to:-1,x0:0,y0:0,cy:0,sc0:0,el:null,ctr:null,h:58,just:0,iv:null};
