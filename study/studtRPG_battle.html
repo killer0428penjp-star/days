@@ -487,6 +487,10 @@ html body button.xlk.on{color:#f91880}.xlk.on .xh svg{fill:#f91880;stroke:#f9188
 .cmi textarea{font-size:14px;width:100%}
 .cmem,.cmer,.cmpv{text-align:center;padding:10px 0}
 html:is([data-d=mono],[data-d=milk],[data-d=mint]) #ob>#sdp{margin-inline:0}html:is([data-d=mono],[data-d=milk],[data-d=mint]) #sdp>*{margin-inline:16px}html:is([data-d=mono],[data-d=milk],[data-d=mint]) #sdp>.sdim{margin-inline:0;width:100%}
+/* 左右スライド禁止 */
+html,body{overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y pinch-zoom}
+#ob,#tabs,#qside,.qsl,.fmb{overflow-x:hidden}
+#ob{overscroll-behavior-x:none}
 </style></head><body>
 <div id="auth" class="scr"><div class="ac">
 <h1>⚔ 勉強RPG</h1>
