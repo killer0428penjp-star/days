@@ -585,6 +585,15 @@ html:is([data-d=mono],[data-d=milk],[data-d=mint]) .tn{background:var(--pg)}html
 html:is([data-d=mono],[data-d=milk],[data-d=mint]) #tr{margin-inline:0}html:is([data-d=mono],[data-d=milk],[data-d=mint]) #ob #vw>#tr{margin-inline:0}
 html:is([data-d=mono],[data-d=milk],[data-d=mint]) .dur{background:var(--pg)}
 .stb .str{flex-wrap:wrap}.stb .stin{flex:1 1 100%}.stb .stmv{flex:1;width:auto;min-width:0}.stb .str:last-child .stin{flex:1 1 0}.stb .str:last-child{flex-wrap:nowrap}
+.crl{display:flex;flex-direction:column;gap:4px}
+.cr{display:flex;align-items:center;gap:4px;padding:3px 4px 3px 12px;min-height:38px;border-radius:10px;background:color-mix(in srgb,var(--gold3) 14%,transparent)}
+.crn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.crc{font-size:11px;color:var(--mute);margin-right:4px}
+.cr .ic{flex:none;width:32px;height:32px;padding:0;font-size:14px}
+.cr.ed{flex-wrap:wrap;padding:6px;gap:6px}.cr.ed .stin{flex:1 1 100%}.cre{display:flex;gap:4px;width:100%;align-items:center}.cre .sp{flex:1}.cre select{flex:1;min-width:0;width:auto;font-size:12px}
+.cr.add{padding:3px 4px 3px 6px;background:none;border:1px dashed var(--line)}.cr.add .stin{flex:1;min-width:0}
+.stb{gap:4px;padding:6px}.stbh{padding:0 4px}
+html:is([data-d=mono],[data-d=milk],[data-d=mint]) .cr{background:var(--sf)}html:is([data-d=mono],[data-d=milk],[data-d=mint]) .cr.add{background:none;border-color:var(--ol)}
+.stdp .orow button{white-space:nowrap;font-size:12px;padding:.6em .3em}
 </style></head><body>
 <div id="auth" class="scr"><div class="ac">
 <h1>⚔ 勉強RPG</h1>
@@ -1008,7 +1017,7 @@ async function profInit(){if($('pf')){drawMine();await loadMine();drawMine();ntS
 async function openSetById(id){let r=O.sets.find(x=>x.id==id)||O.mine.find(x=>x.id==id);if(!r){const cols='id,author_id,author_name,title,subject,vis,likes,created_at'+(HD?',description':'')+(HT?',thumb':'')+(HG?',grade,term,unit':'');const{data,error}=await sb.from('qsets').select(cols).eq('id',id).single();if(error||!data)return toast('投稿が見つかりません');r=data;O.sets=[r,...O.sets]}
 const mine=O.mine.some(x=>x.id==id);O.pn=false;O.sd=id;O.v=mine?'prof':'make';O.mt='view';render();$B().scrollTop=0}
 /* ---- カリキュラム(単元) ---- */
-const GR=['小1','小2','小3','小4','小5','小6','中1','中2','中3'],SB5=['国語','数学','英語','理科','社会'],CUR={};
+const GR=['中1','中2','中3'],SB5=['国語','数学','英語','理科','社会'],CUR={};
 const D=(g,s,t)=>{CUR[g+'|'+s]=t.split(',')};
 D('小1','国語','ひらがな,かたかな,かん字,文をつくる,お話をよむ');D('小1','数学','かずとすうじ,いくつといくつ,たしざん,ひきざん,とけい,かたち');
 D('小2','国語','漢字,音読,物語文,説明文,日記・作文');D('小2','数学','たし算ひき算の筆算,長さ,かけ算九九,時刻と時間,分数のはじまり,三角形と四角形');
@@ -1019,9 +1028,9 @@ D('小6','国語','漢字,物語文,説明文,古文・漢文入門,意見文');
 D('中1','国語','文法(品詞),漢字・語句,説明文,文学的文章,古文入門,漢文入門,詩・短歌・俳句');D('中1','数学','正負の数,文字と式,方程式,比例と反比例,平面図形,空間図形,データの活用');D('中1','英語','be動詞,一般動詞,複数形・代名詞,命令文・can,疑問詞,現在進行形,過去形');D('中1','理科','植物の分類,動物の分類,身のまわりの物質,気体の性質,水溶液,光・音・力,火山と地震,地層');D('中1','社会','世界の姿,世界の諸地域,日本の姿,古代文明と宗教,日本の古代,平安時代,鎌倉時代,室町時代');
 D('中2','国語','古文,漢文,説明文・論説文,文学的文章,敬語,文法(活用),作文・表現');D('中2','数学','式の計算,連立方程式,一次関数,平行と合同,三角形と四角形,確率,データの比較');D('中2','英語','過去進行形,未来表現,不定詞,動名詞,比較,受け身,接続詞');D('中2','理科','化学変化,原子・分子,酸化と還元,化学変化と質量,電流と回路,電流と磁界,気象,動物のからだ');D('中2','社会','日本の地域的特色,九州・中国四国,近畿・中部,関東・東北・北海道,室町〜安土桃山,江戸時代,開国と明治維新,近代日本の歩み');
 D('中3','国語','古文(平家物語),漢文・漢詩,論説文,小説の読解,文法まとめ,詩・短歌,敬語と表現');D('中3','数学','多項式,平方根,二次方程式,関数y=ax²,相似な図形,円周角の定理,三平方の定理,標本調査');D('中3','英語','現在完了,関係代名詞,分詞,間接疑問文,仮定法,長文読解,不定詞の応用');D('中3','理科','化学変化とイオン,酸・アルカリと中和,力の合成と分解,運動とエネルギー,遺伝と進化,生物のつながり,天体の動き,自然環境');D('中3','社会','現代社会と私たち,日本国憲法,民主政治,経済のしくみ,国際社会と平和,大正〜昭和の戦争,戦後の日本と世界,持続可能な社会');
-const TERM3=['1学期 中間','1学期 期末','2学期 中間','2学期 期末','3学期 期末'],TERM2=['前期 中間','前期 期末','後期 中間','後期 期末'];
+const TERM3=['1学期 中間','1学期 期末','2学期 中間','2学期 期末','3学期 期末'],TERM2=['1学期 中間','1学期 期末','2学期 中間','2学期 期末'];
 const defStd=()=>({name:'初期設定',g:'中2',terms:[...TERM3],rng:{}});
-let STD=(()=>{try{const x=JSON.parse(localStorage.getItem('bt_std')||'null');return x&&x.terms&&x.terms.length?{...defStd(),...x,rng:x.rng||{}}:defStd()}catch(e){return defStd()}})();
+let STD=(()=>{try{const x=JSON.parse(localStorage.getItem('bt_std')||'null');const y=x&&x.terms&&x.terms.length?{...defStd(),...x,rng:x.rng||{}}:defStd();if(!['中1','中2','中3'].includes(y.g))y.g='中2';return y}catch(e){return defStd()}})();
 const stdSave=()=>{try{localStorage.setItem('bt_std',JSON.stringify(STD))}catch(e){}};
 const curOf=(g,s)=>CUR[g+'|'+s]||[];
 function rngOf(g,s){const k=g+'|'+s,T=STD.terms,o={};T.forEach(t=>o[t]=[]);if(STD.rng[k]){T.forEach(t=>o[t]=(STD.rng[k][t]||[]).slice());return o}const u=curOf(g,s),n=Math.max(u.length,1);u.forEach((x,i)=>o[T[Math.min(T.length-1,Math.floor(i*T.length/n))]].push(x));return o}
@@ -1037,12 +1046,14 @@ return `<div class="fmc"><div class="fmh">詳細項目<button class="fx" data-a=
 function dtRedraw(){const fm=$('fm');if(!fm)return;const b=fm.querySelector('.fmb'),sc=b?b.scrollTop:0;fm.innerHTML=dtH();const nb=fm.querySelector('.fmb');if(nb)nb.scrollTop=sc}
 /* ---- 項目設定ページ ---- */
 let SD={mine:[],all:[],loaded:0,err:''};
-function stdH(){const sel=O.stdSel||(O.stdSel={g:STD.g,s:'数学'}),o=rngOf(sel.g,sel.s),T=STD.terms;
+function stdH(){const sel=O.stdSel||(O.stdSel={g:STD.g,s:'数学'}),o=rngOf(sel.g,sel.s),T=STD.terms,E=O.stE||'';
 const own=r=>r.owner_id==user.id;
 const sdc=r=>{let d={};try{d=JSON.parse(r.data)}catch(e){}return `<div class="sdc"><div class="sdci"><b>${esc(r.name)}</b><span class="sm">${esc(r.author_name||'名無し')} ・ ${String(r.created_at).slice(0,10)} ・ 学期${(d.terms||[]).length}</span></div><div class="sdca"><button class="go" data-a="stapply" data-v="${r.id}">適用</button>${own(r)?`<button data-a="stupd" data-v="${r.id}">上書き</button><button data-a="stdel" data-v="${r.id}">🗑</button>`:''}</div></div>`};
+const termRows=T.map((t,i)=>{const k='t:'+i;return E==k?`<div class="cr ed"><input class="stin" id="ste" value="${esc(t)}" aria-label="学期名"><div class="cre"><button class="ic" data-a="sttmv" data-i="${i}" data-d="-1" ${i==0?'disabled':''}>↑</button><button class="ic" data-a="sttmv" data-i="${i}" data-d="1" ${i==T.length-1?'disabled':''}>↓</button><span class="sp"></span><button class="ic go" data-a="stsave" data-k="${k}" aria-label="保存">✓</button><button class="ic" data-a="stcan" aria-label="キャンセル">×</button></div></div>`:`<div class="cr"><span class="crn">${esc(t)}</span><span class="crc">${o[t].length}</span><button class="ic" data-a="stedit" data-k="${k}" aria-label="編集">✎</button><button class="ic" data-a="sttdel" data-i="${i}" aria-label="削除" ${T.length<=1?'disabled':''}>🗑</button></div>`}).join('');
+const unitBlocks=T.map((t,ti)=>`<div class="stb"><div class="stbh"><b>${esc(t)}</b><span>${o[t].length}</span></div>${o[t].map((u,ui)=>{const k='u:'+ti+':'+ui;return E==k?`<div class="cr ed"><input class="stin" id="ste" value="${esc(u)}" aria-label="単元名"><div class="cre"><select id="stm" aria-label="学期を移動">${T.map((x,xi)=>`<option value="${xi}" ${xi==ti?'selected':''}>${esc(x)}</option>`).join('')}</select><button class="ic" data-a="stumv" data-t="${ti}" data-i="${ui}" data-d="-1" ${ui==0?'disabled':''}>↑</button><button class="ic" data-a="stumv" data-t="${ti}" data-i="${ui}" data-d="1" ${ui==o[t].length-1?'disabled':''}>↓</button><button class="ic go" data-a="stsave" data-k="${k}" aria-label="保存">✓</button><button class="ic" data-a="stcan" aria-label="キャンセル">×</button></div></div>`:`<div class="cr"><span class="crn">${esc(u)}</span><button class="ic" data-a="stedit" data-k="${k}" aria-label="編集">✎</button><button class="ic" data-a="studel" data-t="${ti}" data-i="${ui}" aria-label="削除">🗑</button></div>`}).join('')||'<div class="sm stem">単元なし</div>'}<div class="cr add"><input class="stin" id="sta${ti}" placeholder="単元を追加"><button class="ic go" data-a="stuadd" data-t="${ti}" aria-label="追加">＋</button></div></div>`).join('');
 return `<div id="ed" class="stdp"><div class="eh"><button class="sq" data-a="stdback" aria-label="戻る">←</button><b>🏫 項目設定</b></div>
-<section class="pfs"><div class="pfh">学期の構成</div>${T.map((t,i)=>`<div class="str"><input class="stin" data-st="tn" data-i="${i}" value="${esc(t)}" aria-label="学期名"><button class="ic" data-a="sttmv" data-i="${i}" data-d="-1" ${i==0?'disabled':''}>↑</button><button class="ic" data-a="sttmv" data-i="${i}" data-d="1" ${i==T.length-1?'disabled':''}>↓</button><button class="ic" data-a="sttdel" data-i="${i}" ${T.length<=1?'disabled':''}>🗑</button></div>`).join('')}<div class="orow"><button data-a="sttadd">＋ 学期を追加</button></div><div class="orow"><button data-a="stpre" data-v="3">3学期制</button><button data-a="stpre" data-v="2">2学期制</button><button data-a="streset">↺ 初期設定に戻す</button></div></section>
-<section class="pfs"><div class="pfh">範囲(単元)の編集</div><div class="dtg">${GR.map(g=>`<button class="dch ${sel.g==g?'on':''}" data-a="stg" data-v="${g}">${g}</button>`).join('')}</div><div class="dts">${SB5.map(s=>`<button class="${sel.s==s?'on':''}" data-a="sts" data-v="${s}">${s}</button>`).join('')}</div>${T.map((t,ti)=>`<div class="stb"><div class="stbh"><b>${esc(t)}</b><span>${o[t].length}</span></div>${o[t].map((u,ui)=>`<div class="str"><input class="stin" data-st="un" data-t="${ti}" data-i="${ui}" value="${esc(u)}" aria-label="単元名"><select class="stmv" data-st="mv" data-t="${ti}" data-i="${ui}" aria-label="学期を移動">${T.map((x,xi)=>`<option value="${xi}" ${xi==ti?'selected':''}>${esc(x)}</option>`).join('')}</select><button class="ic" data-a="stumv" data-t="${ti}" data-i="${ui}" data-d="-1" ${ui==0?'disabled':''}>↑</button><button class="ic" data-a="stumv" data-t="${ti}" data-i="${ui}" data-d="1" ${ui==o[t].length-1?'disabled':''}>↓</button><button class="ic" data-a="studel" data-t="${ti}" data-i="${ui}">🗑</button></div>`).join('')||'<div class="sm stem">単元なし</div>'}<div class="str"><input class="stin" id="sta${ti}" placeholder="単元を追加"><button class="ic go" data-a="stuadd" data-t="${ti}">＋</button></div></div>`).join('')}</section>
+<section class="pfs"><div class="pfh">学期の構成</div><div class="crl">${termRows}</div><div class="orow"><button data-a="sttadd">＋ 追加</button><button data-a="stpre" data-v="3">3学期制</button><button data-a="stpre" data-v="2">2学期制</button><button data-a="streset">↺ 初期</button></div></section>
+<section class="pfs"><div class="pfh">範囲(単元)</div><div class="dtg">${GR.map(g=>`<button class="dch ${sel.g==g?'on':''}" data-a="stg" data-v="${g}">${g}</button>`).join('')}</div><div class="dts">${SB5.map(s=>`<button class="${sel.s==s?'on':''}" data-a="sts" data-v="${s}">${s}</button>`).join('')}</div>${unitBlocks}</section>
 <section class="pfs"><div class="pfh">📤 配布(学校の範囲を共有)</div><div class="str"><input class="stin" id="stnm" placeholder="名前(例: ○○中学 2年)" maxlength="30" value="${esc(STD.name&&STD.name!='初期設定'?STD.name:'')}"><button class="go" data-a="stpost">配布する</button></div>${SD.err?`<div class="sm">${/qstandards|relation|schema cache/i.test(SD.err)?'配布機能にはSupabaseのSQL設定が必要です':esc(SD.err)}</div>`:''}<div class="sdgrp">自分の配布</div>${SD.mine.map(sdc).join('')||'<div class="sm stem">まだありません</div>'}<div class="sdgrp">みんなの配布</div>${SD.all.map(sdc).join('')||'<div class="sm stem">まだありません</div>'}</section></div>`}
 async function loadSD(){if(user.local||!sb){SD.loaded=1;return}const{data,error}=await sb.from('qstandards').select('id,owner_id,author_name,name,data,created_at').order('created_at',{ascending:false}).limit(100);SD.loaded=1;if(error){SD.err=error.message;SD.mine=[];SD.all=[]}else{SD.err='';SD.mine=(data||[]).filter(r=>r.owner_id==user.id);SD.all=(data||[]).filter(r=>r.owner_id!=user.id)}}
 async function stdInit(){if(SD.loaded)return;await loadSD();if(O.v=='std'){const sc=$B().scrollTop;render();$B().scrollTop=sc}}
@@ -1137,18 +1148,20 @@ const A={otab:d=>{if(O.v=='std'&&O.stdBack=='fin'){toast('←で戻ってから�
  dtu:d=>{const u=d.dataset.v,i=DT.u.indexOf(u);if(i>=0)DT.u.splice(i,1);else{DT.u.push(u);if(!DT.t)DT.t=termOf(DT.g,DT.s,u)}dtRedraw()},
  dtclr:()=>{O.m.dg=null;mclose();render()},
  dtok:()=>{const m=O.m;STD.g=DT.g;stdSave();if(DT.u.length||DT.t){m.dg={g:DT.g,t:DT.t,u:DT.u.slice()};if(DT.u.length)m.subject=DT.s}else m.dg=null;mclose();render()},
- dtedit:()=>{mclose();O.stdBack='fin';O.stdTab=1;O.stdSel={g:DT.g,s:DT.s};SD.loaded=0;O.v='std';render();$B().scrollTop=0},
- stopen:()=>{O.stdBack='prof';O.stdTab=2;O.stdSel={g:STD.g,s:'数学'};SD.loaded=0;O.v='std';render();$B().scrollTop=0},
+ dtedit:()=>{mclose();O.stdBack='fin';O.stdTab=1;O.stE='';O.stdSel={g:DT.g,s:DT.s};SD.loaded=0;O.v='std';render();$B().scrollTop=0},
+ stopen:()=>{O.stdBack='prof';O.stdTab=2;O.stE='';O.stdSel={g:STD.g,s:'数学'};SD.loaded=0;O.v='std';render();$B().scrollTop=0},
  stdback:()=>back(),
- stg:d=>{O.stdSel.g=d.dataset.v;STD.g=d.dataset.v;stdSave();render()},sts:d=>{O.stdSel.s=d.dataset.v;render()},
+ stedit:d=>{O.stE=d.dataset.k;render();const t=$('ste');if(t){t.focus();t.select()}},stcan:()=>{O.stE='';render()},
+ stsave:d=>{const k=d.dataset.k.split(':'),nv=(($('ste')||{}).value||'').trim(),T=STD.terms,s=O.stdSel;if(!nv)return toast('名前を入力してください');if(k[0]=='t'){const i=+k[1],old=T[i];if(nv!=old&&T.includes(nv))return toast('同じ名前があります');T[i]=nv;for(const key in STD.rng){const r=STD.rng[key];if(old in r){r[nv]=r[old];delete r[old]}}stdSave()}else{const ti=+k[1],ui=+k[2],o=rngOf(s.g,s.s),m=$('stm'),to=m?+m.value:ti;o[T[ti]][ui]=nv;if(to!=ti){const[u]=o[T[ti]].splice(ui,1);o[T[to]].push(u)}setRng(s.g,s.s,o)}O.stE='';render()},
+ stg:d=>{O.stdSel.g=d.dataset.v;O.stE='';STD.g=d.dataset.v;stdSave();render()},sts:d=>{O.stdSel.s=d.dataset.v;O.stE='';render()},
  sttadd:()=>{let n='学期'+(STD.terms.length+1),i=1;while(STD.terms.includes(n))n='学期'+(STD.terms.length+ ++i);STD.terms.push(n);stdSave();render()},
  sttdel:d=>{const i=+d.dataset.i;if(!confirm('この学期を削除しますか?(単元は前の学期にまとめます)'))return;const old=STD.terms[i];STD.terms.splice(i,1);const to=STD.terms[Math.max(0,i-1)];for(const k in STD.rng){const r=STD.rng[k],mv=r[old]||[];delete r[old];r[to]=(r[to]||[]).concat(mv)}stdSave();render()},
- sttmv:d=>{const i=+d.dataset.i,j=i+(+d.dataset.d),T=STD.terms;if(j<0||j>=T.length)return;[T[i],T[j]]=[T[j],T[i]];stdSave();render()},
+ sttmv:d=>{const i=+d.dataset.i,j=i+(+d.dataset.d),T=STD.terms;if(j<0||j>=T.length)return;[T[i],T[j]]=[T[j],T[i]];if(O.stE=='t:'+i)O.stE='t:'+j;stdSave();render()},
  stpre:d=>{if(!confirm('学期の構成を切り替えます。単元の割り振りは初期状態に戻ります。'))return;STD.terms=[...(d.dataset.v=='2'?TERM2:TERM3)];STD.rng={};stdSave();render()},
  streset:()=>{if(!confirm('項目設定を初期設定に戻しますか?'))return;STD=defStd();stdSave();O.stdSel={g:STD.g,s:O.stdSel?O.stdSel.s:'数学'};render()},
  stuadd:d=>{const ti=+d.dataset.t,inp=$('sta'+ti),v=((inp&&inp.value)||'').trim(),s=O.stdSel;if(!v)return toast('単元名を入力してください');const o=rngOf(s.g,s.s);o[STD.terms[ti]].push(v);setRng(s.g,s.s,o);render()},
  studel:d=>{const s=O.stdSel,o=rngOf(s.g,s.s);o[STD.terms[+d.dataset.t]].splice(+d.dataset.i,1);setRng(s.g,s.s,o);render()},
- stumv:d=>{const s=O.stdSel,o=rngOf(s.g,s.s),a=o[STD.terms[+d.dataset.t]],i=+d.dataset.i,j=i+(+d.dataset.d);if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];setRng(s.g,s.s,o);render()},
+ stumv:d=>{const s=O.stdSel,o=rngOf(s.g,s.s),a=o[STD.terms[+d.dataset.t]],i=+d.dataset.i,j=i+(+d.dataset.d);if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];if(O.stE=='u:'+d.dataset.t+':'+i)O.stE='u:'+d.dataset.t+':'+j;setRng(s.g,s.s,o);render()},
  stpost:async()=>{const nm=(($('stnm')||{}).value||'').trim();if(!nm)return toast('配布する名前を入力してください');if(user.local||!sb)return toast(NOONL);STD.name=nm;stdSave();const{error}=await sb.from('qstandards').insert({owner_id:user.id,author_name:S.name||'名無し',name:nm,data:JSON.stringify({g:STD.g,terms:STD.terms,rng:STD.rng})});if(error)return toast(error.message);toast('配布しました');await loadSD();render()},
  stupd:async d=>{if(!confirm('現在の設定で上書きしますか?'))return;const{error}=await sb.from('qstandards').update({data:JSON.stringify({g:STD.g,terms:STD.terms,rng:STD.rng}),updated_at:new Date().toISOString()}).eq('id',d.dataset.v);if(error)return toast(error.message);toast('上書きしました');await loadSD();render()},
  stdel:async d=>{if(!confirm('この配布を削除しますか?'))return;const{error}=await sb.from('qstandards').delete().eq('id',d.dataset.v);if(error)return toast(error.message);await loadSD();render()},
