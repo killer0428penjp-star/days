@@ -666,7 +666,7 @@ html:is([data-d=mono],[data-d=milk],[data-d=mint]){--ai-bg:var(--md);--ai-fg:var
 .aaslot{border:2px solid var(--ai-ln);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}.aaslot select,.aaslot input{width:100%}.aif{display:flex;flex-direction:column;gap:2px;font-size:12px;flex:1;min-width:0}
 #aasd{position:fixed;inset:0;pointer-events:none;z-index:85}#aasd.open{pointer-events:auto}#aasd.open .aisb{opacity:1}#aasd.open .aisp{transform:none}
 .aifl button.on{background:var(--ai-ac);color:var(--ai-on)}
-</style></head><body>
+#aipm small{display:block;font-size:11px;color:var(--mute);margin-top:2px}#aipm.ml{max-height:55vh;overflow:auto}</style></head><body>
 <div id="auth" class="scr"><div class="ac">
 <h1>⚔ 勉強RPG</h1>
 <input id="em" placeholder="ID" autocapitalize="none" autocomplete="username" maxlength="20">
@@ -1504,11 +1504,11 @@ function aiGuide(){const p=($('aip')||{}).value||'g',G=AIG[p],i=Math.min(AIS.gd?
  modal(`<div class="fmc"><div class="fmh">APIキーの取り方 ${i+1}/${G.s.length}<button class="fx" data-a="fclose" aria-label="閉じる">×</button></div><div class="fmb"><b>${esc(s[0])}</b><svg viewBox="0 0 260 110" class="aig"><rect x="1" y="1" width="258" height="108" rx="8" fill="#fff" stroke="#999"/><rect x="1" y="1" width="258" height="18" rx="8" fill="#ddd"/><text x="12" y="14" font-size="9" fill="#555">${G.u}</text><rect x="70" y="50" width="120" height="26" rx="13" fill="#4f5bd5"/><text x="130" y="67" font-size="11" fill="#fff" text-anchor="middle">${esc(s[2])}</text><rect x="64" y="44" width="132" height="38" rx="19" fill="none" stroke="#e33" stroke-width="3" stroke-dasharray="5 3"/></svg><div style="line-height:1.7;font-size:14px">${esc(s[1])}</div><div class="sm">※ 画面は模式図です。実際の見た目は更新で変わることがあります。</div>${i==0?`<a href="https://${G.u}" target="_blank" rel="noopener"><button style="width:100%">🔗 ページを開く</button></a>`:''}</div><div class="fmf"><button data-a="aigd" data-d="-1" ${i?'':'disabled'}>前へ</button>${i<G.s.length-1?'<button class="go" data-a="aigd" data-d="1">次へ</button>':'<button class="go" data-a="aigdone">入力に戻る</button>'}</div></div>`)}
 /* ---- API ---- */
 const aiB64=f=>new Promise((r,j)=>{const x=new FileReader;x.onload=()=>r(x.result.split(',')[1]);x.onerror=j;x.readAsDataURL(f)});
-async function aiAttach(inp){const a=aiGet(AIS.ai);for(const f of [...inp.files]){const k=inp.dataset.aif;if(f.size>8*1024*1024){toast(f.name+': 8MBまでです');continue}
+async function aiAttach(inp){const a=aiGet(AIS.ai);for(const f of [...inp.files]){let k=inp.dataset.aif;if(k=='f'&&/^image\//.test(f.type))k='img';if(f.size>8*1024*1024){toast(f.name+': 8MBまでです');continue}
  if(k=='aud'&&a.p!='g'){toast('音声はGeminiのみ対応です');continue}
  try{if(/^text\/|\.(txt|csv|md|json)$/i.test(f.type+f.name)&&k=='f')AIS.att.push({n:f.name,m:f.type,tx:(await f.text()).slice(0,60000),k});else AIS.att.push({n:f.name,m:f.type||'application/octet-stream',d:await aiB64(f),k})}catch(e){toast('読み込めませんでした')}}
  inp.value='';aiDraw()}
-const aiSys=acc=>`あなたは中学生向けの勉強アシスタントです。普通の質問には日本語で普通に答えます。ユーザーが問題の作成を頼んだら、下の「問題ファイルのルール」と「見本」に完全に従った問題ファイルを、コードブロック1つ(\`\`\`txt 〜 \`\`\`)だけで出力し、前後には短い一言だけ添えてください。画像・音声の行は書かないでください。\n`+(acc?`【正確モード】作成の前に、不明点(問題数・タイトル・教科/学年/学期/単元・形式・難易度など)を番号付きで質問し、答えが来るまでファイルは出力しないでください。不明点がない場合は「不明点なし。作成に取り掛かりますか？」と確認し、肯定されたら作成します。\n`:'')+`\n${FQ_RULES}\n\n【見本】\n${FQ_SAMPLE}`;
+const aiSys=acc=>`あなたは中学生向けの勉強アシスタントです。普通の質問には日本語で普通に答えます。ユーザーが問題の作成を頼んだら、下の「問題ファイルのルール」と「見本」に完全に従った問題ファイルを、コードブロック1つ(\`\`\`txt 〜 \`\`\`)だけで出力し、前後には短い一言だけ添えてください。画像・音声の行は書かないでください。数式にLaTeX($…$)は使わず、∥ ∠ ° ² √ ÷ × など普通の文字で書いてください。改行を表す「\n」という文字は書かず、問題文は1行で書いてください。図が必要な問題は、図の状況を文章で説明してください。\n`+(acc?`【正確モード】作成の前に、不明点(問題数・タイトル・教科/学年/学期/単元・形式・難易度など)を番号付きで質問し、答えが来るまでファイルは出力しないでください。不明点がない場合は「不明点なし。作成に取り掛かりますか？」と確認し、肯定されたら作成します。\n`:'')+`\n${FQ_RULES}\n\n【見本】\n${FQ_SAMPLE}`;
 async function aiCall(a,ms,sys){let url,h={'content-type':'application/json'},body;const ok=ms.map(m=>({...m,f:(m.f||[]).filter(f=>f.d||f.tx!=null)})),att=f=>f.tx!=null?`[${f.n}]\n${f.tx}`:'';
  if(a.p=='g'){url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(a.m)}:generateContent`;h['x-goog-api-key']=a.k;body={system_instruction:{parts:[{text:sys}]},contents:ok.map(m=>({role:m.r=='u'?'user':'model',parts:[{text:m.t||' '},...m.f.map(f=>f.tx!=null?{text:att(f)}:{inline_data:{mime_type:f.m,data:f.d}})]}))}}
  else if(a.p=='o'){url='https://api.openai.com/v1/chat/completions';h.authorization='Bearer '+a.k;body={model:a.m,messages:[{role:'system',content:sys},...ok.map(m=>({role:m.r=='u'?'user':'assistant',content:m.r=='u'?[{type:'text',text:m.t||' '},...m.f.map(f=>f.tx!=null?{type:'text',text:att(f)}:{type:'image_url',image_url:{url:`data:${f.m};base64,${f.d}`}})]:m.t}))]}}
@@ -1519,7 +1519,7 @@ async function aiCall(a,ms,sys){let url,h={'content-type':'application/json'},bo
  if(!t)throw new Error('返答が空でした(安全フィルタの可能性があります)');return{t,k:k||Math.ceil((JSON.stringify(body).length+t.length)/2)}}
 /* ---- チャット ---- */
 function aiOpen(id,chat){AIS.ai=id;AIS.ch=chat||null;AIS.att=[];AIS.q='';let c=$('aic');if(!c){c=document.createElement('div');c.id='aic';c.innerHTML='<div id="aih"></div><div id="aim"></div><div id="aif"><div id="aibar"></div><div id="aitr" class="aich"></div><div id="aired" class="aired2" style="display:none"></div><div id="aibx" class="aibox"><button class="ab" data-a="aiplus" aria-label="追加">＋</button><textarea id="aita" rows="1" placeholder="メッセージを入力"></textarea><button class="go" data-a="aisend" aria-label="送信">↑</button></div><div id="aipm"></div><input type="file" data-aif="img" accept="image/*" multiple hidden id="aif1"><input type="file" data-aif="f" multiple hidden id="aif2"><input type="file" data-aif="aud" accept="audio/*" hidden id="aif3"></div><div id="aisd"></div>';document.body.appendChild(c);
- $('aita').addEventListener('input',e=>{const t=e.target;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,140)+'px'})}
+ $('aita').addEventListener('paste',e=>{const fs=[...(e.clipboardData&&e.clipboardData.files||[])].filter(f=>/^image\//.test(f.type));if(fs.length){e.preventDefault();aiAttach({files:fs,dataset:{aif:'img'},value:''})}});$('aita').addEventListener('input',e=>{const t=e.target;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,140)+'px'})}
  c.classList.add('on');aiDraw()}
 const aiCur=()=>AICH.find(x=>x.id==AIS.ch);
 function aiDraw(){const a=aiGet(AIS.ai);if(!a)return;const c=aiCur(),p=aiPct(a),dead=p<=0;
@@ -1529,9 +1529,16 @@ function aiDraw(){const a=aiGet(AIS.ai);if(!a)return;const c=aiCur(),p=aiPct(a),
  $('aitr').innerHTML=AIS.att.map((f,i)=>`<span>${f.k=='img'&&f.d?`<img src="data:${f.m};base64,${f.d}" alt="">`:f.k=='aud'?'🎤':'📎'}${esc(f.n)}<button data-a="aiatt" data-v="${i}" aria-label="外す">×</button></span>`).join('');
  const bx=$('aibx'),rd=$('aired');bx.style.display=dead?'none':'flex';rd.style.display=dead?'block':'none';if(dead)rd.innerHTML='⛔ トークンを使い切りました。あと<b>'+aiLeft(a)+'</b>で回復します('+new Date(a.r).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'ごろ)。'+(AIL.some(x=>x.id!=a.id&&aiPct(x)>0)?'<br>☰ からトークを開き、別のAIに切り替えられます。':'');
  const m=$('aim');m.scrollTop=m.scrollHeight;aiSd()}
-function aiMd(t,mi){return t.split(/```/).map((s,i)=>{if(i%2==0)return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\n/g,'<br>');const code=s.replace(/^[a-z]*\n/i,'');
+function aiMd(t,mi){return t.split(/```/).map((s,i)=>{if(i%2==0)return esc(aiTx(s)).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\n/g,'<br>');const code=s.replace(/^[a-z]*\n/i,'');
  if(/^\s*Q\s*\d/m.test(code)){const R=fqParse(code,STD.terms,SUBJ,defCfg),n=R.list.filter(q=>!q.bad).length,b=R.list.length-n;return `<div class="aiq"><b>✅ 問題を作成しました</b><div class="sm">${esc(R.meta.title||'(タイトルなし)')} ・ ${esc(R.meta.subject)} ・ ${n}問${b?` ・ エラー${b}問(開くと除外されます)`:''}</div><button class="go" data-a="aiqo" data-v="${mi}:${i}">📂 開く</button></div>`}return `<pre>${esc(code)}</pre>`}).join('')}
-function aiOpenQ(tx){const R=fqParse(tx,STD.terms,SUBJ,defCfg),c=R.meta.cfg,ok=[];R.list.forEach(q=>{if(q.bad)return;ok.push({...mkq(),t:q.isW?'w':'c4',q:q.q,c:q.isW?['','','','']:q.ch,k:q.k||0,ans:q.isW?q.ans:(q.txt||''),dmg:q.dmg!=null?q.dmg:(c.dm.on?c.dm.v:0),time:q.time!=null?q.time:(c.tm.on?c.tm.v:0),img:'',aud:'',e:q.e,eimg:''})});
+const aiTex=x=>{const m={'\\parallel':'∥','\\angle':'∠','\\circ':'°','\\degree':'°','\\times':'×','\\div':'÷','\\cdot':'・','\\pi':'π','\\leq':'≤','\\le':'≤','\\geq':'≥','\\ge':'≥','\\neq':'≠','\\ne':'≠','\\triangle':'△','\\perp':'⊥','\\therefore':'∴','\\because':'∵','\\pm':'±','\\infty':'∞','\\to':'→','\\rightarrow':'→','\\alpha':'α','\\beta':'β','\\theta':'θ','\\equiv':'≡','\\sim':'∽','\\cong':'≅','\\quad':' ','\\,':' ','\\ ':' ','\\%':'%'},wrap=t=>/^\w+$/.test(t)?t:'('+t+')';let r=x;
+ for(let i=0;i<3;i++)r=r.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g,(_,a,b)=>wrap(a)+'/'+wrap(b)).replace(/\\sqrt\{([^{}]*)\}/g,'√($1)').replace(/\\(?:text|mathrm|overline|bar)\{([^{}]*)\}/g,'$1').replace(/\\(?:widehat|hat)\{([^{}]*)\}/g,'∠$1');
+ r=r.replace(/\^\s*\\circ/g,'°').replace(/\\[a-zA-Z]+|\\[ ,%]/g,t=>m[t]||'').replace(/\^\{?([0-9n])\}?/g,(_,d)=>({0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷',8:'⁸',9:'⁹',n:'ⁿ'})[d]).replace(/_\{?([0-9])\}?/g,(_,d)=>'₀₁₂₃₄₅₆₇₈₉'[d]).replace(/[{}]/g,'').replace(/∠ /g,'∠');return r.trim()};
+const aiTx=s=>String(s==null?'':s).replace(/\\n/g,'\n').replace(/\$\$?([^$]+)\$\$?/g,(_,x)=>aiTex(x));
+let aiPmV=0;
+function aiPm(){const a=aiGet(AIS.ai),m=$('aipm');if(aiPmV==1){m.className='on ml';m.innerHTML=`<button data-a="aimback">← 戻る</button>`+(AIS.ml||[]).map(x=>`<button data-a="aimsel" data-v="${esc(x)}">${x==a.m?'✓':'　'} ${esc(x)}</button>`).join('');return}
+ m.className='on';m.innerHTML=`<button data-a="aipick" data-v="1">📷 写真・画像<small>図形やノートの写真を読ませる</small></button><button data-a="aipick" data-v="2">📎 ファイル<small>画像・PDF・txt/csv/md を添付</small></button><button data-a="aipick" data-v="3">🎤 音声ファイル<small>音声を聞かせる(Geminiのみ)</small></button><button data-a="aiacc">${AIS.acc?'✓':'　'} 正確モード<small>作成前に不明点を質問してから作る</small></button><button data-a="aimodel">🔀 モデル切替<small>今: ${esc(a.m)}</small></button>`}
+function aiOpenQ(tx){const R=fqParse(tx,STD.terms,SUBJ,defCfg),c=R.meta.cfg,ok=[];R.list.forEach(q=>{if(q.bad)return;ok.push({...mkq(),t:q.isW?'w':'c4',q:aiTx(q.q),c:q.isW?['','','','']:q.ch.map(aiTx),k:q.k||0,ans:aiTx(q.isW?q.ans:(q.txt||'')),dmg:q.dmg!=null?q.dmg:(c.dm.on?c.dm.v:0),time:q.time!=null?q.time:(c.tm.on?c.tm.v:0),img:'',aud:'',e:q.e,eimg:''})});
  if(!ok.length)return toast('読み込める問題がありませんでした');R.meta.thumb='';R.ok=ok;O.fq={mode:'new',res:R};$('aic').classList.remove('on');O.v='make';fqApply()}
 async function aiSend(txt){const a=aiGet(AIS.ai);if(!a||AIS.busy)return;if(aiPct(a)<=0)return aiDraw();txt=(txt||'').trim();if(!txt&&!AIS.att.length)return;
  let c=aiCur();if(!c){c={id:uid(),a:a.id,t:(txt||AIS.att[0].n).slice(0,26),u:Date.now(),m:[]};AICH.unshift(c);AIS.ch=c.id}
@@ -1549,7 +1556,7 @@ Object.assign(A,{
   try{let l=[],t='';do{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000'+(t?'&pageToken='+t:''),{headers:{'x-goog-api-key':k}}),j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||'HTTP '+r.status);l=l.concat(j.models||[]);t=j.nextPageToken||''}while(t);
   l=l.filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/^models\/gemini/.test(m.name)).map(m=>m.name.slice(7)).sort();if(!l.length)return toast('使えるモデルが見つかりません');const sl=$('aims'),cur=$('aim2').value;sl.innerHTML=l.map(m=>`<option ${m==cur?'selected':''}>${esc(m)}</option>`).join('');sl.style.display='block';toast(l.length+'件のモデルを取得しました。選ぶと上限の目安も変わります')}catch(e){toast('取得失敗: '+e.message)}},
  aiopen:()=>{O.mt='ai';render()},aiadd:()=>aiForm(),aiguide:()=>{AIS.gd={i:0};aiGuide()},aigd:d=>{AIS.gd.i+=+d.dataset.d;aiGuide()},aigdone:()=>aiForm(AIS.edit),
- aiopen2:d=>aiOpen(d.dataset.v),aiedit:d=>aiForm(d.dataset.v),
+ aiopen2:d=>{const c=AICH.filter(x=>x.a==d.dataset.v).sort((a,b)=>b.u-a.u)[0];aiOpen(d.dataset.v,c&&c.id)},aiedit:d=>aiForm(d.dataset.v),
  aisave:()=>{const k=$('aik').value.trim();if(!k)return toast('APIキーを入力してください');const p=$('aip').value,o={p,n:$('ain').value.trim()||AIK[p].n,k,m:$('aim2').value.trim()||AIK[p].m,l:Math.max(1000,+$('ail').value||AIK[p].l)};
   if(AIS.edit){const a=aiGet(AIS.edit);Object.assign(a,o)}else AIL.push({id:uid(),...o,u:0,r:0,x:0});aiSave();mclose();render()},
  airen:d=>{const a=aiGet(d.dataset.v),n=prompt('名前',a.n);if(n&&n.trim()){a.n=n.trim().slice(0,20);aiSave()}mclose();render()},
@@ -1561,9 +1568,14 @@ Object.assign(A,{
  aiflt:d=>{AIS.flt=d.dataset.v;aiSd()},
  aich:d=>{const c=AICH.find(x=>x.id==d.dataset.v);if(!c)return;if(!aiGet(c.a))return toast('このトークのAIは削除されています');AIS.ai=c.a;AIS.ch=c.id;AIS.att=[];$('aisd').classList.remove('open');aiDraw()},
  aichd:d=>{if(!confirm('このトークを削除しますか?'))return;AICH=AICH.filter(x=>x.id!=d.dataset.v);if(AIS.ch==d.dataset.v)AIS.ch=null;aiSave();aiDraw()},
- aiplus:()=>{const m=$('aipm');m.innerHTML=`<button data-a="aipick" data-v="1">📷 写真</button><button data-a="aipick" data-v="2">📎 ファイル</button><button data-a="aipick" data-v="3">🎤 音声ファイル</button><button data-a="aiacc">${AIS.acc?'✓':'　'} 正確モード</button>`;m.classList.toggle('on')},
- aipick:d=>{$('aipm').classList.remove('on');$('aif'+d.dataset.v).click()},
- aiacc:()=>{AIS.acc=!AIS.acc;$('aipm').classList.remove('on');toast(AIS.acc?'正確モード ON: 作成前に不明点を質問します':'正確モード OFF');aiDraw()},
+ aiplus:()=>{const m=$('aipm');if(m.classList.contains('on')){m.className='';return}aiPmV=0;aiPm()},
+ aimback:()=>{aiPmV=0;aiPm()},
+ aimodel:async()=>{const a=aiGet(AIS.ai);if(a.p!='g'){const n=prompt('モデル名',a.m);if(n&&n.trim()){a.m=n.trim();aiSave();$('aipm').className='';aiDraw()}return}
+  if(!AIS.ml){toast('モデル一覧を取得中…');try{let l=[],t='';do{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000'+(t?'&pageToken='+t:''),{headers:{'x-goog-api-key':a.k}}),j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||'HTTP '+r.status);l=l.concat(j.models||[]);t=j.nextPageToken||''}while(t);AIS.ml=l.filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/^models\/gemini/.test(m.name)).map(m=>m.name.slice(7)).sort()}catch(e){return toast('取得失敗: '+e.message)}}
+  aiPmV=1;aiPm()},
+ aimsel:d=>{const a=aiGet(AIS.ai);a.m=d.dataset.v;a.l=aiLim(a.m);a.x=0;aiSave();$('aipm').className='';toast('モデルを '+a.m+' に変更しました');aiDraw()},
+ aipick:d=>{$('aipm').className='';$('aif'+d.dataset.v).click()},
+ aiacc:()=>{AIS.acc=!AIS.acc;$('aipm').className='';toast(AIS.acc?'正確モード ON: 作成前に不明点を質問します':'正確モード OFF');aiDraw()},
  aiatt:d=>{AIS.att.splice(+d.dataset.v,1);aiDraw()},
  aisend:()=>{const t=$('aita');const v=t.value;t.value='';t.style.height='auto';aiSend(v)},
  aiqr:()=>aiSend('不明点はありません。作成に取り掛かってください。'),
@@ -1612,7 +1624,7 @@ async function aaRun(j,p){const s=j.slots[p.slot],keys=new Set(AAS.map(x=>x.k)),
  if(ok.length<s.n&&ok.length>=0){const R2=await ask(`${want}\n\n不足しているので、あと${s.n-ok.length}問だけ、上と、次の問題とも重複しない別の問題を作ってください:\n${ok.map(q=>'・'+q.q.slice(0,50)).join('\n')}`);take(R2.list)}
  if(!ok.length)throw new Error('重複しない問題を作れませんでした');
  if(!R.h.subject)M.subject=s.subj;if(!M.dg)M.dg={g:s.grade,t:s.term,u:s.unit?[s.unit]:[]};if(!M.title)M.title=p.title;const c=M.cfg,nh=!!M.nohp;
- const items=ok.map(q=>{const w=q.isW;return {...mkq(),t:w?'w':'c4',q:q.q,c:w?[]:q.ch.map(x=>x.trim()),k:q.k||0,ans:w?q.ans:(q.txt||''),dmg:nh?0:(q.dmg!=null?q.dmg:(c.dm.on?c.dm.v:0)),time:q.time!=null?q.time:(c.tm.on?c.tm.v:0),e:q.e,nh,hp:Math.max(100,c.hp|0),wd:nh||!c.wr.on?0:c.wr.v,fd:nh||!c.lo.on?0:c.lo.v}});
+ const items=ok.map(q=>{const w=q.isW;return {...mkq(),t:w?'w':'c4',q:aiTx(q.q),c:w?[]:q.ch.map(x=>aiTx(x).trim()),k:q.k||0,ans:aiTx(w?q.ans:(q.txt||'')),dmg:nh?0:(q.dmg!=null?q.dmg:(c.dm.on?c.dm.v:0)),time:q.time!=null?q.time:(c.tm.on?c.tm.v:0),e:q.e,nh,hp:Math.max(100,c.hp|0),wd:nh||!c.wr.on?0:c.wr.v,fd:nh||!c.lo.on?0:c.lo.v}});
  const row={author_name:(S.name||'名無し')+' AI',title:M.title.slice(0,40),subject:M.subject=='その他'?(M.subjx||'その他'):M.subject,vis:j.vis,items},opt={description:(M.desc||'').slice(0,200),grade:M.dg.g||'',term:M.dg.t||'',unit:(M.dg.u||[]).join('、')};
  let r=await sb.from('qsets').insert({...row,...opt});while(r.error&&Object.keys(opt).length){const k=Object.keys(opt).find(k=>new RegExp(k,'i').test(r.error.message||''));if(!k)break;delete opt[k];r=await sb.from('qsets').insert({...row,...opt})}
  if(r.error)throw new Error(r.error.message);ok.forEach(q=>AAS.push({k:aaKey(q.q),q:q.q.slice(0,40)}));p.m=`${ok.length}問を投稿`;SCclear()}
