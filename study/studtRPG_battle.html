@@ -1474,9 +1474,6 @@ L.addEventListener('change',e=>{if(e.target.dataset.file)onFile(e.target)});
 L.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.fq)fqRead(e.target)});
 L.addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.isComposing&&e.target.id=='stan'){e.preventDefault();A.stuadd()}});
 L.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.d;if(k)O.dt[k]=e.target.open},true);
-})();
-boot();
-
 /* ===== AIで作成 ===== */
 const AIK={g:{n:'Gemini',m:'gemini-2.5-flash',l:1000000,e:'✨'},o:{n:'OpenAI',m:'gpt-4o-mini',l:500000,e:'🟢'},c:{n:'Claude',m:'claude-sonnet-5-5',l:500000,e:'🟠'}};
 const ldj=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
@@ -1637,4 +1634,8 @@ Object.assign(A,{
  aatog:d=>{const j=AJ.find(x=>x.id==d.dataset.v);j.st=j.st=='run'?'stop':'run';aaSave();render()},
  aadel:d=>{if(!confirm('この命令を削除しますか?(投稿済みの問題は残ります)'))return;AJ=AJ.filter(x=>x.id!=d.dataset.v);AA.sel=null;AA.v='form';aaSave();render()}
 });
+
+})();
+boot();
+
 </script></body></html>
