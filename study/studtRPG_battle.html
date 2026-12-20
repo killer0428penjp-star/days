@@ -1475,9 +1475,9 @@ L.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.fq)fqRead(
 L.addEventListener('keydown',e=>{if(e.key=='Enter'&&!e.isComposing&&e.target.id=='stan'){e.preventDefault();A.stuadd()}});
 L.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.d;if(k)O.dt[k]=e.target.open},true);
 /* ===== AIで作成 ===== */
-const AIK={g:{n:'Gemini',m:'gemini-2.5-flash',l:1000000,e:'✨'},o:{n:'OpenAI',m:'gpt-4o-mini',l:500000,e:'🟢'},c:{n:'Claude',m:'claude-sonnet-5-5',l:500000,e:'🟠'}};
+const AIK={g:{n:'Gemini',m:'gemini-3.5-flash-lite',l:1500000,e:'✨'},o:{n:'OpenAI',m:'gpt-4o-mini',l:500000,e:'🟢'},c:{n:'Claude',m:'claude-sonnet-5-5',l:500000,e:'🟠'}};
 const ldj=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
-let AIL=ldj('bt_ai',[]),AICH=ldj('bt_aichat',[]),AIS={ai:null,ch:null,acc:false,att:[],busy:0,flt:'all',q:'',edit:null,gd:null},AI_LP=null,AI_LPF=0;
+let AIL=ldj('bt_ai',[]).map(a=>a.p=='g'&&a.m=='gemini-2.5-flash'?{...a,m:'gemini-3.5-flash-lite',l:Math.max(a.l,1500000)}:a),AICH=ldj('bt_aichat',[]),AIS={ai:null,ch:null,acc:false,att:[],busy:0,flt:'all',q:'',edit:null,gd:null},AI_LP=null,AI_LPF=0;
 function aiSave(){try{localStorage.setItem('bt_ai',JSON.stringify(AIL));localStorage.setItem('bt_aichat',JSON.stringify(AICH.map(c=>({...c,m:c.m.map(m=>({...m,f:(m.f||[]).map(({d,...x})=>x)}))}))))}catch(e){toast('保存容量が足りません。古いトークを削除してください')}}
 function aiNext(a){const n=new Date();if(a.p!='g'){const d=new Date(n);d.setHours(24,0,0,0);return d.getTime()}
  const f=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour12:false,hour:'numeric',minute:'numeric',second:'numeric'}).formatToParts(n),g=t=>+f.find(x=>x.type==t).value;
@@ -1514,7 +1514,7 @@ async function aiCall(a,ms,sys){let url,h={'content-type':'application/json'},bo
  else if(a.p=='o'){url='https://api.openai.com/v1/chat/completions';h.authorization='Bearer '+a.k;body={model:a.m,messages:[{role:'system',content:sys},...ok.map(m=>({role:m.r=='u'?'user':'assistant',content:m.r=='u'?[{type:'text',text:m.t||' '},...m.f.map(f=>f.tx!=null?{type:'text',text:att(f)}:{type:'image_url',image_url:{url:`data:${f.m};base64,${f.d}`}})]:m.t}))]}}
  else{url='https://api.anthropic.com/v1/messages';h['x-api-key']=a.k;h['anthropic-version']='2023-06-01';h['anthropic-dangerous-direct-browser-access']='true';body={model:a.m,max_tokens:8000,system:sys,messages:ok.map(m=>({role:m.r=='u'?'user':'assistant',content:m.r=='u'?[{type:'text',text:m.t||' '},...m.f.map(f=>f.tx!=null?{type:'text',text:att(f)}:{type:/pdf/.test(f.m)?'document':'image',source:{type:'base64',media_type:f.m,data:f.d}})]:m.t}))}}
  const r=await fetch(url,{method:'POST',headers:h,body:JSON.stringify(body)}),j=await r.json().catch(()=>({}));
- if(!r.ok){if(r.status==429){a.x=1;aiSave()}throw new Error((r.status==429?'利用上限に達しました。':'')+((j.error&&(j.error.message||j.error))||('HTTP '+r.status)))}
+ if(!r.ok){if(r.status==429){a.x=1;aiSave()}throw new Error((r.status==429?'利用上限に達しました。':'')+((j.error&&(j.error.message||j.error))||('HTTP '+r.status))+(/no longer available|not found/i.test(JSON.stringify(j))?'\n→ AIを長押し→編集→「使えるモデルを取得」で、使えるモデルに変更してください':''))}
  let t,k;if(a.p=='g'){t=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');k=(j.usageMetadata||{}).totalTokenCount}else if(a.p=='o'){t=j.choices[0].message.content;k=(j.usage||{}).total_tokens}else{t=(j.content||[]).map(c=>c.text||'').join('');k=(j.usage?j.usage.input_tokens+j.usage.output_tokens:0)}
  if(!t)throw new Error('返答が空でした(安全フィルタの可能性があります)');return{t,k:k||Math.ceil((JSON.stringify(body).length+t.length)/2)}}
 /* ---- チャット ---- */
