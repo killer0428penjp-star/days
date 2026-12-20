@@ -631,6 +631,41 @@ html:is([data-d=mono],[data-d=milk],[data-d=mint]) .fqb{background:var(--sf);bor
 html:is([data-d=mono],[data-d=milk],[data-d=mint]) .fqd,html:is([data-d=mono],[data-d=milk],[data-d=mint]) .fqs,html:is([data-d=mono],[data-d=milk],[data-d=mint]) .fqls{border-color:var(--ol)}
 html:is([data-d=mono],[data-d=milk],[data-d=mint]) .fpre{background:var(--sf)}
 html:is([data-d=mono],[data-d=milk],[data-d=mint]) .fqrw .qnum{background:var(--sf2);color:var(--ink)}
+/* ===== AIで作成 ===== */
+:root{--ai-bg:var(--paper);--ai-fg:var(--tx);--ai-ln:var(--line);--ai-sf:#f3e9cc;--ai-ac:var(--gold2);--ai-on:#3b2f1e}
+html:is([data-d=mono],[data-d=milk],[data-d=mint]){--ai-bg:var(--md);--ai-fg:var(--ink);--ai-ln:var(--hl);--ai-sf:var(--sf);--ai-ac:var(--ac);--ai-on:var(--on)}
+.aib{height:6px;border-radius:9px;background:#0002;margin-top:5px;overflow:hidden}.aib i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.aired{border-color:#d33!important;box-shadow:0 0 0 2px #d334!important}.aired .aib i{background:#d33}.aired .kd{border-color:#d33!important;color:#d33!important;background:#d331!important}
+#aic{position:fixed;inset:0;z-index:90;display:none;flex-direction:column;background:var(--ai-bg);color:var(--ai-fg)}#aic.on{display:flex}
+#aih{display:flex;align-items:center;gap:2px;padding:calc(6px + env(safe-area-inset-top)) 8px 6px;border-bottom:1px solid var(--ai-ln)}
+.ab{flex:none;width:40px;height:40px;padding:0;border:0;background:none;box-shadow:none;font-size:20px;border-radius:999px;color:inherit}.ab:hover{background:var(--ai-sf)}
+.aht{flex:1;min-width:0;display:flex;flex-direction:column;padding:0 6px}.aht b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.aht small{font-size:11px;color:var(--mute)}
+#aim{flex:1;overflow:auto;padding:14px 14px 6px;display:flex;flex-direction:column;gap:16px;width:min(100%,720px);align-self:center}
+.aiu{align-self:flex-end;max-width:85%;background:var(--ai-sf);border-radius:18px 18px 4px 18px;padding:9px 13px;line-height:1.6;word-break:break-word}
+.aia{line-height:1.75;font-size:15px;word-break:break-word}.aia pre{background:var(--ai-sf);padding:10px;border-radius:10px;overflow-x:auto;font-size:12px;white-space:pre-wrap}.aia code{background:var(--ai-sf);padding:1px 5px;border-radius:5px}
+.aia.err{color:#d33}.aim{display:flex;gap:10px;font-size:11px;color:var(--mute);margin-top:4px;align-items:center}.aim button{padding:0 6px;font-size:11px;box-shadow:none;border-width:1px;border-radius:999px}
+.aiq{border:2px solid var(--ai-ac);border-radius:14px;padding:10px 12px;margin:8px 0;display:flex;flex-direction:column;gap:6px}
+.aich{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:5px;justify-content:flex-end}.aich span{font-size:12px;background:var(--ai-bg);border:1px solid var(--ai-ln);border-radius:10px;padding:3px 8px;display:flex;gap:5px;align-items:center;max-width:200px;overflow:hidden;white-space:nowrap}.aich img{width:34px;height:34px;object-fit:cover;border-radius:6px}
+.aich button{width:20px;height:20px;padding:0;border-radius:50%;font-size:11px;box-shadow:none}
+#aif{width:min(100%,720px);align-self:center;padding:0 8px calc(8px + env(safe-area-inset-bottom));position:relative}
+.aibox{display:flex;align-items:flex-end;gap:6px;padding:6px;border:2px solid var(--ai-ln);border-radius:24px;background:var(--ai-bg)}
+.aibox textarea{flex:1;border:0;background:none;resize:none;max-height:140px;min-height:40px;padding:8px 4px;outline:none;box-shadow:none;margin:0}
+.aibox .go{width:40px;height:40px;padding:0;border-radius:50%;font-size:18px}
+.aiqr{display:inline-block;margin:0 0 6px;border-radius:999px;font-size:13px}
+.aiacc{display:inline-block;font-size:12px;border:1px solid var(--ai-ac);border-radius:999px;padding:2px 10px;margin-bottom:6px}
+.aired2{border:2px solid #d33;color:#d33;border-radius:14px;padding:10px 12px;font-size:14px;line-height:1.6}
+#aipm{position:absolute;left:12px;bottom:calc(64px + env(safe-area-inset-bottom));background:var(--ai-bg);border:2px solid var(--ai-ln);border-radius:16px;padding:6px;display:none;flex-direction:column;box-shadow:0 8px 24px #0004;min-width:210px;z-index:3}#aipm.on{display:flex}
+#aipm button{border:0;background:none;box-shadow:none;text-align:left;padding:.7em .8em;border-radius:10px;color:inherit}#aipm button:hover{background:var(--ai-sf)}
+#aisd{position:absolute;inset:0;pointer-events:none;z-index:5}#aisd.open{pointer-events:auto}
+.aisb{position:absolute;inset:0;background:#0007;opacity:0;transition:opacity .28s}#aisd.open .aisb{opacity:1}
+.aisp{position:absolute;left:0;top:0;bottom:0;width:min(88vw,340px);background:var(--ai-bg);transform:translateX(-102%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;gap:8px;padding:calc(12px + env(safe-area-inset-top)) 12px 12px;box-shadow:6px 0 30px #0005}#aisd.open .aisp{transform:none}
+.aisp input{width:100%}.aifl{display:flex;gap:6px;overflow-x:auto;flex:none}.aifl button{flex:none;padding:.3em .8em;border-radius:999px;font-size:13px;box-shadow:none}.aifl button.on{background:var(--ai-ac);color:var(--ai-on)}
+#aisl{flex:1;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.aici{display:flex;gap:6px;align-items:center;padding:9px 10px;border-radius:12px;cursor:pointer}.aici.on,.aici:hover{background:var(--ai-sf)}.aici div{flex:1;min-width:0;display:flex;flex-direction:column}.aici b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.aici small{font-size:11px;color:var(--mute)}
+.aig{width:100%;border-radius:8px;margin:6px 0}.aiform{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.aaslot{border:2px solid var(--ai-ln);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:8px}.aaslot select,.aaslot input{width:100%}.aif{display:flex;flex-direction:column;gap:2px;font-size:12px;flex:1;min-width:0}
+#aasd{position:fixed;inset:0;pointer-events:none;z-index:85}#aasd.open{pointer-events:auto}#aasd.open .aisb{opacity:1}#aasd.open .aisp{transform:none}
+.aifl button.on{background:var(--ai-ac);color:var(--ai-on)}
 </style></head><body>
 <div id="auth" class="scr"><div class="ac">
 <h1>⚔ 勉強RPG</h1>
@@ -771,7 +806,7 @@ let lastV='';
 const tabOf=()=>O.v=='prof'?2:O.v=='std'?(O.stdTab|0):(O.v=='drill'||O.v=='dres')?(O.dTab|0):['make','solo','sres'].includes(O.v)?1:0;
 function open(mode){lobby();O.v=mode=='battle'?(O.room?'room':'list'):'make';render()}
 function leave(){if(O.room){const r=O.room;try{O.ch&&O.ch.unsubscribe()}catch(e){}if(sb)sb.rpc('close_battle',{p_id:r}).then(()=>ping(),()=>ping());O.room=null;O.ch=null;O.peer=null}}
-function back(){if(O.v=='std'){if(O.stdBack=='fin'){O.v='make';O.mt='edit';O.fin=true}else O.v='prof';render();return}if(O.tn&&O.v=='make'&&O.mt=='view'&&!O.sd){O.tn=null;render();return}if(O.sd&&(O.v=='pick'||O.v=='prof'||(O.v=='make'&&O.mt=='view'))){O.sd=null;render();return}if(O.v=='prof'){if(O.pn)O.pn=false;else{O.v='make';O.mt='view'}render();return}if(O.v=='make'&&O.fin&&O.pv){O.pv=false;render();return}if(O.v=='dres'&&O.dctx&&O.dctx.back){O.dctx.back();return}if(O.v=='make'&&O.fin){O.fin=false;render();return}if(O.v=='make'&&O.mt!='view'){if(O.mt=='edit'){askSave(()=>{O.mt='drafts';render()});return}O.mt='view';render();return}if(O.v=='solo'||O.v=='drill'){toast('プレイ中は戻れません');return}if(O.v=='play'&&!confirm('対戦中です。降参して戻りますか?'))return;if(O.v=='play')A.sur(1);leave();O.bot=0;O.v='list';render()}
+function back(){if(O.v=='std'){if(O.stdBack=='fin'){O.v='make';O.mt='edit';O.fin=true}else O.v='prof';render();return}if(O.tn&&O.v=='make'&&O.mt=='view'&&!O.sd){O.tn=null;render();return}if(O.sd&&(O.v=='pick'||O.v=='prof'||(O.v=='make'&&O.mt=='view'))){O.sd=null;render();return}if(O.v=='prof'){if(O.pn)O.pn=false;else{O.v='make';O.mt='view'}render();return}if(O.v=='make'&&O.fin&&O.pv){O.pv=false;render();return}if(O.v=='dres'&&O.dctx&&O.dctx.back){O.dctx.back();return}if(O.v=='make'&&O.fin){O.fin=false;render();return}if(O.v=='make'&&O.mt=='aiauto'){O.mt='ai';const e=$('aasd');if(e)e.remove();render();return}if(O.v=='make'&&O.mt=='ai'){O.mt='drafts';render();return}if(O.v=='make'&&O.mt!='view'){if(O.mt=='edit'){askSave(()=>{O.mt='drafts';render()});return}O.mt='view';render();return}if(O.v=='solo'||O.v=='drill'){toast('プレイ中は戻れません');return}if(O.v=='play'&&!confirm('対戦中です。降参して戻りますか?'))return;if(O.v=='play')A.sur(1);leave();O.bot=0;O.v='list';render()}
 window.olHost=async nm=>{if(!need_())throw new Error('ログインが必要です');leave();const d=O.d;d.who='h';d.mode='free';d.name=nm;const s=mkS(),{data,error}=await sb.rpc('create_battle',{p_name:nm,p_host_name:S.name||'名無し',p_pw:null,p_settings:s});if(error)throw error;Object.assign(O,{s,room:data,role:'h',nm,hn:S.name,v:'room',bot:0});connect();ping();return data};
 window.olOpen=()=>open('battle');
 window.olJoin=async id=>{if(!need_())return;leave();open('battle');await joinRoom(id,false)};
@@ -930,8 +965,8 @@ function runBot(qs){const s=O.s,b=O.bot,fast=s.mode!='n';O.qs0=qs;
    ask(box,it,tm).then(v=>{if(fin||v===null)return;if(v)end({w:'m',ow:bl});else{ml=1;lock(box);if(bl)end({w:null,mw:1,ow:1})}})})};
  battle(T)}
 /* ---- 問題作成 ---- */
-function drafts(){return `<div class="sr"><button class="sq" data-a="bk" aria-label="戻る">←</button><div class="rm cpu fr" style="flex:1" data-a="dnew"><span class="mk">＋</span><div class="rt"><b>新規</b></div></div></div><div class="rm lk" data-a="dfile"><span class="mk">📄</span><div class="rt"><b>ファイルから作成</b><small>txtファイルで問題をまとめて作る</small></div></div>`+(DR.length?'<div class="sm">下書き</div>':'')+DR.map(x=>`<div class="rm lk" data-a="dopen" data-v="${x.id}"><span class="mk">✍</span><div class="rt"><b>${esc(x.title||((x.data.qs||[]).find(q=>q.q)||{q:''}).q.slice(0,16)||'無題')}</b><small>${(x.data.qs||[]).length}問 ・ ${ago(new Date(x.updated_at).getTime())}</small></div><button class="ic" data-a="ddel" data-v="${x.id}" aria-label="削除">🗑</button></div>`).join('')}
-const make=()=>O.mt=='edit'?editor():O.mt=='drafts'?drafts():(detRow()?detailH(detRow(),''):'<div id="vw"></div>');
+function drafts(){return `<div class="sr"><button class="sq" data-a="bk" aria-label="戻る">←</button><div class="rm cpu fr" style="flex:1" data-a="dnew"><span class="mk">＋</span><div class="rt"><b>新規</b></div></div></div><div class="rm lk" data-a="dfile"><span class="mk">📄</span><div class="rt"><b>ファイルから作成</b><small>txtファイルで問題をまとめて作る</small></div></div><div class="rm lk" data-a="aiopen"><span class="mk">🤖</span><div class="rt"><b>AIで作成</b><small>AIに頼んで問題を作る</small></div></div>`+(DR.length?'<div class="sm">下書き</div>':'')+DR.map(x=>`<div class="rm lk" data-a="dopen" data-v="${x.id}"><span class="mk">✍</span><div class="rt"><b>${esc(x.title||((x.data.qs||[]).find(q=>q.q)||{q:''}).q.slice(0,16)||'無題')}</b><small>${(x.data.qs||[]).length}問 ・ ${ago(new Date(x.updated_at).getTime())}</small></div><button class="ic" data-a="ddel" data-v="${x.id}" aria-label="削除">🗑</button></div>`).join('')}
+const make=()=>O.mt=='edit'?editor():O.mt=='drafts'?drafts():O.mt=='ai'?aiListH():O.mt=='aiauto'?aaAutoH():(detRow()?detailH(detRow(),''):'<div id="vw"></div>');
 const qtl={c4:'4択',c2:'2択',w:'筆記'},QMAX=300;
 const qi=()=>{const m=O.m;m.cur=Math.min(Math.max(0,m.cur|0),m.qs.length-1);return m.cur};
 const getDef=()=>{try{return JSON.parse(localStorage.getItem('bt_qdef')||'{}')}catch(e){return{}}};
@@ -1442,4 +1477,164 @@ L.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.d;if(
 })();
 boot();
 
+/* ===== AIで作成 ===== */
+const AIK={g:{n:'Gemini',m:'gemini-2.5-flash',l:1000000,e:'✨'},o:{n:'OpenAI',m:'gpt-4o-mini',l:500000,e:'🟢'},c:{n:'Claude',m:'claude-sonnet-5-5',l:500000,e:'🟠'}};
+const ldj=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+let AIL=ldj('bt_ai',[]),AICH=ldj('bt_aichat',[]),AIS={ai:null,ch:null,acc:false,att:[],busy:0,flt:'all',q:'',edit:null,gd:null},AI_LP=null,AI_LPF=0;
+function aiSave(){try{localStorage.setItem('bt_ai',JSON.stringify(AIL));localStorage.setItem('bt_aichat',JSON.stringify(AICH.map(c=>({...c,m:c.m.map(m=>({...m,f:(m.f||[]).map(({d,...x})=>x)}))}))))}catch(e){toast('保存容量が足りません。古いトークを削除してください')}}
+function aiNext(a){const n=new Date();if(a.p!='g'){const d=new Date(n);d.setHours(24,0,0,0);return d.getTime()}
+ const f=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour12:false,hour:'numeric',minute:'numeric',second:'numeric'}).formatToParts(n),g=t=>+f.find(x=>x.type==t).value;
+ return n.getTime()+(86400-((g('hour')%24)*3600+g('minute')*60+g('second')))*1000}
+const aiRoll=a=>{if(!a.r||Date.now()>=a.r){a.u=0;a.x=0;a.r=aiNext(a)}};
+const aiPct=a=>{aiRoll(a);return a.x?0:Math.max(0,Math.round(100-a.u/a.l*100))};
+const aiLeft=a=>{const s=Math.max(1,Math.ceil((a.r-Date.now())/6e4));return(s>=60?(s/60|0)+'時間':'')+(s%60)+'分'};
+const aiGet=id=>AIL.find(x=>x.id==id);
+/* ---- 一覧 ---- */
+function aiListH(){return `<div class="sr"><button class="sq" data-a="bk" aria-label="戻る">←</button><div class="rm cpu fr" style="flex:1" data-a="aiadd"><span class="mk">＋</span><div class="rt"><b>AIを追加</b></div></div></div><div class="rm cpu" data-a="aiauto"><span class="mk">⏰</span><div class="rt"><b>自動生成</b><small>決めた時間に作成して自動投稿</small></div></div>`+(AIL.length?'<div class="sm">タップで開く ・ 長押しで名前変更・移動・削除</div>':'<div class="sm" style="padding:8px 2px;line-height:1.7">AIがまだありません。「＋ AIを追加」からAPIキーを入れて作成します(Geminiがおすすめ)。</div>')+AIL.map(a=>{const p=aiPct(a),r=p<=0;return `<div class="rm lk ${r?'aired':''}" data-a="aiopen2" data-v="${a.id}" data-lp="1"><span class="mk">${AIK[a.p].e}</span><div class="rt"><b>${esc(a.n)}</b><small>${AIK[a.p].n} ・ ${esc(a.m)}</small><div class="aib"><i style="width:${p}%"></i></div></div><span class="kd">${r?'あと'+aiLeft(a):'残り'+p+'%'}</span></div>`}).join('')}
+document.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-lp]');if(!t)return;AI_LPF=0;AI_LP=setTimeout(()=>{AI_LPF=1;aiSheet(t.dataset.v)},500)},true);
+['pointerup','pointermove','pointercancel'].forEach(v=>document.addEventListener(v,()=>clearTimeout(AI_LP),true));
+document.addEventListener('click',e=>{if(AI_LPF&&e.target.closest('[data-lp]')){e.stopPropagation();e.preventDefault();AI_LPF=0}},true);
+function aiSheet(id){const a=aiGet(id);if(!a)return;modal(`<div class="fmc"><div class="fmh">${esc(a.n)}<button class="fx" data-a="fclose" aria-label="閉じる">×</button></div><div class="fmb"><button data-a="airen" data-v="${id}">✏ 名前を変更</button><button data-a="aiedit" data-v="${id}">🔑 キー・モデル・上限を編集</button><div class="orow"><button data-a="aimv" data-v="${id}" data-d="-1">↑ 上へ移動</button><button data-a="aimv" data-v="${id}" data-d="1">↓ 下へ移動</button></div><button data-a="aidel" data-v="${id}" style="color:#d33">🗑 削除</button></div><div style="height:14px"></div></div>`)}
+/* ---- 追加・編集 ---- */
+function aiForm(id){const a=id?aiGet(id):null,p=a?a.p:'g';AIS.edit=id||null;modal(`<div class="fmc"><div class="fmh">${a?'AIを編集':'AIを追加'}<button class="fx" data-a="fclose" aria-label="閉じる">×</button></div><div class="fmb aiform"><label>提供元<select id="aip"><option value="g" ${p=='g'?'selected':''}>Gemini(おすすめ・無料枠あり)</option><option value="o" ${p=='o'?'selected':''}>OpenAI</option><option value="c" ${p=='c'?'selected':''}>Claude</option></select></label><label>名前<input id="ain" maxlength="20" placeholder="例: 勉強用Gemini" value="${a?esc(a.n):''}"></label><label>APIキー<input id="aik" type="password" autocomplete="off" placeholder="キーを貼り付け" value="${a?esc(a.k):''}"></label><label>モデル<input id="aim2" value="${esc(a?a.m:AIK[p].m)}"></label><label>トークン上限(1日・目安)<input id="ail" type="number" inputmode="numeric" value="${a?a.l:AIK[p].l}"></label><div class="sm">キーはこの端末のブラウザにだけ保存されます。残り%は、上限に対して使った量から計算した目安です。</div><button data-a="aiguide">❓ APIキーの取り方を見る</button></div><div class="fmf"><button class="go" data-a="aisave">保存</button></div></div>`)}
+document.addEventListener('change',e=>{if(e.target.id=='aip'){const k=AIK[e.target.value];$('aim2').value=k.m;$('ail').value=k.l}if(e.target.dataset&&e.target.dataset.aif)aiAttach(e.target)});
+const AIG={g:{u:'aistudio.google.com/apikey',s:[['Googleアカウントでログイン','下の「ページを開く」でGoogle AI Studioを開き、Googleアカウントでログインします。','ログイン'],['「APIキーを作成」を押す','ページ中央か右上にある「APIキーを作成」(Create API key)を押します。','APIキーを作成'],['プロジェクトを選ぶ','既存のプロジェクトを選ぶか、新しく作ります。迷ったら新規でOKです。','キーを作成'],['キーをコピー','表示された「AIza…」で始まる文字列の📋(コピー)を押します。','コピー'],['このアプリに貼り付ける','前の画面に戻り「APIキー」欄に貼り付けて保存します。キーは他人に見せないでください。','保存']]},
+ o:{u:'platform.openai.com/api-keys',s:[['ログイン','ページを開いてOpenAIにログインします(支払い設定が必要です)。','ログイン'],['新しいキーを作成','「Create new secret key」を押します。','Create new secret key'],['キーをコピー','表示されるキーは一度しか見られません。すぐコピーします。','コピー'],['貼り付けて保存','このアプリの「APIキー」欄に貼り付けます。','保存']]},
+ c:{u:'console.anthropic.com/settings/keys',s:[['ログイン','ページを開いてAnthropic Consoleにログインします(クレジット購入が必要です)。','ログイン'],['キーを作成','「Create Key」を押して名前を付けます。','Create Key'],['キーをコピー','表示されたキーをコピーします(後からは見られません)。','コピー'],['貼り付けて保存','このアプリの「APIキー」欄に貼り付けます。','保存']]}};
+function aiGuide(){const p=($('aip')||{}).value||'g',G=AIG[p],i=Math.min(AIS.gd?AIS.gd.i:0,G.s.length-1),s=G.s[i];AIS.gd={p,i};
+ modal(`<div class="fmc"><div class="fmh">APIキーの取り方 ${i+1}/${G.s.length}<button class="fx" data-a="fclose" aria-label="閉じる">×</button></div><div class="fmb"><b>${esc(s[0])}</b><svg viewBox="0 0 260 110" class="aig"><rect x="1" y="1" width="258" height="108" rx="8" fill="#fff" stroke="#999"/><rect x="1" y="1" width="258" height="18" rx="8" fill="#ddd"/><text x="12" y="14" font-size="9" fill="#555">${G.u}</text><rect x="70" y="50" width="120" height="26" rx="13" fill="#4f5bd5"/><text x="130" y="67" font-size="11" fill="#fff" text-anchor="middle">${esc(s[2])}</text><rect x="64" y="44" width="132" height="38" rx="19" fill="none" stroke="#e33" stroke-width="3" stroke-dasharray="5 3"/></svg><div style="line-height:1.7;font-size:14px">${esc(s[1])}</div><div class="sm">※ 画面は模式図です。実際の見た目は更新で変わることがあります。</div>${i==0?`<a href="https://${G.u}" target="_blank" rel="noopener"><button style="width:100%">🔗 ページを開く</button></a>`:''}</div><div class="fmf"><button data-a="aigd" data-d="-1" ${i?'':'disabled'}>前へ</button>${i<G.s.length-1?'<button class="go" data-a="aigd" data-d="1">次へ</button>':'<button class="go" data-a="aigdone">入力に戻る</button>'}</div></div>`)}
+/* ---- API ---- */
+const aiB64=f=>new Promise((r,j)=>{const x=new FileReader;x.onload=()=>r(x.result.split(',')[1]);x.onerror=j;x.readAsDataURL(f)});
+async function aiAttach(inp){const a=aiGet(AIS.ai);for(const f of [...inp.files]){const k=inp.dataset.aif;if(f.size>8*1024*1024){toast(f.name+': 8MBまでです');continue}
+ if(k=='aud'&&a.p!='g'){toast('音声はGeminiのみ対応です');continue}
+ try{if(/^text\/|\.(txt|csv|md|json)$/i.test(f.type+f.name)&&k=='f')AIS.att.push({n:f.name,m:f.type,tx:(await f.text()).slice(0,60000),k});else AIS.att.push({n:f.name,m:f.type||'application/octet-stream',d:await aiB64(f),k})}catch(e){toast('読み込めませんでした')}}
+ inp.value='';aiDraw()}
+const aiSys=acc=>`あなたは中学生向けの勉強アシスタントです。普通の質問には日本語で普通に答えます。ユーザーが問題の作成を頼んだら、下の「問題ファイルのルール」と「見本」に完全に従った問題ファイルを、コードブロック1つ(\`\`\`txt 〜 \`\`\`)だけで出力し、前後には短い一言だけ添えてください。画像・音声の行は書かないでください。\n`+(acc?`【正確モード】作成の前に、不明点(問題数・タイトル・教科/学年/学期/単元・形式・難易度など)を番号付きで質問し、答えが来るまでファイルは出力しないでください。不明点がない場合は「不明点なし。作成に取り掛かりますか？」と確認し、肯定されたら作成します。\n`:'')+`\n${FQ_RULES}\n\n【見本】\n${FQ_SAMPLE}`;
+async function aiCall(a,ms,sys){let url,h={'content-type':'application/json'},body;const ok=ms.map(m=>({...m,f:(m.f||[]).filter(f=>f.d||f.tx!=null)})),att=f=>f.tx!=null?`[${f.n}]\n${f.tx}`:'';
+ if(a.p=='g'){url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(a.m)}:generateContent`;h['x-goog-api-key']=a.k;body={system_instruction:{parts:[{text:sys}]},contents:ok.map(m=>({role:m.r=='u'?'user':'model',parts:[{text:m.t||' '},...m.f.map(f=>f.tx!=null?{text:att(f)}:{inline_data:{mime_type:f.m,data:f.d}})]}))}}
+ else if(a.p=='o'){url='https://api.openai.com/v1/chat/completions';h.authorization='Bearer '+a.k;body={model:a.m,messages:[{role:'system',content:sys},...ok.map(m=>({role:m.r=='u'?'user':'assistant',content:m.r=='u'?[{type:'text',text:m.t||' '},...m.f.map(f=>f.tx!=null?{type:'text',text:att(f)}:{type:'image_url',image_url:{url:`data:${f.m};base64,${f.d}`}})]:m.t}))]}}
+ else{url='https://api.anthropic.com/v1/messages';h['x-api-key']=a.k;h['anthropic-version']='2023-06-01';h['anthropic-dangerous-direct-browser-access']='true';body={model:a.m,max_tokens:8000,system:sys,messages:ok.map(m=>({role:m.r=='u'?'user':'assistant',content:m.r=='u'?[{type:'text',text:m.t||' '},...m.f.map(f=>f.tx!=null?{type:'text',text:att(f)}:{type:/pdf/.test(f.m)?'document':'image',source:{type:'base64',media_type:f.m,data:f.d}})]:m.t}))}}
+ const r=await fetch(url,{method:'POST',headers:h,body:JSON.stringify(body)}),j=await r.json().catch(()=>({}));
+ if(!r.ok){if(r.status==429){a.x=1;aiSave()}throw new Error((r.status==429?'利用上限に達しました。':'')+((j.error&&(j.error.message||j.error))||('HTTP '+r.status)))}
+ let t,k;if(a.p=='g'){t=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');k=(j.usageMetadata||{}).totalTokenCount}else if(a.p=='o'){t=j.choices[0].message.content;k=(j.usage||{}).total_tokens}else{t=(j.content||[]).map(c=>c.text||'').join('');k=(j.usage?j.usage.input_tokens+j.usage.output_tokens:0)}
+ if(!t)throw new Error('返答が空でした(安全フィルタの可能性があります)');return{t,k:k||Math.ceil((JSON.stringify(body).length+t.length)/2)}}
+/* ---- チャット ---- */
+function aiOpen(id,chat){AIS.ai=id;AIS.ch=chat||null;AIS.att=[];AIS.q='';let c=$('aic');if(!c){c=document.createElement('div');c.id='aic';c.innerHTML='<div id="aih"></div><div id="aim"></div><div id="aif"><div id="aibar"></div><div id="aitr" class="aich"></div><div id="aired" class="aired2" style="display:none"></div><div id="aibx" class="aibox"><button class="ab" data-a="aiplus" aria-label="追加">＋</button><textarea id="aita" rows="1" placeholder="メッセージを入力"></textarea><button class="go" data-a="aisend" aria-label="送信">↑</button></div><div id="aipm"></div><input type="file" data-aif="img" accept="image/*" multiple hidden id="aif1"><input type="file" data-aif="f" multiple hidden id="aif2"><input type="file" data-aif="aud" accept="audio/*" hidden id="aif3"></div><div id="aisd"></div>';document.body.appendChild(c);
+ $('aita').addEventListener('input',e=>{const t=e.target;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,140)+'px'})}
+ c.classList.add('on');aiDraw()}
+const aiCur=()=>AICH.find(x=>x.id==AIS.ch);
+function aiDraw(){const a=aiGet(AIS.ai);if(!a)return;const c=aiCur(),p=aiPct(a),dead=p<=0;
+ $('aih').innerHTML=`<button class="ab" data-a="aisd" aria-label="メニュー">☰</button><button class="ab" data-a="aiback" aria-label="戻る">←</button><div class="aht"><b>${esc(a.n)}</b><small>${esc(a.m)} ・ 残り${p}%</small></div><button class="ab" data-a="ainew" aria-label="新しいトーク">✎</button>`;
+ const ms=c?c.m:[];$('aim').innerHTML=(ms.length?'':'<div class="sm" style="margin:auto;text-align:center;line-height:1.9">勉強のことを何でも聞けます<br>例: 「中2数学の連立方程式を4択で10問作って」</div>')+ms.map((m,i)=>m.r=='u'?`<div class="aiu">${(m.f&&m.f.length)?`<div class="aich">${m.f.map(f=>`<span>${f.k=='img'&&f.d?`<img src="data:${f.m};base64,${f.d}" alt="">`:f.k=='aud'?'🎤':'📎'}${esc(f.n)}</span>`).join('')}</div>`:''}${esc(m.t).replace(/\n/g,'<br>')}</div>`:`<div><div class="aia ${m.err?'err':''}">${aiMd(m.t,i)}</div>${m.s?`<div class="aim"><span>⏱ ${m.s}秒</span><span>${m.k||0}トークン</span><button data-a="aicopy" data-v="${i}">コピー</button></div>`:''}</div>`).join('')+(AIS.busy?'<div class="aia"><span id="aiti">考え中… 0.0秒</span></div>':'');
+ const last=ms[ms.length-1];$('aibar').innerHTML=(AIS.acc?'<span class="aiacc">✓ 正確モード</span> ':'')+(last&&last.r=='a'&&!last.err&&/取り掛かりますか/.test(last.t)?'<button class="go aiqr" data-a="aiqr">作成に取り掛かる</button>':'');
+ $('aitr').innerHTML=AIS.att.map((f,i)=>`<span>${f.k=='img'&&f.d?`<img src="data:${f.m};base64,${f.d}" alt="">`:f.k=='aud'?'🎤':'📎'}${esc(f.n)}<button data-a="aiatt" data-v="${i}" aria-label="外す">×</button></span>`).join('');
+ const bx=$('aibx'),rd=$('aired');bx.style.display=dead?'none':'flex';rd.style.display=dead?'block':'none';if(dead)rd.innerHTML='⛔ トークンを使い切りました。あと<b>'+aiLeft(a)+'</b>で回復します('+new Date(a.r).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'ごろ)。'+(AIL.some(x=>x.id!=a.id&&aiPct(x)>0)?'<br>☰ からトークを開き、別のAIに切り替えられます。':'');
+ const m=$('aim');m.scrollTop=m.scrollHeight;aiSd()}
+function aiMd(t,mi){return t.split(/```/).map((s,i)=>{if(i%2==0)return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\n/g,'<br>');const code=s.replace(/^[a-z]*\n/i,'');
+ if(/^\s*Q\s*\d/m.test(code)){const R=fqParse(code,STD.terms,SUBJ,defCfg),n=R.list.filter(q=>!q.bad).length,b=R.list.length-n;return `<div class="aiq"><b>✅ 問題を作成しました</b><div class="sm">${esc(R.meta.title||'(タイトルなし)')} ・ ${esc(R.meta.subject)} ・ ${n}問${b?` ・ エラー${b}問(開くと除外されます)`:''}</div><button class="go" data-a="aiqo" data-v="${mi}:${i}">📂 開く</button></div>`}return `<pre>${esc(code)}</pre>`}).join('')}
+function aiOpenQ(tx){const R=fqParse(tx,STD.terms,SUBJ,defCfg),c=R.meta.cfg,ok=[];R.list.forEach(q=>{if(q.bad)return;ok.push({...mkq(),t:q.isW?'w':'c4',q:q.q,c:q.isW?['','','','']:q.ch,k:q.k||0,ans:q.isW?q.ans:(q.txt||''),dmg:q.dmg!=null?q.dmg:(c.dm.on?c.dm.v:0),time:q.time!=null?q.time:(c.tm.on?c.tm.v:0),img:'',aud:'',e:q.e,eimg:''})});
+ if(!ok.length)return toast('読み込める問題がありませんでした');R.meta.thumb='';R.ok=ok;O.fq={mode:'new',res:R};$('aic').classList.remove('on');O.v='make';fqApply()}
+async function aiSend(txt){const a=aiGet(AIS.ai);if(!a||AIS.busy)return;if(aiPct(a)<=0)return aiDraw();txt=(txt||'').trim();if(!txt&&!AIS.att.length)return;
+ let c=aiCur();if(!c){c={id:uid(),a:a.id,t:(txt||AIS.att[0].n).slice(0,26),u:Date.now(),m:[]};AICH.unshift(c);AIS.ch=c.id}
+ c.m.push({r:'u',t:txt,f:AIS.att});AIS.att=[];c.u=Date.now();AIS.busy=1;const t0=performance.now();aiDraw();
+ const tm=setInterval(()=>{const e=$('aiti');if(e)e.textContent='考え中… '+((performance.now()-t0)/1000).toFixed(1)+'秒'},100);
+ try{const r=await aiCall(a,c.m,aiSys(AIS.acc));a.u+=r.k;c.m.push({r:'a',t:r.t,s:((performance.now()-t0)/1000).toFixed(1),k:r.k})}catch(e){c.m.push({r:'a',t:'⚠ '+(e.message||e),err:1})}
+ clearInterval(tm);AIS.busy=0;aiSave();aiDraw()}
+function aiSd(){const sd=$('aisd');if(!sd)return;const open=sd.classList.contains('open'),q=AIS.q.trim().toLowerCase(),l=AICH.filter(c=>(AIS.flt=='all'||c.a==AIS.flt)&&(!q||(c.t+' '+c.m.map(m=>m.t).join(' ')).toLowerCase().includes(q))).sort((a,b)=>b.u-a.u);
+ const old=$('aisq'),keep=old?old.value:'',foc=old&&document.activeElement===old;
+ sd.innerHTML=`<div class="aisb" data-a="aisd"></div><aside class="aisp"><div class="eh"><b>トーク</b><span class="sp"></span><button class="ab" data-a="aisd" aria-label="閉じる">×</button></div><button class="go" data-a="ainew">✎ 新しいトーク</button><input id="aisq" placeholder="検索" value="${esc(keep||AIS.q)}"><div class="aifl"><button class="${AIS.flt=='all'?'on':''}" data-a="aiflt" data-v="all">すべて</button>${AIL.map(a=>`<button class="${AIS.flt==a.id?'on':''}" data-a="aiflt" data-v="${a.id}">${esc(a.n)}</button>`).join('')}</div><div id="aisl">${l.map(c=>{const a=aiGet(c.a);return `<div class="aici ${c.id==AIS.ch?'on':''}" data-a="aich" data-v="${c.id}"><div><b>${esc(c.t)}</b><small>${a?esc(a.n):'(削除済みAI)'} ・ ${ago(c.u)}</small></div><button class="ab" data-a="aichd" data-v="${c.id}" aria-label="削除" style="width:32px;height:32px;font-size:15px">🗑</button></div>`}).join('')||'<div class="sm" style="padding:10px">トークがありません</div>'}</div></aside>`;
+ if(open)sd.classList.add('open');if(foc){const n=$('aisq');n.focus();n.setSelectionRange(99,99)}}
+document.addEventListener('input',e=>{if(e.target.id=='aisq'){AIS.q=e.target.value;aiSd()}});
+Object.assign(A,{
+ aiopen:()=>{O.mt='ai';render()},aiadd:()=>aiForm(),aiguide:()=>{AIS.gd={i:0};aiGuide()},aigd:d=>{AIS.gd.i+=+d.dataset.d;aiGuide()},aigdone:()=>aiForm(AIS.edit),
+ aiopen2:d=>aiOpen(d.dataset.v),aiedit:d=>aiForm(d.dataset.v),
+ aisave:()=>{const k=$('aik').value.trim();if(!k)return toast('APIキーを入力してください');const p=$('aip').value,o={p,n:$('ain').value.trim()||AIK[p].n,k,m:$('aim2').value.trim()||AIK[p].m,l:Math.max(1000,+$('ail').value||AIK[p].l)};
+  if(AIS.edit){const a=aiGet(AIS.edit);Object.assign(a,o)}else AIL.push({id:uid(),...o,u:0,r:0,x:0});aiSave();mclose();render()},
+ airen:d=>{const a=aiGet(d.dataset.v),n=prompt('名前',a.n);if(n&&n.trim()){a.n=n.trim().slice(0,20);aiSave()}mclose();render()},
+ aimv:d=>{const i=AIL.findIndex(x=>x.id==d.dataset.v),j=i+ +d.dataset.d;if(j>=0&&j<AIL.length){[AIL[i],AIL[j]]=[AIL[j],AIL[i]];aiSave()}mclose();render()},
+ aidel:d=>{if(!confirm('このAIを削除しますか?(トークの履歴は残ります)'))return;AIL=AIL.filter(x=>x.id!=d.dataset.v);aiSave();mclose();render()},
+ aiback:()=>{$('aic').classList.remove('on');render()},
+ aisd:()=>{aiSd();$('aisd').classList.toggle('open')},
+ ainew:()=>{AIS.ch=null;AIS.att=[];$('aisd').classList.remove('open');aiDraw()},
+ aiflt:d=>{AIS.flt=d.dataset.v;aiSd()},
+ aich:d=>{const c=AICH.find(x=>x.id==d.dataset.v);if(!c)return;if(!aiGet(c.a))return toast('このトークのAIは削除されています');AIS.ai=c.a;AIS.ch=c.id;AIS.att=[];$('aisd').classList.remove('open');aiDraw()},
+ aichd:d=>{if(!confirm('このトークを削除しますか?'))return;AICH=AICH.filter(x=>x.id!=d.dataset.v);if(AIS.ch==d.dataset.v)AIS.ch=null;aiSave();aiDraw()},
+ aiplus:()=>{const m=$('aipm');m.innerHTML=`<button data-a="aipick" data-v="1">📷 写真</button><button data-a="aipick" data-v="2">📎 ファイル</button><button data-a="aipick" data-v="3">🎤 音声ファイル</button><button data-a="aiacc">${AIS.acc?'✓':'　'} 正確モード</button>`;m.classList.toggle('on')},
+ aipick:d=>{$('aipm').classList.remove('on');$('aif'+d.dataset.v).click()},
+ aiacc:()=>{AIS.acc=!AIS.acc;$('aipm').classList.remove('on');toast(AIS.acc?'正確モード ON: 作成前に不明点を質問します':'正確モード OFF');aiDraw()},
+ aiatt:d=>{AIS.att.splice(+d.dataset.v,1);aiDraw()},
+ aisend:()=>{const t=$('aita');const v=t.value;t.value='';t.style.height='auto';aiSend(v)},
+ aiqr:()=>aiSend('不明点はありません。作成に取り掛かってください。'),
+ aicopy:d=>{const c=aiCur();navigator.clipboard&&navigator.clipboard.writeText(c.m[+d.dataset.v].t).then(()=>toast('コピーしました'))},
+ aiqo:d=>{const[mi,bi]=d.dataset.v.split(':').map(Number),c=aiCur();aiOpenQ(c.m[mi].t.split(/```/)[bi].replace(/^[a-z]*\n/i,''))}
+});
+/* ===== 自動生成 ===== */
+let AJ=ldj('bt_aijobs',[]),AAS=ldj('bt_aiseen',[]),AA={v:'form',f:null,sel:null,busy:0};
+const aaSave=()=>{try{localStorage.setItem('bt_aijobs',JSON.stringify(AJ));localStorage.setItem('bt_aiseen',JSON.stringify(AAS.slice(-3000)))}catch(e){toast('保存容量が足りません')}};
+const aaSlot=()=>({subj:'数学',grade:'中1',term:'',unit:'',title:'',n:10,fmt:'おまかせ',extra:'',times:0,until:''});
+const aaNew=()=>({id:uid(),ais:AIL.map(a=>a.id),txt:'',sch:{t:'day',time:'18:00',n:2,from:8,to:22,days:[1,2,3,4,5]},slots:[aaSlot()],vis:'public',until:'',pn:7,plan:[],st:'draft'});
+const aaKey=s=>String(s).replace(/[\s　、。,.?？!！「」()（）]/g,'').toLowerCase().slice(0,50);
+const aaFmt=t=>new Date(t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
+const aaOpt=(l,c)=>l.map(v=>`<option ${v==c?'selected':''}>${v}</option>`).join('');
+const aaIn=(p,v,x,t)=>`<input ${t?`type="${t}"`:''} ${t=='number'?'inputmode="numeric" data-n="1"':''} data-ff="${p}" value="${esc(v)}" ${x||''}>`;
+function aaAutoH(){const top=`<div class="sr"><button class="sq" data-a="bk" aria-label="戻る">←</button><button class="sq" data-a="aajsd" aria-label="命令中の一覧">☰</button><div class="sm" style="flex:1;align-self:center">自動生成</div></div><div class="sm" style="line-height:1.6">⚠ このページを開いている間だけ自動で作成・投稿されます(閉じている間の分は3時間以内なら起動時に実行、それ以外は飛ばされます)</div>`;
+ if(AA.v=='job')return top+aaJobH();if(AA.v=='plan')return top+aaPlanH();return top+aaFormH()}
+function aaFormH(){const f=AA.f||(AA.f=aaNew()),s=f.sch;let k=0;
+ const ai=AIL.length?AIL.map(a=>{const on=f.ais.includes(a.id),p=aiPct(a);return `<div class="rm lk ${p<=0?'aired':''}" data-a="aaai" data-v="${a.id}"><span class="mk">${on?'✓':AIK[a.p].e}</span><div class="rt"><b>${esc(a.n)}</b><small>${on?(++k)+'番目に使う':'使わない'} ・ 残り${p}%</small></div></div>`}).join(''):'<div class="sm">先にAIを追加してください</div>';
+ const sl=f.slots.map((x,i)=>{const P=n=>`${i}.${n}`,g=(n,v,t,xx)=>`<input ${t?`type="${t}"`:''} ${t=='number'?'inputmode="numeric" data-n="1"':''} data-sf="${P(n)}" value="${esc(v)}" ${xx||''}>`,sel=(n,l,c)=>`<select data-sf="${P(n)}">${aaOpt(l,c)}</select>`;
+  return `<div class="aaslot"><div class="eh"><b>枠 ${i+1}</b><span class="sp"></span>${f.slots.length>1?`<button class="sq" data-a="aaslotdel" data-v="${i}" aria-label="削除" style="width:34px;height:34px">🗑</button>`:''}</div><div class="orow">${sel('subj',SUBJ,x.subj)}${sel('grade',['中1','中2','中3'],x.grade)}<select data-sf="${P('term')}"><option value="">学期なし</option>${aaOpt(STD.terms,x.term)}</select></div>${g('unit',x.unit,'','placeholder="単元(空ならおまかせ)"')}${g('title',x.title,'','placeholder="タイトル(空ならAIが決める)" maxlength="40"')}<div class="orow"><label class="aif">問題数${g('n',x.n,'number','min="1" max="50"')}</label>${sel('fmt',['おまかせ','4択','2択','筆記'],x.fmt)}</div>${g('extra',x.extra,'','placeholder="この枠への追加指示"')}<div class="orow"><label class="aif">この枠の回数(0=無制限)${g('times',x.times,'number','min="0"')}</label><label class="aif">いつまで${g('until',x.until,'date')}</label></div></div>`}).join('');
+ const wk=['日','月','火','水','木','金','土'];
+ return `<div class="sm"><b>① 使うAI</b>(上から順に使い、上限になったら次のAIへ引き継ぎます)</div>${ai}<div class="sm"><b>② 作ってほしい内容</b></div><textarea data-ff="txt" placeholder="例: 中学生が定期テスト前に解く基礎問題を作って。ひっかけは入れない" rows="3">${esc(f.txt)}</textarea><div class="sm"><b>③ 投稿する時間帯</b></div><div class="orow"><select data-ff="sch.t" data-rr="1"><option value="day" ${s.t=='day'?'selected':''}>毎日</option><option value="hour" ${s.t=='hour'?'selected':''}>毎時間</option><option value="week" ${s.t=='week'?'selected':''}>曜日を選ぶ</option></select>${s.t!='hour'?aaIn('sch.time',s.time,'','time'):`<label class="aif">間隔(時間)${aaIn('sch.n',s.n,'min="1" max="24"','number')}</label>`}</div>${s.t=='hour'?`<div class="orow"><label class="aif">開始(時)${aaIn('sch.from',s.from,'min="0" max="23"','number')}</label><label class="aif">終了(時)${aaIn('sch.to',s.to,'min="0" max="23"','number')}</label></div>`:''}${s.t=='week'?`<div class="aifl" style="flex-wrap:wrap">${wk.map((w,i)=>`<button class="${s.days.includes(i)?'on':''}" data-a="aaday" data-v="${i}">${w}</button>`).join('')}</div>`:''}<div class="orow"><label class="aif">何日まで続ける(空=ずっと)${aaIn('until',f.until,'','date')}</label><select data-ff="vis"><option value="public" ${f.vis=='public'?'selected':''}>🌐 公開</option><option value="friends" ${f.vis=='friends'?'selected':''}>👥 友達</option></select></div><div class="sm"><b>④ 単元・タイトルの枠</b>(枠を順番に使います)</div>${sl}<button data-a="aaslotadd">＋ 枠を追加</button><div class="orow"><label class="aif">最初に作る予定の数${aaIn('pn',f.pn,'min="1" max="30"','number')}</label></div><button class="big go" data-a="aaplan" ${AA.busy?'disabled':''}>${AA.busy?'予定を作成中…':'📋 予定を作る'}</button>`}
+function aaPlanH(){const f=AA.f;return `<div class="sm"><b>作成予定</b>(タイトルと内容は書き換えられます。同じ問題は作らないよう毎回チェックします)</div>`+f.plan.map((p,i)=>`<div class="aaslot"><div class="eh"><b>${i+1}. ${aaFmt(p.at)}</b><span class="sp"></span><span class="sm">${esc(f.slots[p.slot].subj)} ${esc(f.slots[p.slot].grade)}</span></div><input data-pf="${i}.title" value="${esc(p.title)}" maxlength="40"><textarea data-pf="${i}.outline" rows="2">${esc(p.outline)}</textarea></div>`).join('')+`<div class="orow"><button data-a="aaback">← 設定に戻る</button><button data-a="aaplan">🔄 作り直す</button></div><button data-a="aamore" ${AA.busy?'disabled':''}>＋ 予定を${f.pn}回ぶん増やす</button><button class="big go" data-a="aastart">▶ この内容でスタート</button>`}
+function aaJobH(){const j=AJ.find(x=>x.id==AA.sel);if(!j)return '<div class="sm">左の☰から命令を選んでください</div>';const st={run:'🟢 命令中',stop:'⏸ 停止中',end:'✅ 完了'}[j.st];
+ return `<div class="rm cpu"><span class="mk">🤖</span><div class="rt"><b>${esc(j.txt.slice(0,30)||'自動生成')}</b><small>${st} ・ ${j.plan.filter(x=>x.d=='ok').length}回投稿済み</small></div></div>`+j.plan.slice(-40).map(p=>`<div class="rm ${p.d=='ng'?'aired':'lk'}"><span class="mk">${{ok:'✅',ng:'⚠',skip:'⏭'}[p.d]||'🕒'}</span><div class="rt"><b>${esc(p.title)}</b><small>${aaFmt(p.at)}${p.m?' ・ '+esc(p.m):''}</small></div></div>`).join('')+`<div class="orow">${j.st!='end'?`<button data-a="aatog" data-v="${j.id}">${j.st=='run'?'⏸ 停止':'▶ 再開'}</button>`:''}<button data-a="aadel" data-v="${j.id}" style="color:#d33">🗑 削除</button></div>`}
+function aaSd(open){let e=$('aasd');if(!e){e=document.createElement('div');e.id='aasd';document.body.appendChild(e)}
+ e.innerHTML=`<div class="aisb" data-a="aajsd"></div><aside class="aisp"><div class="eh"><b>命令中</b><span class="sp"></span><button class="ab" data-a="aajsd" aria-label="閉じる">×</button></div><button class="go" data-a="aajnew">＋ 新しい命令</button><div id="aisl">${AJ.map(j=>`<div class="aici ${AA.sel==j.id&&AA.v=='job'?'on':''}" data-a="aajopen" data-v="${j.id}"><div><b>${esc(j.txt.slice(0,24)||'自動生成')}</b><small>${{run:'🟢 命令中',stop:'⏸ 停止中',end:'✅ 完了'}[j.st]} ・ ${j.plan.filter(x=>x.d=='ok').length}回投稿</small></div></div>`).join('')||'<div class="sm" style="padding:10px">命令はまだありません</div>'}</div></aside>`;e.classList.toggle('open',!!open)}
+/* 予定の日時 */
+function aaRuns(j,from,n){const s=j.sch,out=[],end=j.until?new Date(j.until+'T23:59:59').getTime():Infinity,d=new Date(from);d.setHours(0,0,0,0);
+ for(let i=0;i<500&&out.length<n;i++,d.setDate(d.getDate()+1)){let ts=[];const at=(h,m)=>{const x=new Date(d);x.setHours(h,m,0,0);return x.getTime()};
+  if(s.t=='day')ts=[at(...s.time.split(':').map(Number))];else if(s.t=='week'){if(s.days.includes(d.getDay()))ts=[at(...s.time.split(':').map(Number))]}else for(let h=s.from;h<=s.to;h+=Math.max(1,s.n))ts.push(at(h,0));
+  for(const t of ts){if(t>from&&t<=end&&out.length<n)out.push(t)}}return out}
+function aaAssign(j,plan,times){const out=[];let last=plan.length?plan[plan.length-1].slot:-1;const used=j.slots.map((_,i)=>plan.filter(p=>p.slot==i).length);
+ for(const t of times){let pick=-1;for(let k=1;k<=j.slots.length;k++){const i=(last+k)%j.slots.length,x=j.slots[i];if((!x.times||used[i]<x.times)&&(!x.until||t<=new Date(x.until+'T23:59:59').getTime())){pick=i;break}}if(pick<0)break;used[pick]++;last=pick;out.push({at:t,slot:pick})}return out}
+async function aaTry(j,ms,sys){let er='';for(const id of j.ais){const a=aiGet(id);if(!a||aiPct(a)<=0)continue;try{const r=await aiCall(a,ms,sys);a.u+=r.k;aiSave();return r}catch(e){er=e.message}}throw new Error(er||'使えるAIがありません(全て上限)')}
+async function aaPlan(j,more){const base=more?j.plan:[],from=base.length?base[base.length-1].at:Date.now(),runs=aaAssign(j,base,aaRuns(j,from,j.pn));if(!runs.length)return 0;
+ const desc=runs.map((r,i)=>{const x=j.slots[r.slot];return `${i+1}: ${x.subj} ${x.grade} ${x.term} 単元:${x.unit||'おまかせ'} タイトル指定:${x.title||'なし'} ${x.extra}`}).join('\n');
+ let pl=[];try{const r=await aaTry(j,[{r:'u',t:`${j.txt}\n\n次の${runs.length}回分の作成予定を、JSON配列のみで返してください(説明・コードブロック不要)。形式: [{"title":"40字以内のタイトル","outline":"その回で作る問題の大まかな内容(単元・難しさ・形式)"}]。同じ内容が重ならないようにしてください。\n${desc}`}],'あなたは中学生向け問題集の編集者です。指示どおりJSONだけを返します。');const m=r.t.match(/\[[\s\S]*\]/);pl=JSON.parse(m[0])}catch(e){if(!/JSON|Unexpected|null/.test(e.message))throw e}
+ runs.forEach((r,i)=>{const x=j.slots[r.slot],p=pl[i]||{};j.plan.push({...r,title:String(p.title||x.title||`${x.unit||x.subj} 練習`).slice(0,40),outline:String(p.outline||`${x.subj}${x.unit?' '+x.unit:''}の問題`),d:''})});return runs.length}
+/* 実行 */
+async function aaRun(j,p){const s=j.slots[p.slot],keys=new Set(AAS.map(x=>x.k)),rec=AAS.slice(-100).map(x=>'・'+x.q).join('\n');
+ const ask=async(txt)=>{const r=await aaTry(j,[{r:'u',t:txt}],aiSys(false));const m=r.t.match(/```[a-z]*\n([\s\S]*?)```/),R=fqParse(m?m[1]:r.t,STD.terms,SUBJ,defCfg);return R};
+ const want=`${j.txt}\n\n【今回の依頼】教科:${s.subj} 学年:${s.grade} 学期:${s.term||'指定なし'} 単元:${s.unit||'おまかせ'} 問題数:${s.n} 形式:${s.fmt} タイトル:${s.title||p.title}\n内容:${p.outline}\n${s.extra}\nヘッダ(タイトル・教科・学年・学期・単元)も必ず書き、問題ファイルだけを出力。\n【重複禁止】次の問題と同じ・似た問題は作らない:\n${rec||'(なし)'}`;
+ let R=await ask(want),M=R.meta;const ok=[],take=L=>L.forEach(q=>{if(q.bad||ok.length>=s.n)return;const k=aaKey(q.q);if(keys.has(k))return;keys.add(k);ok.push(q)});take(R.list);
+ if(ok.length<s.n&&ok.length>=0){const R2=await ask(`${want}\n\n不足しているので、あと${s.n-ok.length}問だけ、上と、次の問題とも重複しない別の問題を作ってください:\n${ok.map(q=>'・'+q.q.slice(0,50)).join('\n')}`);take(R2.list)}
+ if(!ok.length)throw new Error('重複しない問題を作れませんでした');
+ if(!R.h.subject)M.subject=s.subj;if(!M.dg)M.dg={g:s.grade,t:s.term,u:s.unit?[s.unit]:[]};if(!M.title)M.title=p.title;const c=M.cfg,nh=!!M.nohp;
+ const items=ok.map(q=>{const w=q.isW;return {...mkq(),t:w?'w':'c4',q:q.q,c:w?[]:q.ch.map(x=>x.trim()),k:q.k||0,ans:w?q.ans:(q.txt||''),dmg:nh?0:(q.dmg!=null?q.dmg:(c.dm.on?c.dm.v:0)),time:q.time!=null?q.time:(c.tm.on?c.tm.v:0),e:q.e,nh,hp:Math.max(100,c.hp|0),wd:nh||!c.wr.on?0:c.wr.v,fd:nh||!c.lo.on?0:c.lo.v}});
+ const row={author_name:(S.name||'名無し')+' AI',title:M.title.slice(0,40),subject:M.subject=='その他'?(M.subjx||'その他'):M.subject,vis:j.vis,items},opt={description:(M.desc||'').slice(0,200),grade:M.dg.g||'',term:M.dg.t||'',unit:(M.dg.u||[]).join('、')};
+ let r=await sb.from('qsets').insert({...row,...opt});while(r.error&&Object.keys(opt).length){const k=Object.keys(opt).find(k=>new RegExp(k,'i').test(r.error.message||''));if(!k)break;delete opt[k];r=await sb.from('qsets').insert({...row,...opt})}
+ if(r.error)throw new Error(r.error.message);ok.forEach(q=>AAS.push({k:aaKey(q.q),q:q.q.slice(0,40)}));p.m=`${ok.length}問を投稿`;SCclear()}
+async function aaFinish(j){if(j.until&&Date.now()>new Date(j.until+'T23:59:59').getTime()){j.st='end';return}if(!j.plan.some(x=>!x.d)){const n=await aaPlan(j,true).catch(()=>0);if(!n)j.st='end'}}
+async function aaTick(){if(AA.busy||!dbOK())return;const now=Date.now();for(const j of AJ){if(j.st!='run')continue;const p=j.plan.find(x=>!x.d&&x.at<=now);if(!p)continue;if(now-p.at>108e5){p.d='skip';p.m='時間超過';aaSave();continue}AA.busy=1;try{await aaRun(j,p);p.d='ok'}catch(e){p.d='ng';p.m=e.message}await aaFinish(j);AA.busy=0;aaSave();if(O.mt=='aiauto')render();return}}
+setInterval(aaTick,30000);setTimeout(aaTick,4000);
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(!d||!AA.f)return;const v=d.n?+t.value:t.value;
+ if(d.ff){const k=d.ff.split('.');let o=AA.f;while(k.length>1)o=o[k.shift()];o[k[0]]=v;if(d.rr&&e.type=='change')render()}
+ else if(d.sf){const[i,k]=d.sf.split('.');AA.f.slots[i][k]=v}else if(d.pf){const[i,k]=d.pf.split('.');AA.f.plan[i][k]=v}});
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.rr&&AA.f){document.dispatchEvent(new Event('input'));const k=e.target.dataset.ff.split('.');let o=AA.f;while(k.length>1)o=o[k.shift()];o[k[0]]=e.target.value;render()}});
+Object.assign(A,{
+ aiauto:()=>{O.mt='aiauto';AA.v=AJ.length&&!AA.f?'form':AA.v;aaSd(0);render()},
+ aajsd:()=>aaSd(!$('aasd')||!$('aasd').classList.contains('open')),
+ aajnew:()=>{AA.f=aaNew();AA.v='form';aaSd(0);render()},
+ aajopen:d=>{AA.sel=d.dataset.v;AA.v='job';aaSd(0);render()},
+ aaai:d=>{const f=AA.f,i=f.ais.indexOf(d.dataset.v);if(i>=0)f.ais.splice(i,1);else f.ais.push(d.dataset.v);f.ais=AIL.map(a=>a.id).filter(x=>f.ais.includes(x));render()},
+ aaday:d=>{const s=AA.f.sch,v=+d.dataset.v,i=s.days.indexOf(v);i>=0?s.days.splice(i,1):s.days.push(v);render()},
+ aaslotadd:()=>{AA.f.slots.push(aaSlot());render()},aaslotdel:d=>{AA.f.slots.splice(+d.dataset.v,1);render()},
+ aaback:()=>{AA.v='form';render()},
+ aaplan:async()=>{const f=AA.f;if(!f.ais.length)return toast('使うAIを選んでください');if(!f.txt.trim())return toast('作ってほしい内容を書いてください');if(f.sch.t=='week'&&!f.sch.days.length)return toast('曜日を選んでください');
+  f.plan=[];AA.busy=1;render();try{const n=await aaPlan(f,false);if(!n)toast('予定を作れませんでした(日時や枠の回数・期限を確認)');else AA.v='plan'}catch(e){toast(e.message)}AA.busy=0;render()},
+ aamore:async()=>{AA.busy=1;render();try{await aaPlan(AA.f,true)}catch(e){toast(e.message)}AA.busy=0;render()},
+ aastart:()=>{if(!dbOK())return toast('投稿にはログインが必要です(ゲストでは使えません)');const j=AA.f;j.st='run';AJ.unshift(j);AA.sel=j.id;AA.v='job';AA.f=null;aaSave();toast('スタートしました。このページを開いたままにしてください');render();aaTick()},
+ aatog:d=>{const j=AJ.find(x=>x.id==d.dataset.v);j.st=j.st=='run'?'stop':'run';aaSave();render()},
+ aadel:d=>{if(!confirm('この命令を削除しますか?(投稿済みの問題は残ります)'))return;AJ=AJ.filter(x=>x.id!=d.dataset.v);AA.sel=null;AA.v='form';aaSave();render()}
+});
 </script></body></html>
