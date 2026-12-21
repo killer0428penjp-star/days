@@ -1536,8 +1536,13 @@ const aiTex=x=>{const m={'\\parallel':'∥','\\angle':'∠','\\circ':'°','\\deg
  r=r.replace(/\^\s*\\circ/g,'°').replace(/\\[a-zA-Z]+|\\[ ,%]/g,t=>m[t]||'').replace(/\^\{?([0-9n])\}?/g,(_,d)=>({0:'⁰',1:'¹',2:'²',3:'³',4:'⁴',5:'⁵',6:'⁶',7:'⁷',8:'⁸',9:'⁹',n:'ⁿ'})[d]).replace(/_\{?([0-9])\}?/g,(_,d)=>'₀₁₂₃₄₅₆₇₈₉'[d]).replace(/[{}]/g,'').replace(/∠ /g,'∠');return r.trim()};
 const aiTx=s=>String(s==null?'':s).replace(/\\n/g,'\n').replace(/\$\$?([^$]+)\$\$?/g,(_,x)=>aiTex(x));
 let aiPmV=0;
-function aiPm(){const a=aiGet(AIS.ai),m=$('aipm');if(aiPmV==1){m.className='on ml';m.innerHTML=`<button data-a="aimback">← 戻る</button>`+(AIS.ml||[]).map(x=>`<button data-a="aimsel" data-v="${esc(x)}">${x==a.m?'✓':'　'} ${esc(x)}</button>`).join('');return}
+function aiPm(){const a=aiGet(AIS.ai),m=$('aipm');if(aiPmV==1){m.className='on ml';m.innerHTML=`<button data-a="aimback">← 戻る</button><button data-a="aimodel" data-f="1">🔄 再確認<small>使えるモデルだけを表示(確認で少し回数を使います)</small></button>`+(AIS.ml||[]).map(x=>`<button data-a="aimsel" data-v="${esc(x)}">${x==a.m?'✓':'　'} ${esc(x)}</button>`).join('');return}
  m.className='on';m.innerHTML=`<button data-a="aipick" data-v="1">📷 写真・画像<small>図形やノートの写真を読ませる</small></button><button data-a="aipick" data-v="2">📎 ファイル<small>画像・PDF・txt/csv/md を添付</small></button><button data-a="aipick" data-v="3">🎤 音声ファイル<small>音声を聞かせる(Geminiのみ)</small></button><button data-a="aiacc">${AIS.acc?'✓':'　'} 正確モード<small>作成前に不明点を質問してから作る</small></button><button data-a="aimodel">🔀 モデル切替<small>今: ${esc(a.m)}</small></button>`}
+async function aiGetModels(k,force,prog){const ck=k.slice(-10)+k.length,C=ldj('bt_aimodels',{});if(!force&&C[ck]&&Date.now()-C[ck].t<864e5)return C[ck].l;
+ let l=[],t='';do{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000'+(t?'&pageToken='+t:''),{headers:{'x-goog-api-key':k}}),j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||'HTTP '+r.status);l=l.concat(j.models||[]);t=j.nextPageToken||''}while(t);
+ l=l.filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/^models\/gemini/.test(m.name)&&!/tts|image|embed|live|audio|robotics|computer|aqa|native|exp|vision/i.test(m.name)).map(m=>m.name.slice(7)).sort().slice(0,25);
+ const ok=[];let n=0,i=0;const w=async()=>{while(i<l.length){const m=l[i++];try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'x-goog-api-key':k,'content-type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'hi'}]}],generationConfig:{maxOutputTokens:5}})});if(r.ok||r.status==429)ok.push(m)}catch(e){}n++;prog&&prog(n,l.length)}};
+ await Promise.all([w(),w(),w()]);ok.sort();try{C[ck]={t:Date.now(),l:ok};localStorage.setItem('bt_aimodels',JSON.stringify(C))}catch(e){}return ok}
 function aiOpenQ(tx){const R=fqParse(tx,STD.terms,SUBJ,defCfg),c=R.meta.cfg,ok=[];R.list.forEach(q=>{if(q.bad)return;ok.push({...mkq(),t:q.isW?'w':'c4',q:aiTx(q.q),c:q.isW?['','','','']:q.ch.map(aiTx),k:q.k||0,ans:aiTx(q.isW?q.ans:(q.txt||'')),dmg:q.dmg!=null?q.dmg:(c.dm.on?c.dm.v:0),time:q.time!=null?q.time:(c.tm.on?c.tm.v:0),img:'',aud:'',e:q.e,eimg:''})});
  if(!ok.length)return toast('読み込める問題がありませんでした');R.meta.thumb='';R.ok=ok;O.fq={mode:'new',res:R};$('aic').classList.remove('on');O.v='make';fqApply()}
 async function aiSend(txt){const a=aiGet(AIS.ai);if(!a||AIS.busy)return;if(aiPct(a)<=0)return aiDraw();txt=(txt||'').trim();if(!txt&&!AIS.att.length)return;
@@ -1552,9 +1557,8 @@ function aiSd(){const sd=$('aisd');if(!sd)return;const open=sd.classList.contain
  if(open)sd.classList.add('open');if(foc){const n=$('aisq');n.focus();n.setSelectionRange(99,99)}}
 document.addEventListener('input',e=>{if(e.target.id=='aisq'){AIS.q=e.target.value;aiSd()}});
 Object.assign(A,{
- aimodels:async()=>{if($('aip').value!='g')return toast('Geminiのみ対応です');const k=$('aik').value.trim();if(!k)return toast('先にAPIキーを入力してください');toast('取得中…');
-  try{let l=[],t='';do{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000'+(t?'&pageToken='+t:''),{headers:{'x-goog-api-key':k}}),j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||'HTTP '+r.status);l=l.concat(j.models||[]);t=j.nextPageToken||''}while(t);
-  l=l.filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/^models\/gemini/.test(m.name)).map(m=>m.name.slice(7)).sort();if(!l.length)return toast('使えるモデルが見つかりません');const sl=$('aims'),cur=$('aim2').value;sl.innerHTML=l.map(m=>`<option ${m==cur?'selected':''}>${esc(m)}</option>`).join('');sl.style.display='block';toast(l.length+'件のモデルを取得しました。選ぶと上限の目安も変わります')}catch(e){toast('取得失敗: '+e.message)}},
+ aimodels:async()=>{if($('aip').value!='g')return toast('Geminiのみ対応です');const k=$('aik').value.trim();if(!k)return toast('先にAPIキーを入力してください');toast('使えるモデルを確認中…');
+  try{const l=await aiGetModels(k,true,(n,m)=>toast('確認中 '+n+'/'+m));if(!l.length)return toast('使えるモデルが見つかりません');const sl=$('aims'),cur=$('aim2').value;sl.innerHTML=l.map(m=>`<option ${m==cur?'selected':''}>${esc(m)}</option>`).join('');sl.style.display='block';toast('使えるモデル '+l.length+'件。選ぶと上限の目安も変わります')}catch(e){toast('取得失敗: '+e.message)}},
  aiopen:()=>{O.mt='ai';render()},aiadd:()=>aiForm(),aiguide:()=>{AIS.gd={i:0};aiGuide()},aigd:d=>{AIS.gd.i+=+d.dataset.d;aiGuide()},aigdone:()=>aiForm(AIS.edit),
  aiopen2:d=>{const c=AICH.filter(x=>x.a==d.dataset.v).sort((a,b)=>b.u-a.u)[0];aiOpen(d.dataset.v,c&&c.id)},aiedit:d=>aiForm(d.dataset.v),
  aisave:()=>{const k=$('aik').value.trim();if(!k)return toast('APIキーを入力してください');const p=$('aip').value,o={p,n:$('ain').value.trim()||AIK[p].n,k,m:$('aim2').value.trim()||AIK[p].m,l:Math.max(1000,+$('ail').value||AIK[p].l)};
@@ -1570,8 +1574,8 @@ Object.assign(A,{
  aichd:d=>{if(!confirm('このトークを削除しますか?'))return;AICH=AICH.filter(x=>x.id!=d.dataset.v);if(AIS.ch==d.dataset.v)AIS.ch=null;aiSave();aiDraw()},
  aiplus:()=>{const m=$('aipm');if(m.classList.contains('on')){m.className='';return}aiPmV=0;aiPm()},
  aimback:()=>{aiPmV=0;aiPm()},
- aimodel:async()=>{const a=aiGet(AIS.ai);if(a.p!='g'){const n=prompt('モデル名',a.m);if(n&&n.trim()){a.m=n.trim();aiSave();$('aipm').className='';aiDraw()}return}
-  if(!AIS.ml){toast('モデル一覧を取得中…');try{let l=[],t='';do{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000'+(t?'&pageToken='+t:''),{headers:{'x-goog-api-key':a.k}}),j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||'HTTP '+r.status);l=l.concat(j.models||[]);t=j.nextPageToken||''}while(t);AIS.ml=l.filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/^models\/gemini/.test(m.name)).map(m=>m.name.slice(7)).sort()}catch(e){return toast('取得失敗: '+e.message)}}
+ aimodel:async d=>{const a=aiGet(AIS.ai);if(a.p!='g'){const n=prompt('モデル名',a.m);if(n&&n.trim()){a.m=n.trim();aiSave();$('aipm').className='';aiDraw()}return}
+  try{toast('使えるモデルを確認中…(初回のみ)');AIS.ml=await aiGetModels(a.k,d&&d.dataset.f=='1',(n,m)=>toast('確認中 '+n+'/'+m));if(!AIS.ml.length)return toast('使えるモデルが見つかりません')}catch(e){return toast('取得失敗: '+e.message)}
   aiPmV=1;aiPm()},
  aimsel:d=>{const a=aiGet(AIS.ai);a.m=d.dataset.v;a.l=aiLim(a.m);a.x=0;aiSave();$('aipm').className='';toast('モデルを '+a.m+' に変更しました');aiDraw()},
  aipick:d=>{$('aipm').className='';$('aif'+d.dataset.v).click()},
