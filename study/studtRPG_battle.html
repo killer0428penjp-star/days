@@ -1509,12 +1509,27 @@ async function aiAttach(inp){const a=aiGet(AIS.ai);for(const f of [...inp.files]
  try{if(/^text\/|\.(txt|csv|md|json)$/i.test(f.type+f.name)&&k=='f')AIS.att.push({n:f.name,m:f.type,tx:(await f.text()).slice(0,60000),k});else AIS.att.push({n:f.name,m:f.type||'application/octet-stream',d:await aiB64(f),k})}catch(e){toast('読み込めませんでした')}}
  inp.value='';aiDraw()}
 const aiSys=acc=>`あなたは中学生向けの勉強アシスタントです。普通の質問には日本語で普通に答えます。ユーザーが問題の作成を頼んだら、下の「問題ファイルのルール」と「見本」に完全に従った問題ファイルを、コードブロック1つ(\`\`\`txt 〜 \`\`\`)だけで出力し、前後には短い一言だけ添えてください。画像・音声の行は書かないでください。数式にLaTeX($…$)は使わず、∥ ∠ ° ² √ ÷ × など普通の文字で書いてください。改行を表す「\n」という文字は書かず、問題文は1行で書いてください。図が必要な問題は、図の状況を文章で説明してください。\n`+(acc?`【正確モード】作成の前に、不明点(問題数・タイトル・教科/学年/学期/単元・形式・難易度など)を番号付きで質問し、答えが来るまでファイルは出力しないでください。不明点がない場合は「不明点なし。作成に取り掛かりますか？」と確認し、肯定されたら作成します。\n`:'')+`\n${FQ_RULES}\n\n【見本】\n${FQ_SAMPLE}`;
+function aiErr(st,j,a){const raw=String((j&&j.error&&(j.error.message||j.error))||('HTTP '+st)),mo=(raw.match(/model: ([\w.-]+)/)||[])[1]||a.m;let msg;
+ const rd=raw.match(/retry in (?:(\d+)h)?(?:(\d+)m)?([\d.]+)s/i),ms=rd?((+rd[1]||0)*3600+(+rd[2]||0)*60+parseFloat(rd[3]))*1000:0,fmt=t=>{const m=Math.ceil(t/6e4);return m>=60?(m/60|0)+'時間'+(m%60)+'分':m+'分'};
+ if(st==429||/quota|RESOURCE_EXHAUSTED/i.test(raw)){const zero=/limit: 0/.test(raw),day=/per day/i.test(raw);
+  if(zero)msg=`🚫 「${mo}」は今のキー(無料枠)では使えません(上限が0です)。\n→ ＋ →「モデル切替」で別のモデルを選んでください。`;
+  else if(day||ms>6e5)msg=`📉 「${mo}」の1日の無料枠を使い切りました。`+(ms?`\nあと約${fmt(ms)}で回復します。`:'')+'\n→ 別のモデルに切り替えると続けられます。';
+  else msg=`⏱ 短時間に送りすぎました。${ms?Math.ceil(ms/1000)+'秒':'1分ほど'}待ってからもう一度送ってください。`;
+  if(zero||day||ms>6e5){a.x=1;a.r=Date.now()+(ms||36e5);aiSave()}}
+ else if(/high demand|overloaded|UNAVAILABLE/i.test(raw)||st==503||st==529)msg='⏳ このモデルは今、利用が集中していて混み合っています(一時的なものです)。\n少し待ってからもう一度送るか、＋ →「モデル切替」で別のモデルを試してください。';
+ else if(/multiturn/i.test(raw))msg='💬 このモデルは、会話の続き(2回目以降のやりとり)に対応していません。\n→ ✎で新しいトークを始めるか、別のモデルに切り替えてください。';
+ else if(/api key|API_KEY|invalid.*key|authentication/i.test(raw)||st==401)msg='🔑 APIキーが正しくありません。\n→ AI一覧で長押し →「キー・モデル・上限を編集」から貼り直してください。';
+ else if(/no longer available|not found|not supported/i.test(raw)||st==404)msg=`🔄 「${mo}」は使えません(終了した、または名前が違うようです)。\n→ ＋ →「モデル切替」で、使えるモデルを選んでください。`;
+ else if(st==403||/permission/i.test(raw))msg='🚫 このキーにはこの操作の権限がありません。キーの設定、またはモデルを確認してください。';
+ else if(st==400)msg='⚠ 送った内容がうまく処理されませんでした。ファイルの種類やサイズを変えるか、短くして試してください。';
+ else msg='⚠ 予期しないエラーが起きました。少し待ってもう一度お試しください。';
+ return msg+'\n(詳細: '+raw.replace(/\s+/g,' ').slice(0,140)+')'}
 async function aiCall(a,ms,sys){let url,h={'content-type':'application/json'},body;const ok=ms.map(m=>({...m,f:(m.f||[]).filter(f=>f.d||f.tx!=null)})),att=f=>f.tx!=null?`[${f.n}]\n${f.tx}`:'';
  if(a.p=='g'){url=`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(a.m)}:generateContent`;h['x-goog-api-key']=a.k;body={system_instruction:{parts:[{text:sys}]},contents:ok.map(m=>({role:m.r=='u'?'user':'model',parts:[{text:m.t||' '},...m.f.map(f=>f.tx!=null?{text:att(f)}:{inline_data:{mime_type:f.m,data:f.d}})]}))}}
  else if(a.p=='o'){url='https://api.openai.com/v1/chat/completions';h.authorization='Bearer '+a.k;body={model:a.m,messages:[{role:'system',content:sys},...ok.map(m=>({role:m.r=='u'?'user':'assistant',content:m.r=='u'?[{type:'text',text:m.t||' '},...m.f.map(f=>f.tx!=null?{type:'text',text:att(f)}:{type:'image_url',image_url:{url:`data:${f.m};base64,${f.d}`}})]:m.t}))]}}
  else{url='https://api.anthropic.com/v1/messages';h['x-api-key']=a.k;h['anthropic-version']='2023-06-01';h['anthropic-dangerous-direct-browser-access']='true';body={model:a.m,max_tokens:8000,system:sys,messages:ok.map(m=>({role:m.r=='u'?'user':'assistant',content:m.r=='u'?[{type:'text',text:m.t||' '},...m.f.map(f=>f.tx!=null?{type:'text',text:att(f)}:{type:/pdf/.test(f.m)?'document':'image',source:{type:'base64',media_type:f.m,data:f.d}})]:m.t}))}}
- const r=await fetch(url,{method:'POST',headers:h,body:JSON.stringify(body)}),j=await r.json().catch(()=>({}));
- if(!r.ok){if(r.status==429){a.x=1;aiSave()}throw new Error((r.status==429?'利用上限に達しました。':'')+((j.error&&(j.error.message||j.error))||('HTTP '+r.status))+(/no longer available|not found/i.test(JSON.stringify(j))?'\n→ AIを長押し→編集→「使えるモデルを取得」で、使えるモデルに変更してください':''))}
+ let r;try{r=await fetch(url,{method:'POST',headers:h,body:JSON.stringify(body)})}catch(e){throw new Error('📡 通信できませんでした。ネット接続を確認してもう一度お試しください。')}const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(aiErr(r.status,j,a));
  let t,k;if(a.p=='g'){t=((j.candidates||[])[0]?.content?.parts||[]).map(p=>p.text||'').join('');k=(j.usageMetadata||{}).totalTokenCount}else if(a.p=='o'){t=j.choices[0].message.content;k=(j.usage||{}).total_tokens}else{t=(j.content||[]).map(c=>c.text||'').join('');k=(j.usage?j.usage.input_tokens+j.usage.output_tokens:0)}
  if(!t)throw new Error('返答が空でした(安全フィルタの可能性があります)');return{t,k:k||Math.ceil((JSON.stringify(body).length+t.length)/2)}}
 /* ---- チャット ---- */
@@ -1527,7 +1542,7 @@ function aiDraw(){const a=aiGet(AIS.ai);if(!a)return;const c=aiCur(),p=aiPct(a),
  const ms=c?c.m:[];$('aim').innerHTML=(ms.length?'':'<div class="sm" style="margin:auto;text-align:center;line-height:1.9">勉強のことを何でも聞けます<br>例: 「中2数学の連立方程式を4択で10問作って」</div>')+ms.map((m,i)=>m.r=='u'?`<div class="aiu">${(m.f&&m.f.length)?`<div class="aich">${m.f.map(f=>`<span>${f.k=='img'&&f.d?`<img src="data:${f.m};base64,${f.d}" alt="">`:f.k=='aud'?'🎤':'📎'}${esc(f.n)}</span>`).join('')}</div>`:''}${esc(m.t).replace(/\n/g,'<br>')}</div>`:`<div><div class="aia ${m.err?'err':''}">${aiMd(m.t,i)}</div>${m.s?`<div class="aim"><span>⏱ ${m.s}秒</span><span>${m.k||0}トークン</span><button data-a="aicopy" data-v="${i}">コピー</button></div>`:''}</div>`).join('')+(AIS.busy?'<div class="aia"><span id="aiti">考え中… 0.0秒</span></div>':'');
  const last=ms[ms.length-1];$('aibar').innerHTML=(AIS.acc?'<span class="aiacc">✓ 正確モード</span> ':'')+(last&&last.r=='a'&&!last.err&&/取り掛かりますか/.test(last.t)?'<button class="go aiqr" data-a="aiqr">作成に取り掛かる</button>':'');
  $('aitr').innerHTML=AIS.att.map((f,i)=>`<span>${f.k=='img'&&f.d?`<img src="data:${f.m};base64,${f.d}" alt="">`:f.k=='aud'?'🎤':'📎'}${esc(f.n)}<button data-a="aiatt" data-v="${i}" aria-label="外す">×</button></span>`).join('');
- const bx=$('aibx'),rd=$('aired');bx.style.display=dead?'none':'flex';rd.style.display=dead?'block':'none';if(dead)rd.innerHTML='⛔ トークンを使い切りました。あと<b>'+aiLeft(a)+'</b>で回復します('+new Date(a.r).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'ごろ)。'+(AIL.some(x=>x.id!=a.id&&aiPct(x)>0)?'<br>☰ からトークを開き、別のAIに切り替えられます。':'');
+ const bx=$('aibx'),rd=$('aired');bx.style.display=dead?'none':'flex';rd.style.display=dead?'block':'none';if(dead)rd.innerHTML='⛔ トークンを使い切りました。あと<b>'+aiLeft(a)+'</b>で回復します('+new Date(a.r).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})+'ごろ)。'+(AIL.some(x=>x.id!=a.id&&aiPct(x)>0)?'<br>☰ からトークを開き、別のAIに切り替えられます。':'')+'<br><button data-a="aimodel" style="margin-top:6px">🔀 モデルを切り替える</button>';
  const m=$('aim');m.scrollTop=m.scrollHeight;aiSd()}
 function aiMd(t,mi){return t.split(/```/).map((s,i)=>{if(i%2==0)return esc(aiTx(s)).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\n/g,'<br>');const code=s.replace(/^[a-z]*\n/i,'');
  if(/^\s*Q\s*\d/m.test(code)){const R=fqParse(code,STD.terms,SUBJ,defCfg),n=R.list.filter(q=>!q.bad).length,b=R.list.length-n;return `<div class="aiq"><b>✅ 問題を作成しました</b><div class="sm">${esc(R.meta.title||'(タイトルなし)')} ・ ${esc(R.meta.subject)} ・ ${n}問${b?` ・ エラー${b}問(開くと除外されます)`:''}</div><button class="go" data-a="aiqo" data-v="${mi}:${i}">📂 開く</button></div>`}return `<pre>${esc(code)}</pre>`}).join('')}
