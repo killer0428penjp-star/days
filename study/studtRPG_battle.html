@@ -1511,7 +1511,8 @@ async function aiAttach(inp){const a=aiGet(AIS.ai);for(const f of [...inp.files]
 const aiSys=acc=>`あなたは中学生向けの勉強アシスタントです。普通の質問には日本語で普通に答えます。ユーザーが問題の作成を頼んだら、下の「問題ファイルのルール」と「見本」に完全に従った問題ファイルを、コードブロック1つ(\`\`\`txt 〜 \`\`\`)だけで出力し、前後には短い一言だけ添えてください。画像・音声の行は書かないでください。数式にLaTeX($…$)は使わず、∥ ∠ ° ² √ ÷ × など普通の文字で書いてください。改行を表す「\n」という文字は書かず、問題文は1行で書いてください。図が必要な問題は、図の状況を文章で説明してください。\n`+(acc?`【正確モード】作成の前に、不明点(問題数・タイトル・教科/学年/学期/単元・形式・難易度など)を番号付きで質問し、答えが来るまでファイルは出力しないでください。不明点がない場合は「不明点なし。作成に取り掛かりますか？」と確認し、肯定されたら作成します。\n`:'')+`\n${FQ_RULES}\n\n【見本】\n${FQ_SAMPLE}`;
 function aiErr(st,j,a){const raw=String((j&&j.error&&(j.error.message||j.error))||('HTTP '+st)),mo=(raw.match(/model: ([\w.-]+)/)||[])[1]||a.m;let msg;
  const rd=raw.match(/retry in (?:(\d+)h)?(?:(\d+)m)?([\d.]+)s/i),ms=rd?((+rd[1]||0)*3600+(+rd[2]||0)*60+parseFloat(rd[3]))*1000:0,fmt=t=>{const m=Math.ceil(t/6e4);return m>=60?(m/60|0)+'時間'+(m%60)+'分':m+'分'};
- if(st==429||/quota|RESOURCE_EXHAUSTED/i.test(raw)){const zero=/limit: 0/.test(raw),day=/per day/i.test(raw);
+ if(/free tier is not available|set up billing|billing/i.test(raw)&&!/quota exceeded/i.test(raw))msg='💳 このGoogleのプロジェクトでは、Gemini APIの無料枠が使えません。\nGoogle側(アカウント・地域・プロジェクト)の設定が原因で、このアプリでは直せません。\n→ ①AI Studioの課金設定(有料プラン)をする ②別のGoogleアカウント、または新しいプロジェクトでAPIキーを作り直す、のどちらかを試してください。';
+ else if(st==429||/quota|RESOURCE_EXHAUSTED/i.test(raw)){const zero=/limit: 0/.test(raw),day=/per day/i.test(raw);
   if(zero)msg=`🚫 「${mo}」は今のキー(無料枠)では使えません(上限が0です)。\n→ ＋ →「モデル切替」で別のモデルを選んでください。`;
   else if(day||ms>6e5)msg=`📉 「${mo}」の1日の無料枠を使い切りました。`+(ms?`\nあと約${fmt(ms)}で回復します。`:'')+'\n→ 別のモデルに切り替えると続けられます。';
   else msg=`⏱ 短時間に送りすぎました。${ms?Math.ceil(ms/1000)+'秒':'1分ほど'}待ってからもう一度送ってください。`;
@@ -1556,8 +1557,8 @@ function aiPm(){const a=aiGet(AIS.ai),m=$('aipm');if(aiPmV==1){m.className='on m
 async function aiGetModels(k,force,prog){const ck=k.slice(-10)+k.length,C=ldj('bt_aimodels',{});if(!force&&C[ck]&&Date.now()-C[ck].t<864e5)return C[ck].l;
  let l=[],t='';do{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000'+(t?'&pageToken='+t:''),{headers:{'x-goog-api-key':k}}),j=await r.json();if(!r.ok)throw new Error((j.error&&j.error.message)||'HTTP '+r.status);l=l.concat(j.models||[]);t=j.nextPageToken||''}while(t);
  l=l.filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/^models\/gemini/.test(m.name)&&!/tts|image|embed|live|audio|robotics|computer|aqa|native|exp|vision/i.test(m.name)).map(m=>m.name.slice(7)).sort().slice(0,25);
- const ok=[];let n=0,i=0;const w=async()=>{while(i<l.length){const m=l[i++];try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'x-goog-api-key':k,'content-type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'hi'}]}],generationConfig:{maxOutputTokens:5}})});if(r.ok||r.status==429)ok.push(m)}catch(e){}n++;prog&&prog(n,l.length)}};
- await Promise.all([w(),w(),w()]);ok.sort();try{C[ck]={t:Date.now(),l:ok};localStorage.setItem('bt_aimodels',JSON.stringify(C))}catch(e){}return ok}
+ const ok=[];let n=0,i=0,last=null;const w=async()=>{while(i<l.length){const m=l[i++];try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{method:'POST',headers:{'x-goog-api-key':k,'content-type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'hi'}]}],generationConfig:{maxOutputTokens:5}})});if(r.ok||r.status==429)ok.push(m);else if(!last)last={st:r.status,j:await r.json().catch(()=>({}))}}catch(e){}n++;prog&&prog(n,l.length)}};
+ await Promise.all([w(),w(),w()]);if(!ok.length&&last)throw new Error(aiErr(last.st,last.j,{m:''}));ok.sort();if(ok.length)try{C[ck]={t:Date.now(),l:ok};localStorage.setItem('bt_aimodels',JSON.stringify(C))}catch(e){}return ok}
 function aiOpenQ(tx){const R=fqParse(tx,STD.terms,SUBJ,defCfg),c=R.meta.cfg,ok=[];R.list.forEach(q=>{if(q.bad)return;ok.push({...mkq(),t:q.isW?'w':'c4',q:aiTx(q.q),c:q.isW?['','','','']:q.ch.map(aiTx),k:q.k||0,ans:aiTx(q.isW?q.ans:(q.txt||'')),dmg:q.dmg!=null?q.dmg:(c.dm.on?c.dm.v:0),time:q.time!=null?q.time:(c.tm.on?c.tm.v:0),img:'',aud:'',e:q.e,eimg:''})});
  if(!ok.length)return toast('読み込める問題がありませんでした');R.meta.thumb='';R.ok=ok;O.fq={mode:'new',res:R};$('aic').classList.remove('on');O.v='make';fqApply()}
 async function aiSend(txt){const a=aiGet(AIS.ai);if(!a||AIS.busy)return;if(aiPct(a)<=0)return aiDraw();txt=(txt||'').trim();if(!txt&&!AIS.att.length)return;
@@ -1573,7 +1574,7 @@ function aiSd(){const sd=$('aisd');if(!sd)return;const open=sd.classList.contain
 document.addEventListener('input',e=>{if(e.target.id=='aisq'){AIS.q=e.target.value;aiSd()}});
 Object.assign(A,{
  aimodels:async()=>{if($('aip').value!='g')return toast('Geminiのみ対応です');const k=$('aik').value.trim();if(!k)return toast('先にAPIキーを入力してください');toast('使えるモデルを確認中…');
-  try{const l=await aiGetModels(k,true,(n,m)=>toast('確認中 '+n+'/'+m));if(!l.length)return toast('使えるモデルが見つかりません');const sl=$('aims'),cur=$('aim2').value;sl.innerHTML=l.map(m=>`<option ${m==cur?'selected':''}>${esc(m)}</option>`).join('');sl.style.display='block';toast('使えるモデル '+l.length+'件。選ぶと上限の目安も変わります')}catch(e){toast('取得失敗: '+e.message)}},
+  try{const l=await aiGetModels(k,true,(n,m)=>toast('確認中 '+n+'/'+m));if(!l.length)return toast('使えるモデルが見つかりません');const sl=$('aims'),cur=$('aim2').value;sl.innerHTML=l.map(m=>`<option ${m==cur?'selected':''}>${esc(m)}</option>`).join('');sl.style.display='block';toast('使えるモデル '+l.length+'件。選ぶと上限の目安も変わります')}catch(e){alert(e.message)}},
  aiopen:()=>{O.mt='ai';render()},aiadd:()=>aiForm(),aiguide:()=>{AIS.gd={i:0};aiGuide()},aigd:d=>{AIS.gd.i+=+d.dataset.d;aiGuide()},aigdone:()=>aiForm(AIS.edit),
  aiopen2:d=>{const c=AICH.filter(x=>x.a==d.dataset.v).sort((a,b)=>b.u-a.u)[0];aiOpen(d.dataset.v,c&&c.id)},aiedit:d=>aiForm(d.dataset.v),
  aisave:()=>{const k=$('aik').value.trim();if(!k)return toast('APIキーを入力してください');const p=$('aip').value,o={p,n:$('ain').value.trim()||AIK[p].n,k,m:$('aim2').value.trim()||AIK[p].m,l:Math.max(1000,+$('ail').value||AIK[p].l)};
@@ -1590,7 +1591,7 @@ Object.assign(A,{
  aiplus:()=>{const m=$('aipm');if(m.classList.contains('on')){m.className='';return}aiPmV=0;aiPm()},
  aimback:()=>{aiPmV=0;aiPm()},
  aimodel:async d=>{const a=aiGet(AIS.ai);if(a.p!='g'){const n=prompt('モデル名',a.m);if(n&&n.trim()){a.m=n.trim();aiSave();$('aipm').className='';aiDraw()}return}
-  try{toast('使えるモデルを確認中…(初回のみ)');AIS.ml=await aiGetModels(a.k,d&&d.dataset.f=='1',(n,m)=>toast('確認中 '+n+'/'+m));if(!AIS.ml.length)return toast('使えるモデルが見つかりません')}catch(e){return toast('取得失敗: '+e.message)}
+  try{toast('使えるモデルを確認中…(初回のみ)');AIS.ml=await aiGetModels(a.k,d&&d.dataset.f=='1',(n,m)=>toast('確認中 '+n+'/'+m));if(!AIS.ml.length)return toast('使えるモデルが見つかりません')}catch(e){return alert(e.message)}
   aiPmV=1;aiPm()},
  aimsel:d=>{const a=aiGet(AIS.ai);a.m=d.dataset.v;a.l=aiLim(a.m);a.x=0;aiSave();$('aipm').className='';toast('モデルを '+a.m+' に変更しました');aiDraw()},
  aipick:d=>{$('aipm').className='';$('aif'+d.dataset.v).click()},
@@ -1610,7 +1611,7 @@ const aaKey=s=>String(s).replace(/[\s　、。,.?？!！「」()（）]/g,'').to
 const aaFmt=t=>new Date(t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',weekday:'short',hour:'2-digit',minute:'2-digit'});
 const aaOpt=(l,c)=>l.map(v=>`<option ${v==c?'selected':''}>${v}</option>`).join('');
 const aaIn=(p,v,x,t)=>`<input ${t?`type="${t}"`:''} ${t=='number'?'inputmode="numeric" data-n="1"':''} data-ff="${p}" value="${esc(v)}" ${x||''}>`;
-function aaAutoH(){const top=`<div class="sr"><button class="sq" data-a="bk" aria-label="戻る">←</button><button class="sq" data-a="aajsd" aria-label="命令中の一覧">☰</button><div class="sm" style="flex:1;align-self:center">自動生成</div></div><div class="sm" style="line-height:1.6">⚠ このページを開いている間だけ自動で作成・投稿されます(閉じている間の分は3時間以内なら起動時に実行、それ以外は飛ばされます)</div>`;
+function aaAutoH(){const top=`<div class="sr"><button class="sq" data-a="bk" aria-label="戻る">←</button><button class="sq" data-a="aajsd" aria-label="命令中の一覧">☰</button><div class="sm" style="flex:1;align-self:center">自動生成</div><button class="sq" data-a="aaexp" aria-label="GitHub用に書き出す" title="GitHub用に書き出す">☁</button></div><div class="sm" style="line-height:1.6">⚠ このページを開いている間だけ自動で作成・投稿されます(閉じている間の分は3時間以内なら起動時に実行、それ以外は飛ばされます)</div>`;
  if(AA.v=='job')return top+aaJobH();if(AA.v=='plan')return top+aaPlanH();return top+aaFormH()}
 function aaFormH(){const f=AA.f||(AA.f=aaNew()),s=f.sch;let k=0;
  const ai=AIL.length?AIL.map(a=>{const on=f.ais.includes(a.id),p=aiPct(a);return `<div class="rm lk ${p<=0?'aired':''}" data-a="aaai" data-v="${a.id}"><span class="mk">${on?'✓':AIK[a.p].e}</span><div class="rt"><b>${esc(a.n)}</b><small>${on?(++k)+'番目に使う':'使わない'} ・ 残り${p}%</small></div></div>`}).join(''):'<div class="sm">先にAIを追加してください</div>';
@@ -1655,6 +1656,13 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(!d||!AA.f)
  else if(d.sf){const[i,k]=d.sf.split('.');AA.f.slots[i][k]=v}else if(d.pf){const[i,k]=d.pf.split('.');AA.f.plan[i][k]=v}});
 document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.rr&&AA.f){document.dispatchEvent(new Event('input'));const k=e.target.dataset.ff.split('.');let o=AA.f;while(k.length>1)o=o[k.shift()];o[k[0]]=e.target.value;render()}});
 Object.assign(A,{
+ aaexp:()=>{const jobs=AJ.filter(j=>j.st=='run');if(!jobs.length)return toast('「命令中」の命令がありません。先にスタートしてください');
+  const ids=[];jobs.forEach(j=>j.ais.forEach(id=>{if(aiGet(id)&&!ids.includes(id))ids.push(id)}));if(ids.length>5)return toast('使うAIは5つまでです');
+  const c=defCfg(),cfg={tz:-new Date().getTimezoneOffset(),name:S.name||'名無し',subjects:SUBJ,itemBase:mkq(),defaults:{dmg:c.dm.on?c.dm.v:0,time:c.tm.on?c.tm.v:0,hp:Math.max(100,c.hp|0),wd:c.wr.on?c.wr.v:0,fd:c.lo.on?c.lo.v:0},seen:AAS.slice(-400),
+   jobs:jobs.map(j=>({id:j.id,txt:j.txt,sch:j.sch,slots:j.slots,vis:j.vis,until:j.until,pn:j.pn,plan:j.plan.filter(x=>!x.d),ais:j.ais.filter(id=>aiGet(id)).map(id=>{const a=aiGet(id);return{p:a.p,m:a.m,key:'AI_KEY_'+(ids.indexOf(id)+1)}})}))};
+  AA.exp=JSON.stringify(cfg,null,1);modal(`<div class="fmc"><div class="fmh">GitHub用に書き出す<button class="fx" data-a="fclose" aria-label="閉じる">×</button></div><div class="fmb" style="line-height:1.7;font-size:14px"><b>GitHubのSecretsに入れる名前</b><br>・SUPABASE_URL ・SUPABASE_ANON_KEY<br>・APP_ID ・APP_PASSWORD(このアプリのログインID・パス)<br>${ids.map((id,i)=>`・AI_KEY_${i+1} = ${esc(aiGet(id).n)}のAPIキー`).join('<br>')}<div class="sm">書き出したファイルにAPIキーは含まれません。保存したファイルは、リポジトリの auto/auto-config.json に置きます。</div><button data-a="aaexpdl" class="go">📥 ファイルに保存</button><button data-a="aaexpcp">📋 コピー</button></div></div>`)},
+ aaexpdl:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([AA.exp],{type:'application/json'}));a.download='auto-config.json';document.body.appendChild(a);a.click();a.remove()},
+ aaexpcp:()=>{navigator.clipboard&&navigator.clipboard.writeText(AA.exp).then(()=>toast('コピーしました'),()=>toast('コピーできませんでした'))},
  aiauto:()=>{O.mt='aiauto';AA.v=AJ.length&&!AA.f?'form':AA.v;aaSd(0);render()},
  aajsd:()=>aaSd(!$('aasd')||!$('aasd').classList.contains('open')),
  aajnew:()=>{AA.f=aaNew();AA.v='form';aaSd(0);render()},
