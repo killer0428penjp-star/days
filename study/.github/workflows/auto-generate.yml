@@ -1,0 +1,21 @@
+name: auto-generate
+on:
+  schedule:
+    - cron: "*/30 * * * *"   # 30分ごとに確認(実行時刻は数分〜数十分ずれることがあります)
+  workflow_dispatch: {}       # 手動実行もできます
+concurrency:
+  group: auto-generate
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 自動生成を実行
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+        run: node auto/auto-runner.mjs
