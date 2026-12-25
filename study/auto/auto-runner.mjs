@@ -60,7 +60,7 @@ for(const r of rows){const j={...r.data,id:r.id,tz:r.data.tz??540},js=r.state||{
   budget--;try{p.m=await make(j,p,seen,js,r.owner);p.d='ok';log('OK',r.id,p.title,p.m)}catch(e){p.d='ng';p.m=String(e.message).slice(0,120);log('NG',r.id,p.title,e.message)}}
  if(!js.end&&js.plan.filter(x=>!x.d).length<2)await extend(j,js).catch(e=>log('予定延長失敗',e.message))
  }catch(e){log('エラー',r.id,e.message)}
- js.plan=js.plan.slice(-60);js.seen=js.seen.slice(-300);
+ js.plan=js.plan.slice(-60);js.seen=js.seen.slice(-300);js.last=Date.now();
  const pr=await fetch(URL_+'/rest/v1/auto_jobs?id=eq.'+encodeURIComponent(r.id),{method:'PATCH',headers:{...H,prefer:'return=minimal'},body:JSON.stringify(js.end?{state:js,st:'end'}:{state:js})});
  if(!pr.ok)log('状態の保存に失敗',await pr.text())}
 log('完了');
