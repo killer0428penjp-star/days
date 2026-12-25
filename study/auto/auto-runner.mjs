@@ -1,8 +1,8 @@
 // 自動生成ランナー(GitHub Actionsで定期実行)。Node 20以上・追加ライブラリなし
 // Supabaseの auto_jobs テーブルから「命令中」の命令を読み、時間になった分を作成して投稿します。
 import fs from 'node:fs';
-const URL_=process.env.SUPABASE_URL,SK=process.env.SUPABASE_SERVICE_KEY;
-if(!URL_||!SK){console.error('SUPABASE_URL / SUPABASE_SERVICE_KEY のSecretsが未設定です');process.exit(1)}
+const URL_=process.env.SUPABASE_URL||'https://wxvodrdrkapoulivmzyr.supabase.co',SK=process.env.SUPABASE_SERVICE_KEY;
+if(!SK){console.error('SUPABASE_SERVICE_KEY のSecretsが未設定です');process.exit(1)}
 const H={apikey:SK,authorization:'Bearer '+SK,'content-type':'application/json'};
 const log=(...a)=>console.log(new Date().toISOString(),...a);
 const aiTex=x=>{const m={'\\parallel':'∥','\\angle':'∠','\\circ':'°','\\degree':'°','\\times':'×','\\div':'÷','\\cdot':'・','\\pi':'π','\\leq':'≤','\\le':'≤','\\geq':'≥','\\ge':'≥','\\neq':'≠','\\ne':'≠','\\triangle':'△','\\perp':'⊥','\\therefore':'∴','\\because':'∵','\\pm':'±','\\infty':'∞','\\to':'→','\\rightarrow':'→','\\alpha':'α','\\beta':'β','\\theta':'θ','\\equiv':'≡','\\sim':'∽','\\cong':'≅','\\quad':' ','\\,':' ','\\ ':' ','\\%':'%'},wrap=t=>/^\w+$/.test(t)?t:'('+t+')';let r=x;
