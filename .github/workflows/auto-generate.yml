@@ -1,7 +1,7 @@
 name: auto-generate
 on:
   schedule:
-    - cron: "*/30 * * * *"   # 30分ごとに確認(実行時刻は数分〜数十分ずれることがあります)
+    - cron: "7,37 * * * *"   # 毎時7分と37分に確認(混み合う0分・30分を避けています。数分〜数十分ずれることがあります)
   workflow_dispatch: {}       # 手動実行もできます
 concurrency:
   group: auto-generate
@@ -9,6 +9,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
