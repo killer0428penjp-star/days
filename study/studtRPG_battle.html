@@ -1685,7 +1685,7 @@ Object.assign(A,{
  aamore:async()=>{AA.busy=1;render();try{await aaPlan(AA.f,true)}catch(e){toast(e.message)}AA.busy=0;render()},
  aastart:async()=>{if(!dbOK())return toast('投稿にはログインが必要です(ゲストでは使えません)');const j=AA.f;j.st='run';
   try{const r=await sb.from('auto_jobs').upsert({id:j.id,st:'run',data:aaData(j),state:{plan:j.plan,seen:AAS.slice(-200),end:false}});if(r.error)throw r.error;j.cloud=true;j.aisd=aaData(j).ais;toast('☁ サーバーで動きます。ページを閉じても大丈夫です')}
-  catch(e){toast('サーバーに登録できないため、このページを開いている間だけ動きます'+(/auto_jobs|relation|schema/i.test(e.message||'')?'(管理者が setup.sql を未実行)':''))}
+  catch(e){alert('サーバーに登録できませんでした。\n\n理由: '+(e.message||e)+'\n\n'+(/auto_jobs|relation|schema|does not exist/i.test(e.message||'')?'→ Supabaseで setup.sql が実行されていません(または別のプロジェクトで実行しています)':/row-level|policy|permission|JWT|auth/i.test(e.message||'')?'→ ログインし直してください(ゲストでは使えません)':'→ 通信やログイン状態を確認してください')+'\n\nこのページを開いている間だけは動きます。')}
   AJ.unshift(j);AA.sel=j.id;AA.v='job';AA.f=null;aaSave();render();aaTick()},
  aatog:d=>{const j=AJ.find(x=>x.id==d.dataset.v);j.st=j.st=='run'?'stop':'run';if(j.cloud)sb.from('auto_jobs').update({st:j.st}).eq('id',j.id).then(()=>{});aaSave();render()},
  aadel:d=>{if(!confirm('この命令を削除しますか?(投稿済みの問題は残ります)'))return;const dj=AJ.find(x=>x.id==d.dataset.v);if(dj&&dj.cloud)sb.from('auto_jobs').delete().eq('id',dj.id).then(()=>{});AJ=AJ.filter(x=>x.id!=d.dataset.v);AA.sel=null;AA.v='form';aaSave();render()}
