@@ -1250,7 +1250,7 @@ D('中3','国語','古文(平家物語),漢文・漢詩,論説文,小説の読�
 const TERM3=['1学期 中間','1学期 期末','2学期 中間','2学期 期末','3学期 期末'],TERM2=['1学期 中間','1学期 期末','2学期 中間','2学期 期末'];
 const defStd=()=>({name:'初期設定',g:'中2',terms:[...TERM3],rng:{}});
 let STD=(()=>{try{const x=JSON.parse(localStorage.getItem('bt_std')||'null');const y=x&&x.terms&&x.terms.length?{...defStd(),...x,rng:x.rng||{}}:defStd();if(!['中1','中2','中3'].includes(y.g))y.g='中2';return y}catch(e){return defStd()}})();
-const stdSave=()=>{try{localStorage.setItem('bt_std',JSON.stringify(STD))}catch(e){}};
+const stdSave=()=>{try{localStorage.setItem('bt_std',JSON.stringify(STD))}catch(e){}if(typeof cloudSave=='function')cloudSave()};
 const curOf=(g,s)=>CUR[g+'|'+s]||[];
 function rngOf(g,s){const k=g+'|'+s,T=STD.terms,o={};T.forEach(t=>o[t]=[]);if(STD.rng[k]){T.forEach(t=>o[t]=(STD.rng[k][t]||[]).slice());return o}const u=curOf(g,s),n=Math.max(u.length,1);u.forEach((x,i)=>o[T[Math.min(T.length-1,Math.floor(i*T.length/n))]].push(x));return o}
 const termOf=(g,s,u)=>{const o=rngOf(g,s);return STD.terms.find(t=>o[t].includes(u))||''};
@@ -1624,7 +1624,7 @@ const curQ=()=>O.m.qs[qi()],mark=(x,f)=>{(x.own||(x.own={}))[f]=1};
  rnc:d=>{const c=cfgOf(O.m),n=+d.dataset.v,l=O.m.qs.filter(x=>x.t!='w'&&!x.own?.nc);if(l.some(x=>x.c.slice(n).some(v=>v.trim()))&&!confirm('入力済みの選択肢が減ります。よろしいですか?'))return;c.nc=n;l.forEach(x=>setN(x,n));render()},
  rtell:d=>{cfgOf(O.m).tell=d.dataset.v=='1'?1:0;render()},
  rall:()=>{if(!confirm('個別設定を消して全問をルールにそろえますか?(超えた分の選択肢は消えます)'))return;const c=cfgOf(O.m);if(c.nc)O.m.qs.forEach(x=>{if(x.t!='w')setN(x,c.nc)});applyCfg(true);render()},
- rsave:async()=>{if(!dbOK())return toast('ログインすると保存できます');const r=await sb.auth.updateUser({data:{bt_rules:{...cfgOf(O.m),nohp:!!O.m.nohp}}});if(r.error)return toast('保存できませんでした。通信を確認してください');user.user_metadata=r.data.user.user_metadata;toast('ルールを保存しました')},
+ rsave:async()=>{if(!dbOK())return toast('ログインすると保存できます');const rules={...cfgOf(O.m),nohp:!!O.m.nohp},r=await prefPut({rules});if(r.error)return toast('保存できませんでした。setup_save.sql を実行したか確認してください');user.user_metadata={...user.user_metadata,bt_rules:rules};toast('ルールを保存しました')},
  qreset:()=>{if(!confirm('ルールを初期状態に戻しますか?(個別設定も消えます)'))return;O.m.cfg=defCfg();O.m.nohp=true;applyCfg(true);render()},
  esave:()=>{saveDraft();O.mb=mSig();toast('上書き保存しました')},
  eundo:()=>edStep('u','r'),eredo:()=>edStep('r','u')})}
@@ -1647,22 +1647,26 @@ Object.assign(A,{
 /* ===== フォルダ・ファイル・プロフィール ===== */
 const SUBJ0=[...SUBJ],rng0=rngOf;
 const trSeed=g=>[...SUBJ0,'その他'].flatMap(s=>{const top={id:s,n:s,p:''};if(s=='その他')return[top];const o=rng0(g,s);return[top,...STD.terms.flatMap(t=>[{id:s+'|'+t,n:t,p:s},...(o[t]||[]).map(u=>({id:s+'|'+t+'|'+u,n:u,p:s+'|'+t}))]),{id:s+'|その他',n:'その他',p:s}]});
-const trG=()=>O.v=='std'&&O.stdSel?O.stdSel.g:STD.g,trSig=g=>JSON.stringify([STD.terms,Object.entries(STD.rng).filter(([k])=>k.startsWith(g+'|'))]);
+const trG=()=>O.v=='std'&&O.stdSel?O.stdSel.g:STD.g,trSig=g=>'#'+JSON.stringify([STD.terms,Object.keys(STD.rng).filter(k=>k.startsWith(g+'|')).sort().map(k=>[k,STD.terms.map(t=>STD.rng[k][t]||[])])]);
 const trNorm=t=>({sig:{...t?.sig},gr:{...t?.gr},ed:{...t?.ed},at:{...t?.at}});
-const TR=()=>{if(!O.tr){let t;try{t=JSON.parse(localStorage.getItem('bt_tree2'))}catch(e){}O.tr=trNorm(t)}trLoad();const st=O.tr,g=trG(),h=trSig(g);if(!st.gr[g]||st.sig[g]!=h){const n=trSeed(g),has=new Set(n.map(x=>x.id));st.gr[g]=n.concat((st.gr[g]||[]).filter(x=>x.id[0]=='f'&&!has.has(x.id)));st.sig[g]=h}return{get f(){return st.gr[g]},set f(v){st.gr[g]=v},at:st.at}};
-async function trLoad(){if(O.trL||!dbOK())return;O.trL=1;const{data,error}=await sb.from('battle_prefs').select('tree').maybeSingle();if(!error&&data?.tree){O.tr=trNorm(data.tree);trDraw()}}
+const TR=()=>{if(!O.tr){let t;try{t=JSON.parse(localStorage.getItem('bt_tree2'))}catch(e){}O.tr=trNorm(t)}trLoad();const st=O.tr,g=trG(),h=trSig(g);if(st.gr[g]&&st.sig[g]&&st.sig[g][0]!='#')st.sig[g]=h;if(!st.gr[g]||st.sig[g]!=h){const n=trSeed(g),has=new Set(n.map(x=>x.id));st.gr[g]=n.concat((st.gr[g]||[]).filter(x=>x.id[0]=='f'&&!has.has(x.id)));st.sig[g]=h}return{get f(){return st.gr[g]},set f(v){st.gr[g]=v},at:st.at}};
+async function trLoad(){if(O.trL||!dbOK())return;O.trL=1;const{data,error}=await sb.from('battle_prefs').select('tree,rules').maybeSingle();if(error)return toast('クラウド保存の準備ができていません。setup_save.sql を実行してください');O.trOK=1;
+if(data?.rules)user.user_metadata={...user.user_metadata,bt_rules:data.rules};
+if(data?.tree){if(data.tree.std){Object.assign(STD,data.tree.std);try{localStorage.setItem('bt_std',JSON.stringify(STD))}catch(e){}}O.tr=trNorm(data.tree);trDraw()}else if(Object.keys(O.tr?.ed||{}).length)cloudSave()}
+const prefPut=o=>sb.from('battle_prefs').upsert({user_id:user.id,design:document.documentElement.dataset.d||'classic',updated_at:new Date().toISOString(),...o},{onConflict:'user_id'});
+const trKeep=()=>{const t=O.tr||trNorm();return{sig:t.sig,gr:Object.fromEntries(Object.keys(t.ed).map(g=>[g,t.gr[g]])),ed:t.ed,at:t.at}};
+function cloudSave(){clearTimeout(O.ctm);O.ctm=setTimeout(async()=>{if(!O.trOK||!dbOK())return;const r=await prefPut({tree:{...trKeep(),std:STD}});if(r.error)toast('クラウドに保存できませんでした。通信と setup_save.sql を確認してください')},600)}
 function syncSubj(){const e=Object.keys(O.tr?.ed||{}),base=GR.every(g=>e.includes(g))?[]:SUBJ0;SUBJ.splice(0,SUBJ.length,...new Set([...base,...e.flatMap(g=>O.tr.gr[g].filter(x=>!x.p&&x.n!='その他').map(x=>x.n))]))}
 function trDraw(){syncSubj();if(O.v=='std')return render();if($('tr'))$('tr').innerHTML=treeH();drawMine()}
 function trSave(){const t=O.tr,g=trG(),f=t.gr[g],all=id=>f.filter(x=>x.p==id).flatMap(x=>[x.n,...all(x.id)]);t.ed[g]=1;
-f.filter(x=>!x.p&&x.n!='その他').forEach(r=>{const o={};STD.terms.forEach(tm=>{const n=f.find(x=>x.p==r.id&&x.n==tm);o[tm]=n?all(n.id):[]});STD.rng[g+'|'+r.n]=o});stdSave();t.sig[g]=trSig(g);const keep={sig:t.sig,gr:Object.fromEntries(Object.keys(t.ed).map(g=>[g,t.gr[g]])),ed:t.ed,at:t.at};try{localStorage.setItem('bt_tree2',JSON.stringify(keep))}catch(e){}
-if(dbOK())sb.from('battle_prefs').upsert({user_id:user.id,design:document.documentElement.dataset.d||'classic',tree:keep}).then(r=>r.error&&toast('項目はこの端末にだけ保存しました(SQLの追加が必要です)'));trDraw()}
+f.filter(x=>!x.p&&x.n!='その他').forEach(r=>{const o={};STD.terms.forEach(tm=>{const n=f.find(x=>x.p==r.id&&x.n==tm);o[tm]=n?all(n.id):[]});STD.rng[g+'|'+r.n]=o});stdSave();t.sig[g]=trSig(g);try{localStorage.setItem('bt_tree2',JSON.stringify(trKeep()))}catch(e){}cloudSave();trDraw()}
 function trOf(r){const t=TR(),f=t.f;if(f.some(x=>x.id==t.at[r.id]))return t.at[r.id];const root=f.find(x=>!x.p&&x.n==r.subject)||f.find(x=>x.n=='その他')||f[0],k=trKids(root.id).map(i=>f.find(x=>x.id==i)),u=(r.unit||'').split('、');return(k.find(x=>u.includes(x.n))||k.find(x=>x.n==r.term)||root).id}
 const trKids=id=>TR().f.filter(x=>x.p==id).flatMap(x=>[x.id,...trKids(x.id)]);
 function trH(p,rows,d,ed){const f=TR().f;return f.filter(x=>x.p==p).map(x=>{const k=(ed?'e|':'m|')+x.id,op=O.tx[k]?'open':'',ids=[x.id,...trKids(x.id)],id=esc(x.id),files=rows?rows.filter(r=>trOf(r)==x.id):[],kids=files.length||ids.length>1;
 let top=x,term='',y=x;while(y){if(STD.terms.includes(y.n))term=y.n;top=y;y=f.find(z=>z.id==y.p)}
 const unit=x.p&&!STD.terms.includes(x.n)?ids.map(i=>f.find(z=>z.id==i).n).join('|'):'';
 const go=rows?`data-a="ptopen" data-v="${id}"`:`data-a="topen" data-s="${esc(top.n)}" data-t="${esc(term)}" data-u="${esc(unit)}"`;
-const h=`<div class="tn lv${Math.min(d,2)} ${op}" ${kids?`data-a="ttg" data-k="${esc(k)}"`:ed?'':go} ${ed?`data-drag="f:${id}" data-drop="${id}"`:rows?`data-drop="${id}"`:''} role="button" tabindex="0"><span class="${kids?'tca':'tdot'}">${kids?'▸':''}</span><b>${esc(x.n)}</b>${ed?'':`<button class="to" ${go} aria-label="投稿を開く">${OPI}</button>`}</div><div class="tch ${op}"><div>${trH(x.id,rows,d+1,ed)}${files.map(r=>`<div class="tn lv2" data-a="bopen" data-v="${r.id}" data-drag="p:${r.id}" data-drop="${id}" role="button" tabindex="0"><span class="tdot"></span><span>${esc(r.title)}</span><span class="tgo">›</span></div>`).join('')}</div></div>`;
+const h=`<div class="tn lv${Math.min(d,2)} ${op}" ${kids?`data-a="ttg" data-k="${esc(k)}"`:ed?'':go} ${ed?`data-drag="f:${id}" data-drop="${id}"`:rows?`data-drop="${id}"`:''} role="button" tabindex="0"><span class="${kids?'tca':'tdot'}">${kids?'▸':''}</span><b>${esc(x.n)}</b>${ed?`<button class="to" data-a="tin" data-v="${id}" aria-label="中にフォルダを追加">＋</button>`:`<button class="to" ${go} aria-label="投稿を開く">${OPI}</button>`}</div><div class="tch ${ed&&O.ta==x.id?'open':op}"><div>${ed&&O.ta==x.id?`<div class="tadd"><input class="stin" id="tain" data-v="${id}" placeholder="例: ${esc(x.n)}1" maxlength="40" autocomplete="off" enterkeyhint="done"><button data-a="tgo">追加</button></div><button data-a="tsp">${esc(x.n)}1・${esc(x.n)}2 に分ける</button>`:''}${trH(x.id,rows,d+1,ed)}${files.map(r=>`<div class="tn lv2" data-a="bopen" data-v="${r.id}" data-drag="p:${r.id}" data-drop="${id}" role="button" tabindex="0"><span class="tdot"></span><span>${esc(r.title)}</span><span class="tgo">›</span></div>`).join('')}</div></div>`;
 return d?`<div class="tb2">${h}</div>`:`<div class="tb sj-${SJK(x.n)}">${h}</div>`}).join('')}
 treeH=()=>trH('',null,0);
 {const os=stdH;stdH=()=>{const t=document.createElement('template');t.innerHTML=os();const sec=[...t.content.querySelectorAll('section')].find(e=>e.querySelector('.pfh')?.textContent.startsWith('範囲'));
@@ -1693,6 +1697,9 @@ Object.assign(A,{
  ptab:d=>{O.pt=d.dataset.v;render()},
  aiback:()=>{O.mt='ai';render()},
  mfo:()=>openFilter('mine'),
+ tin:d=>{const id=d.dataset.v;O.ta=O.ta==id?'':id;O.tx['e|'+id]=!!O.ta;render();$('tain')?.focus()},
+ tgo:()=>{const i=$('tain'),n=i?.value.trim();if(!n)return toast('名前を入力してください');trAdd(i.dataset.v,[n])},
+ tsp:()=>{const p=$('tain').dataset.v,f=TR().f,x=f.find(y=>y.id==p),has=f.filter(y=>y.p==p).map(y=>y.n);let k=1;while(has.includes(x.n+k))k++;trAdd(p,[x.n+k,x.n+(k+1)])},
  ptopen:d=>{O.ptn=d.dataset.v;drawMine()},ptback:()=>{O.ptn='';drawMine()},sgr:d=>{O.stdSel.g=d.dataset.v;render()},
  tradd:d=>{mclose();const n=(prompt('フォルダ名(例: 理科1)')||'').trim();if(!n)return;const p=d.dataset.v;TR().f.push({id:'f'+Date.now(),n,p});if(p)O.tx['e|'+p]=O.tx['m|'+p]=true;trSave()},
  trren:d=>{mclose();const x=TR().f.find(x=>x.id==d.dataset.v),n=(prompt('新しい名前',x.n)||'').trim();if(n){x.n=n;trSave()}},
@@ -1701,6 +1708,9 @@ Object.assign(A,{
  const text=`${f.subject}／${f.title}\n\n`+f.items.map((q,i)=>`問題${i+1}: ${q.q}\n`+(q.t=='w'?'':`選択肢: ${q.c.join(' / ')}\n`)+`正解: ${q.t=='w'?q.ans:q.c[q.k]}\n`+(q.e?`解説: ${q.e}\n`:'')).join('\n');
  try{await navigator.clipboard.writeText(text);toast('コピーしました')}catch(e){toast('コピーできませんでした')}}});
 document.head.insertAdjacentHTML('beforeend','<style>.ptabs,.fdt,.fdf{display:flex;gap:6px;align-items:center}.ptabs{margin-bottom:10px}.ptabs button{flex:1;padding:8px 2px;font-size:12px}.ptabs .on{font-weight:700;border-bottom:3px solid currentColor}.fd{margin:4px 0;text-align:left}.fdb{margin-left:9px;padding-left:10px;border-left:2px solid #8886}.fdt{flex-wrap:wrap;margin:4px 0}.fdf{margin:3px 0;font-size:13px}.fdf span{flex:1;min-width:0}.fdf select,.fdt select{max-width:40%}#pf.t-me .pfs{background:none;border:0;box-shadow:none;text-align:center;margin:0 auto}#pf.t-me .pfid{flex-direction:column;justify-content:center}#pf.t-me .pfb{background:none;border:0;box-shadow:none}#pnt>*:nth-child(n+2){display:none}</style>');
+function trAdd(p,names){const t=TR();names.forEach((n,i)=>t.f.push({id:'f'+Date.now()+'_'+i,n,p}));O.tx['e|'+p]=O.tx['m|'+p]=true;trSave();$('tain')?.focus()}
+document.addEventListener('keydown',e=>{if(e.target.id=='tain'&&e.key=='Enter'&&!e.isComposing){e.preventDefault();A.tgo()}});
+document.head.insertAdjacentHTML('beforeend','<style>.tadd{display:flex;gap:6px;margin:4px 0}.tadd input{flex:1;min-width:0}</style>');
 /* 長押しで移動(指を動かさず離すとフォルダの編集) */
 let MV=null,MVend=0;
 const mvPos=e=>{MV.g.style.left=e.clientX+'px';MV.g.style.top=e.clientY+'px'};
