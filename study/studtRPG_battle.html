@@ -1184,15 +1184,16 @@ const thumbH=r=>okI(r.thumb)?`<img src="${esc(r.thumb)}" alt="" loading="lazy">`
 const HRT='<svg viewBox="0 0 24 24"><path d="M12 20.5s-8-4.9-8-10.6C4 6.9 6.2 5 8.6 5c1.5 0 2.6.8 3.4 2 .8-1.2 1.9-2 3.4-2C17.8 5 20 6.9 20 9.9c0 5.7-8 10.6-8 10.6z"/></svg>';
 const lkH=(r,lk,act)=>`<button class="xlk ${lk?'on':''}" data-a="${act||'blike'}" data-v="${r.id}" aria-pressed="${lk}" aria-label="いいね"><span class="xh">${HRT}</span><span class="xc">${r.likes|0}</span></button>`;
 function updLk(id,liked){const r=O.sets.find(x=>x.id==id);if(!r)return;document.querySelectorAll('.xlk[data-a="blike"]').forEach(b=>{if(b.dataset.v!=id)return;const t=document.createElement('div');t.innerHTML=lkH(r,liked);const n=t.firstChild;b.replaceWith(n);if(liked){n.classList.add('pop');setTimeout(()=>n.classList.remove('pop'),700)}})}
-let VM=(()=>{try{return localStorage.getItem('bt_vmode')||'m'}catch(e){return'm'}})();
+let VM=(()=>{try{return localStorage.getItem('bt_vmode2')||'std'}catch(e){return'std'}})();
+let SZ=(()=>{try{return localStorage.getItem('bt_vsize')||'m'}catch(e){return'm'}})();
 const VMA='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>';
 const setCard=r=>{const lk=O.lk.has(r.id);return `<div class="vc sj-${SJK(r.subject)}" data-id="${r.id}" data-a="bopen" data-v="${r.id}" role="button" tabindex="0"><div class="vth">${thumbH(r)}<span class="ss">${esc(r.subject)}</span></div><div class="vmt"><b class="vtt">${esc(r.title)}</b><span class="vsb">${esc(r.author_name)}${r.vis=='friends'?' 👥':''} ・ ${String(r.created_at).slice(0,10)}</span>${lkH(r,lk)}</div></div>`};
 const rowCard=r=>{const lk=O.lk.has(r.id);return `<div class="vr sj-${SJK(r.subject)}" data-id="${r.id}" data-a="bopen" data-v="${r.id}" role="button" tabindex="0"><div class="vrt"><div class="vth">${thumbH(r)}</div></div><div class="vrl"><b class="vtt">${esc(r.title)}</b>${lkH(r,lk)}</div><div class="vrr"><span class="ss">${esc(r.subject)}</span><span class="sa">${esc(r.author_name)}${r.vis=='friends'?' 👥':''}</span><span class="sdt">${String(r.created_at).slice(0,10)}</span></div></div>`};
 function detailH(r,mode){const dgv=dgvH(r),pv=mode=='pv',lk=pv?false:O.lk.has(r.id),own=!pv&&r.author_id==user.id,ds=(r.description||'').trim(),
 btn=mode=='pk'?`<button class="go" data-a="pk" data-v="${r.id}">✔ これで対戦</button>`:pv?'<button class="go" data-a="qpvplay">▶ プレイ</button><button data-a="qpvbat">⚔ 対戦</button>':`<button class="go" data-a="bplay" data-v="${r.id}">▶ プレイ</button><button data-a="bbat" data-v="${r.id}">⚔ 対戦</button>`;
 return `${pv?'<div class="pvbn"><span>👁 プレビュー(投稿後の見え方)</span><button data-a="qpvx">閉じる</button></div>':''}<div id="sdp" class="sj-${SJK(r.subject)}">${pv?'':'<div class="sdtop"><button class="sq" data-a="sdback" aria-label="一覧に戻る">←</button><span>観覧一覧に戻る</span></div>'}<div class="vth sdim">${thumbH(r)}</div><div class="sdhd"><h2 class="sdtt">${esc(r.title)}</h2>${lkH(r,lk,pv?'qpvlk':'blike')}</div><div class="sdnm">${esc(r.author_name)}${r.vis=='friends'?' 👥':''}</div><div class="sdbt2">${btn}</div><div class="sdfr"><div class="sdh">説明</div><p class="sdsc ${ds?'':'no'}">${ds?eh(ds):'説明はありません'}</p></div><div class="sdmt">${own?`<span class="sdac"><button class="sdx" data-a="bedit" data-v="${r.id}">✎ 編集</button><button class="sdx" data-a="bdel" data-v="${r.id}">🗑 削除</button></span>`:''}<span class="ss">${esc(r.subject)}</span><span>${String(r.created_at).slice(0,10)}</span></div>${dgv}${pv?'<div class="sm cmpv">💬 コメント欄(投稿後に使えます)</div>':'<div id="cmw"></div>'}</div>`}
-function drawSets(pk){const e=$('sl');if(!e)return;const h=O.sets.map(r=>VM=='list'?rowCard(r):setCard(r)).join('')||'<div class="sm vem">見つかりませんでした</div>',sig=VM+'|'+h;e.className=VM=='list'?'vlist':'vg sz-'+(VM=='tree'?'m':VM);if(e.dataset.sig!==sig){e.dataset.sig=sig;e.innerHTML=h}}
-function openView(){modal(`<div class="fmc"><div class="fmh">表示方法<button class="fx" data-a="fclose" aria-label="閉じる">×</button></div><div class="fmb"><div class="fog" style="grid-template-columns:1fr">${[['s','小アイコン(1列に3つ)'],['m','中アイコン(1列に2つ)'],['l','大アイコン(1列に1つ)'],['list','一覧(横長・画像は左)'],['tree','項目ごと(ファイル表示)']].map(([v,l])=>`<button class="fo ${VM==v?'on':''}" data-a="vmset" data-v="${v}"><i>✓</i>${l}</button>`).join('')}</div></div><div style="height:14px"></div></div>`)}
+function drawSets(pk){const e=$('sl');if(!e)return;if(VM=='std'&&O.v=='make')return stdDraw(e);const h=O.sets.map(r=>VM=='list'?rowCard(r):setCard(r)).join('')||'<div class="sm vem">見つかりませんでした</div>',sig=VM+'|'+h;e.className=VM=='list'?'vlist':'vg sz-'+(VM=='tree'?'m':VM=='std'?SZ:VM);if(e.dataset.sig!==sig){e.dataset.sig=sig;e.innerHTML=h}}
+function openView(){modal(`<div class="fmc"><div class="fmh">表示方法<button class="fx" data-a="fclose" aria-label="閉じる">×</button></div><div class="fmb"><div class="fog" style="grid-template-columns:1fr"><div class="stdop"><button class="fo ${VM=='std'?'on':''}" data-a="vmset" data-v="std"><i>✓</i>標準</button>${[['s','小'],['m','中'],['l','大']].map(([v,l])=>`<button class="fo ${SZ==v?'on':''}" data-a="stdsz" data-v="${v}">${l}</button>`).join('')}</div>${[['s','小アイコン(1列に3つ)'],['m','中アイコン(1列に2つ)'],['l','大アイコン(1列に1つ)'],['list','一覧(横長・画像は左)'],['tree','項目ごと(ファイル表示)']].map(([v,l])=>`<button class="fo ${VM==v?'on':''}" data-a="vmset" data-v="${v}"><i>✓</i>${l}</button>`).join('')}</div></div><div style="height:14px"></div></div>`)}
 let CM={id:null,rows:null,err:'',edit:'',draft:''};
 const fmtD=s=>{const d=new Date(s);if(isNaN(d))return String(s).slice(0,10);const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}/${z(d.getMonth()+1)}/${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
 function cmInit(){const id=O.sd,w=$('cmw');if(!id||!w)return;if(CM.id!=id)CM={id,rows:null,err:'',edit:'',draft:''};
@@ -1214,7 +1215,7 @@ const prof=()=>detRow()?detailH(detRow(),''):O.pn?pnH():profH();
 function profH(){const st=stGet(),acc=st.q?Math.round(st.ok/st.q*100):0,dec=st.w+st.l+st.d,wr=dec?Math.round(st.w/dec*100):0,box=(n,l)=>`<div class="pfb"><b>${n}</b><span>${l}</span></div>`;
 return `<div id="pf"><section class="pfs pfnt"><div class="pfnh"><span class="pfbell">🔔</span><b>通知</b><span class="pnbd" id="pnbd" hidden></span></div><div id="pnt"><div class="sm pfem">読み込み中…</div></div><button class="pfmore" data-a="pnall">もっと見る</button></section><section class="pfs pfid"><div class="pfav">${esc((S.name||'?').slice(0,1))}</div><div class="pfin"><b class="pfnm">${esc(S.name||'名前未設定')}</b>${user.local?'<span class="sm">ゲスト(通信なし)</span>':''}</div></section><section class="pfs"><div class="pfh">📊 リザルト</div><div class="pfg">${box(st.q,'解いた問題')}${box(st.ok,'正解')}${box(st.ng,'間違えた問題')}${box(acc+'%','正解率')}${box(st.bt,'対戦')}${box(st.w,'勝ち')}${box(st.l,'負け')}${box(wr+'%','勝率')}</div></section><section class="pfs"><div class="pfh">🏫 項目設定</div><div class="sm">学期の構成や各学年の単元範囲の編集、配布の一覧からの適用ができます</div><button data-a="stopen">項目設定を開く</button></section><section class="pfs"><div class="pfh">📤 配布</div><div class="sm">学校の範囲(学期・単元)の配布を、ここからも確認・適用できます</div><div id="pfsd">${pfsdH()}</div></section><section class="pfs"><div class="pfh">📝 投稿した問題</div><div class="sr"><div class="si"><input id="pq" placeholder="検索" value="${esc(O.pq||'')}" enterkeyhint="search"><button class="sgo" data-a="pqs" aria-label="検索">${SRCH}</button></div><button class="sq vmb" data-a="bvm" aria-label="表示方法">${VMA}</button></div><div id="pl" class="vg"></div></section></div>`}
 const pnH=()=>`<div id="ed"><div class="eh"><button class="sq" data-a="pnback" aria-label="戻る">←</button><b>🔔 通知の履歴</b></div><div id="pna"><div class="sm pfem">読み込み中…</div></div></div>`;
-function drawMine(){const e=$('pl');if(!e)return;const toks=(O.pq||'').split(/[\s　]+/).filter(Boolean).map(t=>t.toLowerCase()),rows=O.mine.filter(r=>toks.every(t=>[r.title,r.subject,r.description||''].join('\n').toLowerCase().includes(t)));e.className=VM=='list'?'vlist':'vg sz-'+(VM=='tree'?'m':VM);e.innerHTML=rows.map(r=>VM=='list'?rowCard(r):setCard(r)).join('')||'<div class="sm vem">投稿がありません</div>'}
+function drawMine(){const e=$('pl');if(!e)return;const toks=(O.pq||'').split(/[\s　]+/).filter(Boolean).map(t=>t.toLowerCase()),rows=O.mine.filter(r=>toks.every(t=>[r.title,r.subject,r.description||''].join('\n').toLowerCase().includes(t)));e.className=VM=='list'?'vlist':'vg sz-'+(VM=='tree'?'m':VM=='std'?SZ:VM);e.innerHTML=rows.map(r=>VM=='list'?rowCard(r):setCard(r)).join('')||'<div class="sm vem">投稿がありません</div>'}
 async function loadMine(){if(user.local||!sb){O.mine=[];O.mineLoaded=1;return}const cols='id,author_id,author_name,title,subject,vis,likes,created_at'+(HD?',description':'')+(HT?',thumb':'')+(HG?',grade,term,unit':'');
 const[{data,error},{data:lk}]=await Promise.all([sb.from('qsets').select(cols).eq('author_id',user.id).order('created_at',{ascending:false}).limit(200),sb.from('qlikes').select('set_id')]);
 if(error){if(HD&&/description/i.test(error.message||'')){HD=false;return loadMine()}if(HT&&/thumb/i.test(error.message||'')){HT=false;return loadMine()}if(HG&&/grade|term|unit/i.test(error.message||'')){HG=false;return loadMine()}toast(error.message);return}
@@ -1410,7 +1411,7 @@ const A={otab:d=>{if(O.v=='std'&&O.stdBack=='fin'){toast('←で戻ってから�
  cms:async d=>{const t=$('cmed'),body=((t&&t.value)||'').trim();if(!body)return toast('コメントを入力してください');const now=new Date().toISOString(),{error}=await sb.from('qcomments').update({body,edited_at:now}).eq('id',d.dataset.v);if(error)return toast(error.message);const c=CM.rows.find(x=>x.id==d.dataset.v);if(c){c.body=body;c.edited_at=now}CM.edit='';drawCm()},
  cmd:async d=>{if(!confirm('このコメントを削除しますか?'))return;const id=d.dataset.v;if(PR)await sb.from('qcomments').delete().eq('parent_id',id);const{error}=await sb.from('qcomments').delete().eq('id',id);if(error)return toast(error.message);CM.rows=CM.rows.filter(x=>x.id!=id&&x.parent_id!=id);drawCm()},
  bvm:()=>openView(),
- vmset:d=>{VM=d.dataset.v;try{localStorage.setItem('bt_vmode',VM)}catch(e){}mclose();if(O.v=='prof')drawMine();else{const w=$('vw');if(w)w.innerHTML='';loadSets()}},
+ vmset:d=>{VM=d.dataset.v;try{localStorage.setItem('bt_vmode2',VM)}catch(e){}mclose();if(O.v=='prof')drawMine();else{const w=$('vw');if(w)w.innerHTML='';loadSets()}},
  sdback:()=>{O.sd=null;render()},
  qreset:()=>{if(!confirm('ダメージ・時間などの設定を初期状態に戻しますか?'))return;const m=O.m;m.cfg=defCfg();m.nohp=false;applyCfg();render()},
  qpv:()=>{O.pv=true;render();$B().scrollTop=0},qpvx:()=>{O.pv=false;render()},
@@ -2032,4 +2033,59 @@ Object.assign(A,{
 })();
 boot();
 
-</script></body></html>
+</script><style>
+.stdop{display:flex;gap:6px}.stdop>:first-child{flex:1}.stdop>:not(:first-child){width:48px;justify-content:center}
+#sl.std{display:block;padding-bottom:90px}.stdh{margin:12px 2px 8px;font-weight:800;font-size:18px}
+.stdsc{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;align-items:flex-start}.stdsc>*{flex:0 0 85%;min-width:0;scroll-snap-align:center}
+.stdall{grid-column:1/-1;min-width:0}.rkb{border:1px solid #8884;border-radius:18px;padding:0 12px 6px}
+.rkr{display:flex;gap:10px;align-items:center;padding:6px 0;cursor:pointer}.rkr .vth{width:48px;height:48px;flex:none;border-radius:12px;overflow:hidden}.rkr .vth img{width:100%;height:100%;object-fit:cover}.rkr b:last-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#snav,#sact{position:fixed;z-index:20;display:none;background:color-mix(in srgb,Canvas 82%,transparent);color:CanvasText;backdrop-filter:blur(12px);border:1px solid #8884;border-radius:32px}
+#snav{left:16px;right:16px;grid-template-columns:repeat(4,1fr);padding:4px}#sact{right:6px;top:32%;padding:6px;flex-direction:column;gap:4px}
+#snav button,#sact button{all:unset;display:grid;place-items:center;min-width:44px;height:48px;border-radius:24px;cursor:pointer}#snav button.on{background:#8883}#snav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+body.sh #ob{padding-right:62px;overscroll-behavior:contain}body.sh [data-a="sur"]{display:none}
+</style><script>
+{const ST={},R={sig:''},SH={on:0,i:0,p:null};
+const plays=id=>{if(sb&&!user.local)sb.from('qplays').insert({set_id:String(id)}).then(()=>{},()=>{})};
+for(const k of['bplay','bbat','pk']){const o=A[k];if(o)A[k]=d=>{plays(d.dataset.v);return o(d)}}
+const st=r=>ST[r.id]||{};
+const RK=[['急上昇ランキング',r=>(st(r).l7|0)*2+(st(r).c7|0)*3+(st(r).l7==null?(r.likes|0)/(1+(Date.now()-Date.parse(r.created_at))/864e5):0)],['いいね数',r=>r.likes|0],['プレイ数',r=>st(r).pl|0],['コメント数',r=>st(r).cm|0]];
+const top=(f,n)=>[...O.sets].sort((a,b)=>f(b)-f(a)).slice(0,n);
+const row=(r,i)=>`<div class="rkr" data-a="bopen" data-v="${r.id}"><b>${i+1}</b><div class="vth">${thumbH(r)}</div><b>${esc(r.title)}</b></div>`;
+window.stdDraw=e=>{const ids=O.sets.map(r=>r.id).join();
+if(!e.dataset.sig||R.ids!==ids){R.ids=ids;R.a=Math.random();R.b=Math.random();R.tw=Math.random()<.3;
+ if(sb&&!user.local&&ids){sb.rpc('trend_stats',{ids:O.sets.map(r=>String(r.id))}).then(({data})=>{if(data){data.forEach(x=>ST[x.set_id]=x);if($('sl')&&VM=='std')stdDraw($('sl'))}});
+ if(!NF.rows)sb.from('info_posts').select('*,info_likes(user_id),info_replies(*)').order('created_at',{ascending:false}).limit(30).then(({data})=>{if(data){NF.rows=data;if($('sl')&&VM=='std')stdDraw($('sl'))}})}}
+const n={s:3,m:2,l:1}[SZ],cards=O.sets.map(setCard),rows=Math.ceil(cards.length/n),a=rows?1+Math.floor(R.a*rows):0;
+let b=rows>1?1+Math.floor(R.b*(rows-1)):1;if(b>=a&&rows>1)b++;
+const rank=`<div class="stdall stdsc">${RK.map(([t,f])=>`<div class="rkb"><div class="stdh">${t}</div>${top(f,3).map(row).join('')}</div>`).join('')}</div>`;
+const tw=R.tw&&NF.rows?.length?`<div class="stdall stdsc">${NF.rows.slice(0,5).map(r=>`<div>${nfRow(r)}</div>`).join('')}</div>`:'';
+const out=[];for(let i=1;i<=rows;i++){out.push(...cards.slice((i-1)*n,i*n));if(i==a)out.push(rank);if(i==b&&tw)out.push(tw)}
+const h=rows?`<div class="stdh">🔥 急上昇の問題 TOP10</div><div class="stdsc">${top(RK[0][1],10).map(setCard).join('')}</div><div class="stdh">問題</div><div class="vg sz-${SZ}">${out.join('')}</div>`:'<div class="sm vem">見つかりませんでした</div>';
+e.className='std';if(e.dataset.sig!==h){e.dataset.sig=h;e.innerHTML=h}};
+A.stdsz=d=>{SZ=d.dataset.v;try{localStorage.setItem('bt_vsize',SZ)}catch(e){}A.vmset({dataset:{v:'std'}})};
+const ic=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
+document.body.insertAdjacentHTML('beforeend',`<div id="snav"><button data-n="h" aria-label="ホーム">${ic('<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>')}</button><button data-n="s" aria-label="ショート">${ic('<rect x="6" y="2" width="12" height="20" rx="6"/><path d="M10 9l5 3-5 3z"/>')}</button><button data-n="c" aria-label="作成">${ic('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>')}</button><button data-n="p" aria-label="プロフィール">👤</button></div><div id="sact"></div>`);
+const nav=$('snav'),act=$('sact');
+const sync=()=>{const show=SH.on||(VM=='std'&&O.v=='make'&&O.mt=='view'&&!!$('sl'));nav.style.display=show?'grid':'none';act.style.display=SH.on?'flex':'none';document.body.classList.toggle('sh',!!SH.on);
+ if(show){const t=$('tabs').getBoundingClientRect();nav.style.bottom=(t.top>innerHeight/2?innerHeight-t.top+8:12)+'px';[...nav.children].forEach(x=>x.classList.toggle('on',x.dataset.n==(SH.on?'s':'h')))}};
+new MutationObserver(sync).observe($('ob'),{childList:true,subtree:true});
+const stop=async()=>{if(SH.p){if(O.v=='solo')A.sur(1);await SH.p;SH.p=null}};
+const play=async i=>{if(SH.busy)return;SH.busy=1;try{await stop();const L=SH.list;SH.i=(i+L.length)%L.length;const r=L[SH.i];
+ const{data,error}=await sb.from('qsets').select('items,title').eq('id',r.id).single();if(error){toast(error.message);return}if(!SH.on)return;
+ plays(r.id);const qs=data.items.map(x=>({...x,pm:false}));
+ act.innerHTML=`${lkH(r,O.lk.has(r.id))}<button data-n="m" aria-label="コメント">💬</button><button data-n="d" aria-label="説明">ℹ️</button>`;
+ O.sback=()=>exit();O.again=()=>play(SH.i);
+ SH.p=battle({s:{time:0,hpm:'off'},qs,fast:false,wd:0,fd:0,solo:1,alone:1,nohp:true,title:data.title,mx:{m:2000,o:2000},dm:{m:400,o:400},nm:{m:S.name||'あなた',o:''},round:(n,it,box,tm)=>ask(box,it,tm).then(x=>x===null?null:{m:x,o:true})});sync()}finally{SH.busy=0}};
+const exit=async(detail)=>{SH.on=0;await stop();O.v='make';O.mt='view';O.sd=detail||null;render();sync()};
+nav.onclick=async e=>{const n=e.target.closest('button')?.dataset.n;if(!n)return;
+ if(n=='s'){if(SH.on||!O.sets.length)return;SH.list=[...O.sets];SH.on=1;O.sd=null;play(0);return}
+ if(SH.on)await exit();O.sd=null;
+ if(n=='c')A.newq();else if(n=='p'){O.v='prof';render()}else{O.v='make';O.mt='view';render();$B().scrollTop=0}sync()};
+act.onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=SH.list[SH.i];
+ if(b.dataset.a=='blike'){e.stopPropagation();A.blike(b)}else if(b.dataset.n=='d')exit(r.id);else if(b.dataset.n=='m'){O.sd=r.id;modal('<div class="fmc"><div class="fmh">コメント<button class="fx" data-a="fclose">×</button></div><div class="fmb" id="cmw"></div></div>');cmInit()}};
+let y=null,up,dn;const B=$('ob');
+B.addEventListener('touchstart',e=>{y=SH.on?e.touches[0].clientY:null;up=B.scrollTop<=2;dn=B.scrollTop+B.clientHeight>=B.scrollHeight-2},{passive:true});
+B.addEventListener('touchend',e=>{if(y==null)return;const d=e.changedTouches[0].clientY-y;y=null;if(d<-80&&dn)play(SH.i-1);else if(d>80&&up)play(SH.i+1)},{passive:true});
+$('tabs').addEventListener('click',()=>{if(SH.on){SH.on=0;stop().then(()=>{render();sync()})}},true);}
+</script>
+</body></html>
