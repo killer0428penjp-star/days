@@ -833,14 +833,14 @@ let SVN=null;
 function askSave(next,force){const m=O.m,has=m.title.trim()||m.qs.some(q=>q.q.trim());if(!has||(!force&&mSig()===O.mb)){next(false);return}SVN=next;const ex=!!m.id;modal(`<div class="fmc"><div class="fmh">下書きに保存<button class="fx" data-a="fclose" aria-label="キャンセル">×</button></div><div class="fmb"><p style="padding:10px 6px;line-height:1.8;font-size:15px">${ex?'この下書きを上書きするか、新しい下書きとして保存できます。':'編集中の内容を下書きに保存しますか?'}</p></div><div class="fmf">${force?'':'<button data-a="svn">保存しない</button>'}${ex?'<button data-a="svnew">新規保存</button><button class="go" data-a="svy">上書き保存</button>':'<button class="go" data-a="svy">保存する</button>'}</div></div>`)}
 function delDraft(id){if(!id)return;DR=DR.filter(x=>x.id!=id);if(dbOK())sb.from('battle_drafts').delete().eq('id',id).then(r=>r.error&&dbErr(r.error))}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&O.v=='make'&&O.mt=='edit')saveDraft()});addEventListener('pagehide',()=>{if(O.v=='make'&&O.mt=='edit')saveDraft()});
-const applyDesign=d=>{d=d=='yt'?'mono':d;if(!['classic','mono','milk','mint','test'].includes(d))d='classic';document.documentElement.dataset.d=d;try{localStorage.setItem('bt_design',d)}catch(e){}};
+const applyDesign=d=>{d=d=='yt'?'mono':d;if(d=='test'){d='classic';document.documentElement.dataset.l='test';try{localStorage.setItem('bt_layout','test')}catch(e){}}if(!['classic','mono','milk','mint'].includes(d))d='classic';document.documentElement.dataset.d=d;try{localStorage.setItem('bt_design',d)}catch(e){}};
 async function loadPrefs(){if(!dbOK())return;const{data,error}=await sb.from('battle_prefs').select('design').maybeSingle();if(error)return dbErr(error);if(data&&data.design)applyDesign(data.design)}
 function setDesign(d){const go=()=>applyDesign(d);document.startViewTransition?document.startViewTransition(go):go();if(dbOK())sb.from('battle_prefs').upsert({user_id:user.id,design:d,updated_at:new Date().toISOString()}).then(r=>r.error&&dbErr(r.error))}
 /* ---- 小さな選択ウィンドウ ---- */
 const modal=h=>{const m=$('fm');m.innerHTML=h;m.classList.add('on')},mclose=()=>$('fm').classList.remove('on');
 function openFilter(kind){const mine=kind=='mine',sets=kind=='sets'||mine,f=mine?O.mf:sets?O.f:O.rf,src=mine?[['all','全て'],['public','公開'],['friends','友達']]:sets?[['all','全て'],['friend','フレンド'],['public','公開'],['mine','自分']]:[['all','全て'],['free','自由'],['lock','鍵付き']],srt=sets?[['new','新規順'],['old','古い順'],['pop','人気順']]:[['new','新規順'],['old','古い順']];FM=kind;
  modal(`<div class="fmc"><div class="fmh">絞り込み<button class="fx" data-a="fclose" aria-label="閉じる">×</button></div><div class="fmb"><div class="fml">範囲</div><div class="fog">${src.map(([v,l])=>`<button class="fo ${f.src==v?'on':''}" data-a="fopt" data-v="${v}"><i>✓</i>${l}</button>`).join('')}</div>${sets?`<div class="fml">教科</div><div class="fog">${[['all','全て'],...SUBJ.map(s=>[s,s]),['その他','その他']].map(([v,l])=>`<button class="fo sj ${(f.subj||'all')==v?'on':''}" data-a="fopt" data-v="${v}"><i>✓</i>${l}</button>`).join('')}</div>`:''}<div class="fml">並び</div><select id="fsort">${srt.map(([v,l])=>`<option value="${v}" ${f.sort==v?'selected':''}>${l}</option>`).join('')}</select></div><div class="fmf"><button data-a="fclear">条件クリア</button><button class="go" data-a="fapply">絞り込む</button></div></div>`)}
-function openDesign(){const c=document.documentElement.dataset.d||'classic';modal(`<div class="fmc"><div class="fmh">デザイン<button class="fx" data-a="fclose" aria-label="閉じる">×</button></div><div class="fmb"><div class="fog">${[['mono','ブラック','#0f0f0f','#f1f1f1'],['milk','ミルク','#fbf9f5','#4f5bd5'],['mint','ミント','#f6fbf9','#0f9d7a'],['classic','クラシック','#f6f1e6','#d4a017'],['test','テスト版','#101828','#22d3ee']].map(([v,l,x,y])=>`<button class="fo ${c==v?'on':''}" data-a="fdes" data-v="${v}"><i>✓</i><span class="sw" style="--a:${x};--b:${y}"></span>${l}</button>`).join('')}</div></div><div style="height:14px"></div></div>`)}
+function openDesign(){const c=document.documentElement.dataset.d||'classic';modal(`<div class="fmc"><div class="fmh">デザイン<button class="fx" data-a="fclose" aria-label="閉じる">×</button></div><div class="fmb"><div class="fog">${[['mono','ブラック','#0f0f0f','#f1f1f1'],['milk','ミルク','#fbf9f5','#4f5bd5'],['mint','ミント','#f6fbf9','#0f9d7a'],['classic','クラシック','#f6f1e6','#d4a017']].map(([v,l,x,y])=>`<button class="fo ${c==v?'on':''}" data-a="fdes" data-v="${v}"><i>✓</i><span class="sw" style="--a:${x};--b:${y}"></span>${l}</button>`).join('')}</div></div><div style="height:14px"></div></div>`)}
 const syncHead=f=>{const act=f.src!='all'||f.sort!='new'||(f.subj&&f.subj!='all');document.querySelectorAll('#ob .chips button').forEach(b=>b.classList.toggle('on',b.dataset.v==f.src));const fb=document.querySelector('#ob .fi');if(fb)fb.classList.toggle('on',act)};
 /* ---- 画面 ---- *//* ---- 画面 ---- */
 function render(){const v=O.v=='hub'?'list':O.v,B=$B(),same=v===lastV,st=B.scrollTop,t=tabOf(),tb=$('tabs');tb.style.setProperty('--i',t);[...tb.querySelectorAll('button')].forEach((b,i)=>{b.classList.toggle('on',i==t);b.setAttribute('aria-selected',i==t)});$('obk').style.visibility=(t==0&&v=='list')?'hidden':'visible';document.querySelectorAll('#bn [data-t]').forEach(b=>b.classList.toggle('on',+b.dataset.t==t));
@@ -1845,14 +1845,7 @@ A.dtf=d=>{DT.f=DT.f==d.dataset.v?'':d.dataset.v;dtRedraw()};
 document.head.insertAdjacentHTML('beforeend','<style>.ptabs button{white-space:nowrap;font-size:11px!important;padding:8px 2px!important}'+
 '.spl{font-size:12px;font-weight:700;margin:10px 0 4px}.spg{display:flex;gap:6px}.spg button{flex:1}.spg .on{outline:3px solid currentColor}.spn{display:flex;align-items:center;gap:8px;margin:6px 0}.spn span{flex:0 0 96px;font-size:13px}.spn input{flex:1;min-width:0}'+
 '#fx{position:fixed;inset:0;z-index:300;display:grid;place-items:center;pointer-events:none}#fx div{text-align:center;color:#fff;background:radial-gradient(circle,#f59e0b,#ef4444);border-radius:50%;width:210px;height:210px;display:grid;place-content:center;box-shadow:0 0 0 14px #fbbf2455,0 0 60px #f59e0b;animation:fx 1.6s both}#fx b{font-size:68px;line-height:1.1}@keyframes fx{0%{transform:scale(0) rotate(-30deg);opacity:0}20%{transform:scale(1.15) rotate(4deg);opacity:1}30%,80%{transform:scale(1);opacity:1}100%{transform:scale(1.6);opacity:0}}'+
-/* テスト版デザイン(見た目だけを変えるので、戻しても影響なし) */
-':root[data-d="test"] body{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))}'+
-':root[data-d="test"] #tabs{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:40;border-radius:28px;padding:6px;background:#101828ee;box-shadow:0 12px 30px #0005;margin:0}'+
-':root[data-d="test"] #tabs button{color:#fff;min-height:54px;font-size:11px}:root[data-d="test"] #tabs button.on{color:#101828}:root[data-d="test"] #tabs .th{background:#22d3ee;border-radius:22px}'+
-':root[data-d="test"] :is(.rm,.pfs,.fmc,.rg,.nfc){border-radius:26px}:root[data-d="test"] .rm{box-shadow:0 8px 24px #1018281f;border:0;padding-block:18px}:root[data-d="test"] .rm .mk{width:56px;height:56px;font-size:30px;border-radius:20px;background:linear-gradient(135deg,#22d3ee,#818cf8)}:root[data-d="test"] .rm small{display:none}:root[data-d="test"] .rm b{font-size:18px}'+
-':root[data-d="test"] button{border-radius:999px}:root[data-d="test"] :is(.rm,.tn,.fo,.dur){border-radius:22px}:root[data-d="test"] .sq{width:48px;height:48px;font-size:20px}:root[data-d="test"] .big{min-height:58px;font-size:17px}'+
-':root[data-d="test"] .big.go{position:sticky;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:30;box-shadow:0 10px 24px #0004}'+
-':root[data-d="test"] .vg{grid-template-columns:repeat(2,minmax(0,1fr))}:root[data-d="test"] #nfd .nfpill{margin-bottom:10px}</style>');
+'</style>');
 /* 同じ単元を複数の学期へ(名前だけでなく同じ項目として扱う) */
 const trRef=id=>TR().f.find(z=>z.id==id)?.ref||id;
 function copyForm(id){const f=TR().f,x=f.find(y=>y.id==id);if(!x)return mclose();const path=n=>{const a=[];for(let y=n;y;y=f.find(z=>z.id==y.p))a.unshift(y);return a},root=path(x)[0],ref=x.ref||x.id;
@@ -1872,6 +1865,48 @@ document.head.insertAdjacentHTML('beforeend','<style>#nfw .nfin{flex:none}#nfw #
 /* 情報の一覧: 本文は5行まで。続きがある時だけ「全て見る」 */
 {const od=nfDraw;nfDraw=()=>{od();document.querySelectorAll('#nfl .nfclamp').forEach(p=>{p.nextElementSibling.hidden=p.scrollHeight<=p.clientHeight+1})}}
 document.head.insertAdjacentHTML('beforeend','<style>.nfc p.nfclamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;line-clamp:5;overflow:hidden;margin-bottom:4px}.nfall{display:block;color:#1d9bf0;font-size:14px;margin-bottom:8px}.nfall[hidden]{display:none}.nfm .nfw,.nfl main .nfw{display:block;flex:none;width:100%;margin-top:6px}.nfm .nfs img,.nfl main .nfs img{display:block;height:auto;min-height:150px}</style>');
+/* 配置(色のデザインとは別の設定)。data-l=test の時だけ効く */
+const applyLayout=l=>{document.documentElement.dataset.l=l;try{localStorage.setItem('bt_layout',l)}catch(e){}};
+try{if(localStorage.getItem('bt_layout')=='test'||localStorage.getItem('bt_design')=='test')document.documentElement.dataset.l='test'}catch(e){}
+const inBattle=()=>['play','solo','drill'].includes(O.v)&&!$B().querySelector('[data-a="spgo"]');
+const hubTile=(a,v,t)=>`<button class="fo" data-a="${a}" data-v="${v}">${t}</button>`;
+function openHub(){if(inBattle())return toast('対戦中は開けません');const h=localStorage.getItem('bt_hb')||'';
+modal(`<div class="fmc"><div class="fmh">⚙ 設定の部屋<button class="fx" data-a="fclose" aria-label="閉じる">×</button></div><div class="fmb"><div class="sm">見た目</div><div class="fog">${hubTile('opendes','','🎨 色と配置')}${hubTile('hubstd','','📚 項目設定')}</div><div class="sm">1人プレイの早押し</div><div class="fog">${[['','問題どおり'],['1','⚡ 早押し'],['0','なし']].map(([v,t])=>`<button class="fo ${h==v?'on':''}" data-a="hubhb" data-v="${v}">${t}</button>`).join('')}</div><div class="sm">プロフィール</div><div class="fog">${hubTile('hubpf','me','👤 自己紹介')}${hubTile('hubpf','post','📝 投稿')}${hubTile('hubpf','ai','🤖 AI')}${hubTile('hubpf','info','📰 情報')}</div></div></div>`)}
+{const od=openDesign;openDesign=()=>{od();const l=document.documentElement.dataset.l||'std';document.querySelector('#fm .fmb')?.insertAdjacentHTML('beforeend',`<div class="sm">配置と切り替えの形</div><div class="fog">${[['std','標準'],['test','テスト版']].map(([v,t])=>`<button class="fo ${l==v?'on':''}" data-a="flay" data-v="${v}">${t}</button>`).join('')}</div>`)}}
+Object.assign(A,{
+ flay:d=>{applyLayout(d.dataset.v);mclose();render()},
+ hubstd:()=>{mclose();A.stopen()},
+ hubhb:d=>{localStorage.setItem('bt_hb',d.dataset.v);openHub()},
+ hubpf:d=>{mclose();O.pt=d.dataset.v;O.pn=false;O.sd=null;O.v='prof';render()}});
+{const b=document.createElement('div');b.id='hubb';b.setAttribute('role','button');b.setAttribute('aria-label','設定');b.textContent='⚙';b.onclick=openHub;$('tabs').appendChild(b)}
+document.head.insertAdjacentHTML('beforeend',`<style>#hubb{display:none;position:absolute;right:10px;top:-64px;width:52px;height:52px;place-items:center;border-radius:50%;font-size:24px;background:linear-gradient(var(--oak2),var(--oak));color:var(--gold);border:3px solid var(--gold2);box-shadow:0 6px 14px #0004;cursor:pointer;z-index:6}
+:root[data-l="test"] #ol{padding-top:env(safe-area-inset-top,0px)}
+:root[data-l="test"] #tabs{order:9;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));border-bottom:0;border-top:3px solid var(--gold2)}
+:root[data-l="test"] #tabs .th{top:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+:root[data-l="test"] #tabs button{min-height:52px}
+:root[data-l="test"] #hubb{display:grid}
+:root[data-l="test"] #ob{padding-bottom:88px;gap:14px;scroll-padding:70px 0 96px}
+/* 押しやすい大きさ。入力は16px以上でiPhoneの勝手な拡大を防ぐ */
+:root[data-l="test"] :is(.sg button,.mg button,.big,.sq,select,.ns button){min-height:44px}
+:root[data-l="test"] :is(input,select,textarea){font-size:16px}
+:root[data-l="test"] .sg .th{background:linear-gradient(#ffe9a3,#f3c93f)}
+/* 作成・設定のタブは上に固定 */
+:root[data-l="test"] .rbt{position:sticky;top:-12px;z-index:5;gap:6px;padding:6px;margin:0 0 8px;background:var(--card);border:2px solid var(--bd);border-radius:16px}
+:root[data-l="test"] .rbt button{min-height:44px;border:0;border-radius:12px;padding:0 4px}
+:root[data-l="test"] .rbt button.on{background:var(--oak);color:var(--gold);padding-bottom:0}
+:root[data-l="test"] .rg{border:1px solid var(--line);border-radius:14px;margin-bottom:8px;flex-direction:column-reverse}
+:root[data-l="test"] .rg .rgl{text-align:left;padding:8px 12px 0;font-size:13px;font-weight:bold}
+:root[data-l="test"] .rg .rgb{padding:8px 10px 10px}
+/* 一覧は左にアイコン。どこを押しても開く */
+:root[data-l="test"] #ob .rm{min-height:72px;border-left:6px solid var(--gold2);border-radius:16px}
+:root[data-l="test"] #ob .rm .mk{width:48px;height:48px;flex:none;border-radius:14px;font-size:24px}
+/* 決定ボタンはいつでも押せる位置に */
+:root[data-l="test"] #ob .big.go{position:sticky;bottom:0;z-index:4;box-shadow:0 6px 16px #0004}
+:root[data-l="test"] #pf .ptabs{position:sticky;top:-12px;z-index:5;background:var(--card);border:2px solid var(--bd)}
+:root[data-l="test"] #pf .ptabs button{min-height:40px}
+:root[data-l="test"] #pf .ptabs button.on{background:var(--oak);color:var(--gold)}
+:root[data-l="test"] #info .nffab{bottom:calc(160px + env(safe-area-inset-bottom,0px))}
+</style>`);
 /* まとめて削除 */
 const isFile=x=>!!x&&!!x.p&&!isTerm(x)&&!isUnit(x);
 function askDel(ids){const f=TR().f,l=ids.map(id=>f.find(x=>x.id==id)).filter(Boolean),n=l.filter(isFile).length;if(!l.length)return;O.del=ids;
