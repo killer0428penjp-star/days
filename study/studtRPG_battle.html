@@ -1854,15 +1854,24 @@ document.head.insertAdjacentHTML('beforeend','<style>.ptabs button{white-space:n
 ':root[data-d="test"] .big.go{position:sticky;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:30;box-shadow:0 10px 24px #0004}'+
 ':root[data-d="test"] .vg{grid-template-columns:repeat(2,minmax(0,1fr))}:root[data-d="test"] #nfd .nfpill{margin-bottom:10px}</style>');
 /* まとめて削除 */
+const isFile=x=>!!x&&!!x.p&&!isTerm(x)&&!isUnit(x);
+function askDel(ids){const f=TR().f,l=ids.map(id=>f.find(x=>x.id==id)).filter(Boolean),n=l.filter(isFile).length;if(!l.length)return;O.del=ids;
+modal(`<div class="fmc"><div class="fmh">${l.length==1?esc(l[0].n):l.length+'件'}を削除<button class="fx" data-a="fclose" aria-label="閉じる">×</button></div><div class="fmb"><div class="fog" style="grid-template-columns:1fr">${n?'<button class="fo" data-a="delkeep">📂 ファイルだけ削除(中身は残す)</button>':''}<button class="fo" data-a="delall">🗑 中身ごと削除</button></div></div></div>`)}
+function delFiles(keep){mclose();let ids=O.del||[];O.del=null;O.sel=null;
+if(keep){const t=TR(),rest=[];ids.forEach(id=>{let f=t.f;const x=f.find(y=>y.id==id);if(!isFile(x))return rest.push(id);const drop=new Set([x.id]);
+f.filter(c=>c.p==x.id).forEach(c=>{if(!isTerm(c)){c.p=x.p;return}let to=f.find(y=>y.p==x.p&&y.n==c.n);if(!to){to={id:x.p+'|'+c.n,n:c.n,p:x.p};f.push(to)}f.forEach(u=>{if(u.p==c.id)u.p=to.id});drop.add(c.id)});
+for(const k in t.at)if(drop.has(t.at[k]))t.at[k]=x.p;t.f=f.filter(y=>!drop.has(y.id))});ids=rest}
+if(!ids.length)trSave();else if(!trRemove(ids))render()}
 function trRemove(ids){const t=TR(),all=new Set,add=id=>{all.add(id);t.f.forEach(x=>{if(x.p==id)add(x.id)})};ids.forEach(add);
 if(!t.f.some(x=>!x.p&&!all.has(x.id)))return toast('すべては削除できません'),false;
 const g=trG();t.f.forEach(x=>{if(!x.p&&all.has(x.id)){STD.rng[g+'|'+x.n]=Object.fromEntries(STD.terms.map(m=>[m,[]]))}});
 for(const k in t.at)if(all.has(t.at[k]))delete t.at[k];t.f=t.f.filter(x=>!all.has(x.id));trSave();return true}
 Object.assign(A,{
- trdel:d=>{const x=TR().f.find(y=>y.id==d.dataset.v);mclose();if(x&&confirm(`「${x.n}」と中身をすべて削除しますか?`))trRemove([x.id])},
+ trdel:d=>{mclose();askDel([d.dataset.v])},
+ delkeep:()=>delFiles(1),delall:()=>delFiles(0),
  selstart:()=>{O.sel=new Set;TR().f.forEach(x=>O.tx['e|'+x.id]=true);render()},
  selend:()=>{O.sel=null;render()},
- seldel:()=>{if(!O.sel?.size)return toast('削除する項目をタップしてください');if(!confirm(`選んだ${O.sel.size}件と、その中身をすべて削除しますか?`))return;const ids=[...O.sel];O.sel=null;if(!trRemove(ids))render()}});
+ seldel:()=>{if(!O.sel?.size)return toast('削除する項目をタップしてください');askDel([...O.sel])}});
 document.addEventListener('click',e=>{const t=e.target.closest('.selmode [data-drag]');if(!t||!O.sel)return;e.stopPropagation();e.preventDefault();const id=t.dataset.drag.slice(2),on=!O.sel.has(id);on?O.sel.add(id):O.sel.delete(id);t.classList.toggle('selon',on);$('seldel').textContent=`🗑 ${O.sel.size}件を削除`},true);
 document.head.insertAdjacentHTML('beforeend','<style>.selmode .to,.selmode .tlab button,.selmode .tadd{display:none}.selmode [data-drag]::after{content:"☐";margin-left:auto;font-size:20px}.selmode [data-drag].selon{background:#ef444433!important}.selmode [data-drag].selon::after{content:"☑"}</style>');
 /* 長押しで移動(指を動かさず離すとフォルダの編集) */
