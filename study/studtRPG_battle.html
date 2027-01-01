@@ -2030,20 +2030,7 @@ Object.assign(A,{
  aadel:d=>{if(!confirm('この命令を削除しますか?(投稿済みの問題は残ります)'))return;const dj=AJ.find(x=>x.id==d.dataset.v);if(dj&&dj.cloud)sb.from('auto_jobs').delete().eq('id',dj.id).then(()=>{});AJ=AJ.filter(x=>x.id!=d.dataset.v);AA.sel=null;AA.v='form';aaSave();render()}
 });
 
-})();
-boot();
 
-</script><style>
-.stdop{display:flex;gap:6px}.stdop>:first-child{flex:1}.stdop>:not(:first-child){width:48px;justify-content:center}
-#sl.std{display:block;padding-bottom:90px}.stdh{margin:12px 2px 8px;font-weight:800;font-size:18px}
-.stdsc{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;align-items:flex-start}.stdsc>*{flex:0 0 85%;min-width:0;scroll-snap-align:center}
-.stdall{grid-column:1/-1;min-width:0}.rkb{border:1px solid #8884;border-radius:18px;padding:0 12px 6px}
-.rkr{display:flex;gap:10px;align-items:center;padding:6px 0;cursor:pointer}.rkr .vth{width:48px;height:48px;flex:none;border-radius:12px;overflow:hidden}.rkr .vth img{width:100%;height:100%;object-fit:cover}.rkr b:last-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#snav,#sact{position:fixed;z-index:20;display:none;background:color-mix(in srgb,Canvas 82%,transparent);color:CanvasText;backdrop-filter:blur(12px);border:1px solid #8884;border-radius:32px}
-#snav{left:16px;right:16px;grid-template-columns:repeat(4,1fr);padding:4px}#sact{right:6px;top:32%;padding:6px;flex-direction:column;gap:4px}
-#snav button,#sact button{all:unset;display:grid;place-items:center;min-width:44px;height:48px;border-radius:24px;cursor:pointer}#snav button.on{background:#8883}#snav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
-body.sh #ob{padding-right:62px;overscroll-behavior:contain}body.sh [data-a="sur"]{display:none}
-</style><script>
 {const ST={},R={sig:''},SH={on:0,i:0,p:null};
 const plays=id=>{if(sb&&!user.local)sb.from('qplays').insert({set_id:String(id)}).then(()=>{},()=>{})};
 for(const k of['bplay','bbat','pk']){const o=A[k];if(o)A[k]=d=>{plays(d.dataset.v);return o(d)}}
@@ -2060,7 +2047,7 @@ let b=rows>1?1+Math.floor(R.b*(rows-1)):1;if(b>=a&&rows>1)b++;
 const rank=`<div class="stdall stdsc">${RK.map(([t,f])=>`<div class="rkb"><div class="stdh">${t}</div>${top(f,3).map(row).join('')}</div>`).join('')}</div>`;
 const tw=R.tw&&NF.rows?.length?`<div class="stdall stdsc">${NF.rows.slice(0,5).map(r=>`<div>${nfRow(r)}</div>`).join('')}</div>`:'';
 const out=[];for(let i=1;i<=rows;i++){out.push(...cards.slice((i-1)*n,i*n));if(i==a)out.push(rank);if(i==b&&tw)out.push(tw)}
-const h=rows?`<div class="stdh">🔥 急上昇の問題 TOP10</div><div class="stdsc">${top(RK[0][1],10).map(setCard).join('')}</div><div class="stdh">問題</div><div class="vg sz-${SZ}">${out.join('')}</div>`:'<div class="sm vem">見つかりませんでした</div>';
+const h=rows?`<div class="stdh">🔥 急上昇の問題 TOP10</div><div class="stdsc">${top(RK[0][1],10).map(setCard).join('')}</div><div class="stdh">問題</div><div class="vg sz-${SZ}" style="display:grid;gap:8px;grid-template-columns:repeat(${n},minmax(0,1fr))">${out.join('')}</div>`:'<div class="sm vem">見つかりませんでした</div>';
 e.className='std';if(e.dataset.sig!==h){e.dataset.sig=h;e.innerHTML=h}};
 A.stdsz=d=>{SZ=d.dataset.v;try{localStorage.setItem('bt_vsize',SZ)}catch(e){}A.vmset({dataset:{v:'std'}})};
 const ic=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
@@ -2087,5 +2074,20 @@ let y=null,up,dn;const B=$('ob');
 B.addEventListener('touchstart',e=>{y=SH.on?e.touches[0].clientY:null;up=B.scrollTop<=2;dn=B.scrollTop+B.clientHeight>=B.scrollHeight-2},{passive:true});
 B.addEventListener('touchend',e=>{if(y==null)return;const d=e.changedTouches[0].clientY-y;y=null;if(d<-80&&dn)play(SH.i-1);else if(d>80&&up)play(SH.i+1)},{passive:true});
 $('tabs').addEventListener('click',()=>{if(SH.on){SH.on=0;stop().then(()=>{render();sync()})}},true);}
-</script>
+})();
+boot();
+
+</script><style>
+.stdop{display:flex;gap:6px}.stdop>:first-child{flex:1}.stdop>:not(:first-child){width:48px;justify-content:center}
+#sl.std{display:block;padding-bottom:90px}.stdh{margin:12px 2px 8px;font-weight:800;font-size:18px}
+.stdsc{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;align-items:flex-start}.stdsc>*{flex:0 0 85%;min-width:0;scroll-snap-align:center}
+.stdall{grid-column:1/-1;min-width:0}.rkb{border:1px solid #8884;border-radius:18px;padding:0 12px 6px}
+.rkr{display:flex;gap:10px;align-items:center;padding:6px 0;cursor:pointer}.rkr .vth{width:48px;height:48px;flex:none;border-radius:12px;overflow:hidden}.rkr .vth img{width:100%;height:100%;object-fit:cover}.rkr b:last-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.rkr .vth *{font-size:18px!important}.rkr .vth :is(span,small,b){display:none}
+#snav,#sact{position:fixed;z-index:20;display:none;background:color-mix(in srgb,Canvas 82%,transparent);color:CanvasText;backdrop-filter:blur(12px);border:1px solid #8884;border-radius:32px}
+#snav{left:16px;right:16px;grid-template-columns:repeat(4,1fr);padding:4px}#sact{right:6px;top:32%;padding:6px;flex-direction:column;gap:4px}
+#snav button,#sact button{all:unset;display:grid;place-items:center;min-width:44px;height:48px;border-radius:24px;cursor:pointer}#snav button.on{background:#8883}#snav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+body.sh #ob{padding-right:62px;overscroll-behavior:contain}body:has(#fm.on) :is(#snav,#sact){display:none!important}
+body.sh [data-a="sur"]{display:none}
+</style>
 </body></html>
