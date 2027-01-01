@@ -1650,7 +1650,12 @@ const trSeed=g=>[...SUBJ0,'その他'].flatMap(s=>{const top={id:s,n:s,p:''};if(
 const trG=()=>O.v=='std'&&O.stdSel?O.stdSel.g:STD.g,trSig=g=>'#'+JSON.stringify([STD.terms,Object.keys(STD.rng).filter(k=>k.startsWith(g+'|')).sort().map(k=>[k,STD.terms.map(t=>STD.rng[k][t]||[])])]);
 const trNorm=t=>({sig:{...t?.sig},gr:{...t?.gr},ed:{...t?.ed},at:{...t?.at}});
 function trDrop(st,g){const f=st.gr[g],junk=f.filter(x=>x.p&&x.n=='その他'&&x.id==x.p+'|その他');if(!junk.length)return;const gone=new Set();junk.forEach(j=>{gone.add(j.id);f.filter(t=>t.p==j.id).forEach(t=>{gone.add(t.id);let to=f.find(y=>y.p==j.p&&y.n==t.n);if(!to){to={id:j.p+'|'+t.n,n:t.n,p:j.p};f.push(to)}f.forEach(u=>{if(u.p==t.id)u.p=to.id})})});st.gr[g]=f.filter(x=>!gone.has(x.id))}
-const TR=()=>{if(!O.tr){let t;try{t=JSON.parse(localStorage.getItem('bt_tree2'))}catch(e){}O.tr=trNorm(t)}trLoad();const st=O.tr,g=trG(),h=trSig(g);if(st.gr[g]&&st.sig[g]&&st.sig[g][0]!='#')st.sig[g]=h;if(!st.gr[g]||st.sig[g]!=h){const n=trSeed(g),has=new Set(n.map(x=>x.id));st.gr[g]=n.concat((st.gr[g]||[]).filter(x=>x.id[0]=='f'&&!has.has(x.id)));st.sig[g]=h}trDrop(st,g);return{get f(){return st.gr[g]},set f(v){st.gr[g]=v},at:st.at}};
+function trClean(st,g){trDrop(st,g);let f=st.gr[g];const T=STD.terms,auto=x=>x.id.endsWith('|'+x.n);
+f.filter(x=>x.p&&auto(x)&&!T.includes(x.n)&&x.id==x.p+'|'+x.n&&/学期|通年|前期|後期/.test(x.n)).forEach(x=>{const to=f.find(y=>y.p==x.p&&y.n==T[0]);if(to){f.forEach(u=>{if(u.p==x.id)u.p=to.id});f=f.filter(y=>y!=x)}});
+f=f.filter(x=>!(!x.p&&x.id.includes('|')&&auto(x)));
+for(let again=true;again;){again=false;const ids=new Set(f.map(x=>x.id)),seen=new Map,gone=new Set;f.forEach(x=>{if(x.p&&!ids.has(x.p)){gone.add(x);return}const k=x.p+'\n'+x.n,o=seen.get(k);if(!o)seen.set(k,x);else{gone.add(x);f.forEach(c=>{if(c.p==x.id)c.p=o.id})}});if(gone.size){f=f.filter(x=>!gone.has(x));again=true}}
+if(f.length!=st.gr[g].length)st.gr[g]=f}
+const TR=()=>{if(!O.tr){let t;try{t=JSON.parse(localStorage.getItem('bt_tree2'))}catch(e){}O.tr=trNorm(t)}trLoad();const st=O.tr,g=trG(),h=trSig(g);if(st.gr[g]&&st.sig[g]&&st.sig[g][0]!='#')st.sig[g]=h;if(!st.gr[g]||(!st.ed[g]&&st.sig[g]!=h)){const n=trSeed(g),has=new Set(n.map(x=>x.id));st.gr[g]=n.concat((st.gr[g]||[]).filter(x=>x.id[0]=='f'&&!has.has(x.id)));st.sig[g]=h}return{get f(){return st.gr[g]},set f(v){st.gr[g]=v},at:st.at}};
 async function trLoad(){if(O.trL||!dbOK())return;O.trL=1;const{data,error}=await sb.from('battle_prefs').select('tree,rules').maybeSingle();if(error)return toast('クラウド保存の準備ができていません。setup_save.sql を実行してください');O.trOK=1;
 if(data?.rules)user.user_metadata={...user.user_metadata,bt_rules:data.rules};
 if(data?.tree){if(data.tree.std){Object.assign(STD,data.tree.std);try{localStorage.setItem('bt_std',JSON.stringify(STD))}catch(e){}}O.tr=trNorm(data.tree);trDraw()}else if(Object.keys(O.tr?.ed||{}).length)cloudSave()}
@@ -1659,7 +1664,7 @@ const trKeep=()=>{const t=O.tr||trNorm();return{sig:t.sig,gr:Object.fromEntries(
 function cloudSave(){clearTimeout(O.ctm);O.ctm=setTimeout(async()=>{if(!O.trOK||!dbOK())return;const r=await prefPut({tree:{...trKeep(),std:STD}});if(r.error)toast('クラウドに保存できませんでした。通信と setup_save.sql を確認してください')},600)}
 function syncSubj(){const e=Object.keys(O.tr?.ed||{}),base=GR.every(g=>e.includes(g))?[]:SUBJ0;SUBJ.splice(0,SUBJ.length,...new Set([...base,...e.flatMap(g=>O.tr.gr[g].filter(x=>!x.p&&x.n!='その他').map(x=>x.n))]))}
 function trDraw(){syncSubj();if(O.v=='std')return render();if($('tr'))$('tr').innerHTML=treeH();drawMine()}
-function trSave(){const t=O.tr,g=trG(),f=t.gr[g],all=id=>f.filter(x=>x.p==id).flatMap(x=>[x.n,...all(x.id)]);t.ed[g]=1;
+function trSave(){const t=O.tr,g=trG();trClean(t,g);const f=t.gr[g],all=id=>f.filter(x=>x.p==id).flatMap(x=>[x.n,...all(x.id)]);t.ed[g]=1;
 f.filter(x=>!x.p&&x.n!='その他').forEach(r=>{const o={},sub=id=>f.filter(x=>x.p==id).flatMap(x=>[x,...sub(x.id)]);STD.terms.forEach(tm=>{o[tm]=[...new Set(sub(r.id).filter(n=>n.n==tm).flatMap(n=>all(n.id)))]});STD.rng[g+'|'+r.n]=o});stdSave();t.sig[g]=trSig(g);try{localStorage.setItem('bt_tree2',JSON.stringify(trKeep()))}catch(e){}cloudSave();trDraw()}
 function trOf(r){const t=TR(),f=t.f;if(f.some(x=>x.id==t.at[r.id]))return t.at[r.id];const root=f.find(x=>!x.p&&x.n==r.subject)||f.find(x=>x.n=='その他')||f[0],k=trKids(root.id).map(i=>f.find(x=>x.id==i)),u=(r.unit||'').split('、');return(k.find(x=>u.includes(x.n))||k.find(x=>x.n==r.term)||root).id}
 const trKids=id=>TR().f.filter(x=>x.p==id).flatMap(x=>[x.id,...trKids(x.id)]);
@@ -1669,9 +1674,9 @@ const unit=x.p&&!STD.terms.includes(x.n)?ids.map(i=>f.find(z=>z.id==i).n).join('
 const go=rows?`data-a="ptopen" data-v="${id}"`:`data-a="topen" data-s="${esc(top.n)}" data-t="${esc(term)}" data-u="${esc(unit)}"`;
 const h=`<div class="tn lv${Math.min(d,2)} ${op}" ${kids?`data-a="ttg" data-k="${esc(k)}"`:ed?'':go} ${ed?`data-drag="f:${id}" data-drop="${id}"`:rows?`data-drop="${id}"`:''} role="button" tabindex="0"><span class="${kids?'tca':'tdot'}">${kids?'▸':''}</span><b>${esc(x.n)}</b>${ed?`<button class="to" data-a="tin" data-v="${id}" aria-label="中にフォルダを追加">＋</button>`:`<button class="to" ${go} aria-label="投稿を開く">${OPI}</button>`}</div><div class="tch ${ed&&O.ta==x.id?'open':op}"><div>${ed&&O.ta==x.id?`<div class="tadd"><input class="stin" id="tain" data-v="${id}" placeholder="例: ${esc(x.n)}1" maxlength="40" autocomplete="off" enterkeyhint="done"><button data-a="tgo">追加</button></div><button data-a="tsp">${esc(x.n)}1・${esc(x.n)}2 に分ける</button>`:''}${trH(x.id,rows,d+1,ed)}${files.map(r=>`<div class="tn lv2" data-a="bopen" data-v="${r.id}" data-drag="p:${r.id}" data-drop="${id}" role="button" tabindex="0"><span class="tdot"></span><span>${esc(r.title)}</span><span class="tgo">›</span></div>`).join('')}</div></div>`;
 return d?`<div class="tb2">${h}</div>`:`<div class="tb sj-${SJK(x.n)}">${h}</div>`}).join('')}
-treeH=()=>trH('',null,0);
+treeH=()=>(TR(),trClean(O.tr,trG()),trH('',null,0));
 {const os=stdH;stdH=()=>{const t=document.createElement('template');t.innerHTML=os();const sec=[...t.content.querySelectorAll('section')].find(e=>e.querySelector('.pfh')?.textContent.startsWith('範囲'));
-if(sec)sec.innerHTML=`<div class="pfh">範囲(単元)・項目の構成</div><div class="trg">${GR.map(g=>`<button class="dch ${trG()==g?'on':''}" data-a="sgr" data-v="${g}">${g}</button>`).join('')}</div><div class="sm">長押ししてドラッグで移動。長押しして離すと追加・名前変更・削除</div>${stdTree()}<button class="big" data-a="tradd" data-v="">＋ 項目を追加</button>`;
+if(sec)sec.innerHTML=`<div class="pfh">範囲(単元)・項目の構成</div><div class="trg">${GR.map(g=>`<button class="dch ${trG()==g?'on':''}" data-a="sgr" data-v="${g}">${g}</button>`).join('')}</div><div class="sm">長押ししてドラッグで移動。長押しして離すと追加・名前変更・削除</div><div class="orow">${O.sel?`<button data-a="selend">キャンセル</button><button data-a="seldel" id="seldel">🗑 0件を削除</button>`:'<button data-a="selstart">☑ まとめて削除</button>'}</div><div class="${O.sel?'selmode':''}">${stdTree()}</div><button class="big" data-a="tradd" data-v="">＋ 項目を追加</button>`;
 return t.innerHTML}}
 setTimeout(()=>{TR();syncSubj()},1500);
 const fileBox=(r,qs)=>{O.fc={title:r.title,subject:r.subject,items:qs};return`<button class="big" data-a="fcopy" data-v="${qs?'':r.id}">📋 ファイルとしてコピー</button>`};
@@ -1735,7 +1740,7 @@ f.filter(y=>y.p==x.id&&isTerm(y)).forEach(tm=>{const us=f.filter(u=>u.p==tm.id);
 function stdFile(x,d){const f=TR().f;STD.terms.forEach(t=>{if(!f.some(y=>y.p==x.id&&y.n==t))f.push({id:x.id+'|'+t,n:t,p:x.id})});
 const kids=f.filter(y=>y.p==x.id),op=O.tx['e|'+x.id]||O.ta==x.id?'open':'',id=esc(x.id),form=(p,ph)=>O.ta==p?`<div class="tadd"><input class="stin" id="tain" data-v="${esc(p)}" placeholder="${ph}" maxlength="40" enterkeyhint="done"><button data-a="tgo">追加</button></div>`:'';
 return`<div class="${d?'tb2':'tb sj-'+SJK(x.n)}"><div class="tn lv${Math.min(d,2)} ${op}" data-a="ttg" data-k="e|${id}" data-drag="f:${id}" data-drop="${id}" role="button" tabindex="0"><span class="tca">▸</span><b>${esc(x.n)}</b><button class="to" data-a="tin" data-v="${id}" aria-label="ファイルを追加">＋</button></div><div class="tch ${op}"><div>${form(x.id,'例: '+esc(x.n)+'1')}${O.ta==x.id?`<button data-a="tsp">${esc(x.n)}1・${esc(x.n)}2 に分ける</button>`:''}${kids.filter(y=>!isTerm(y)).map(y=>stdFile(y,d+1)).join('')}${(kids.some(isSub)?[]:STD.terms).map(t=>{const tn=kids.find(y=>y.n==t);return`<div class="tlab" data-drop="${esc(tn.id)}"><span>${STD.terms.length>1?esc(t):'通年(学期なし)'}</span><button data-a="tin" data-v="${esc(tn.id)}">＋ 単元</button></div>${form(tn.id,'単元名')}${f.filter(u=>u.p==tn.id).map(u=>`<div class="tn lv2" data-drag="f:${esc(u.id)}" data-drop="${esc(u.id)}"><span class="tdot"></span><span>${esc(u.n)}</span></div>`).join('')}`}).join('')}</div></div></div>`}
-const stdTree=()=>(fixFiles()&&setTimeout(trSave),TR().f).filter(x=>!x.p).map(x=>stdFile(x,0)).join('');
+const stdTree=()=>(TR(),trClean(O.tr,trG()),fixFiles()&&setTimeout(trSave),TR().f).filter(x=>!x.p).map(x=>stdFile(x,0)).join('');
 {const del=A.trdel;Object.assign(A,{
  trdel:d=>{const t=TR(),x=t.f.find(y=>y.id==d.dataset.v);if(!x||isUnit(x)||!x.p)return del(d);mclose();if(!confirm(`「${x.n}」を削除しますか?(単元は1つ上へ移ります)`))return;
  t.f.filter(y=>y.p==x.id&&isTerm(y)).forEach(tm=>{const to=t.f.find(y=>y.p==x.p&&y.n==tm.n);t.f.forEach(u=>{if(u.p==tm.id&&to)u.p=to.id})});t.f=t.f.filter(y=>y!=x&&!(y.p==x.id&&isTerm(y)));trSave()},
@@ -1848,10 +1853,22 @@ document.head.insertAdjacentHTML('beforeend','<style>.ptabs button{white-space:n
 ':root[data-d="test"] button{border-radius:999px}:root[data-d="test"] :is(.rm,.tn,.fo,.dur){border-radius:22px}:root[data-d="test"] .sq{width:48px;height:48px;font-size:20px}:root[data-d="test"] .big{min-height:58px;font-size:17px}'+
 ':root[data-d="test"] .big.go{position:sticky;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:30;box-shadow:0 10px 24px #0004}'+
 ':root[data-d="test"] .vg{grid-template-columns:repeat(2,minmax(0,1fr))}:root[data-d="test"] #nfd .nfpill{margin-bottom:10px}</style>');
+/* まとめて削除 */
+function trRemove(ids){const t=TR(),all=new Set,add=id=>{all.add(id);t.f.forEach(x=>{if(x.p==id)add(x.id)})};ids.forEach(add);
+if(!t.f.some(x=>!x.p&&!all.has(x.id)))return toast('すべては削除できません'),false;
+const g=trG();t.f.forEach(x=>{if(!x.p&&all.has(x.id)){STD.rng[g+'|'+x.n]=Object.fromEntries(STD.terms.map(m=>[m,[]]))}});
+for(const k in t.at)if(all.has(t.at[k]))delete t.at[k];t.f=t.f.filter(x=>!all.has(x.id));trSave();return true}
+Object.assign(A,{
+ trdel:d=>{const x=TR().f.find(y=>y.id==d.dataset.v);mclose();if(x&&confirm(`「${x.n}」と中身をすべて削除しますか?`))trRemove([x.id])},
+ selstart:()=>{O.sel=new Set;TR().f.forEach(x=>O.tx['e|'+x.id]=true);render()},
+ selend:()=>{O.sel=null;render()},
+ seldel:()=>{if(!O.sel?.size)return toast('削除する項目をタップしてください');if(!confirm(`選んだ${O.sel.size}件と、その中身をすべて削除しますか?`))return;const ids=[...O.sel];O.sel=null;if(!trRemove(ids))render()}});
+document.addEventListener('click',e=>{const t=e.target.closest('.selmode [data-drag]');if(!t||!O.sel)return;e.stopPropagation();e.preventDefault();const id=t.dataset.drag.slice(2),on=!O.sel.has(id);on?O.sel.add(id):O.sel.delete(id);t.classList.toggle('selon',on);$('seldel').textContent=`🗑 ${O.sel.size}件を削除`},true);
+document.head.insertAdjacentHTML('beforeend','<style>.selmode .to,.selmode .tlab button,.selmode .tadd{display:none}.selmode [data-drag]::after{content:"☐";margin-left:auto;font-size:20px}.selmode [data-drag].selon{background:#ef444433!important}.selmode [data-drag].selon::after{content:"☑"}</style>');
 /* 長押しで移動(指を動かさず離すとフォルダの編集) */
 let MV=null,MVend=0;
 const mvPos=e=>{MV.g.style.left=e.clientX+'px';MV.g.style.top=e.clientY+'px'};
-document.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-drag]');if(!t)return;const d=MV={t,x:e.clientX,y:e.clientY};d.tm=setTimeout(()=>{d.on=1;t.style.opacity=.4;d.g=document.createElement('div');d.g.id='mvGhost';d.g.textContent=t.children[1].textContent;document.body.appendChild(d.g);mvPos(e);if(t.dataset.drag[0]=='f')$('trtop')?.classList.add('on')},350)});
+document.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-drag]');if(!t||t.closest('.selmode'))return;const d=MV={t,x:e.clientX,y:e.clientY};d.tm=setTimeout(()=>{d.on=1;t.style.opacity=.4;d.g=document.createElement('div');d.g.id='mvGhost';d.g.textContent=t.children[1].textContent;document.body.appendChild(d.g);mvPos(e);if(t.dataset.drag[0]=='f')$('trtop')?.classList.add('on')},350)});
 document.addEventListener('pointermove',e=>{if(!MV)return;const far=Math.hypot(e.clientX-MV.x,e.clientY-MV.y)>8;if(!MV.on){if(far){clearTimeout(MV.tm);MV=null}return}if(far)MV.moved=1;mvPos(e);MV.to?.classList.remove('mvOver');MV.to=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-drop]');MV.to?.classList.add('mvOver')});
 function mvEnd(e){const d=MV;if(!d)return;MV=null;clearTimeout(d.tm);if(!d.on)return;MVend=Date.now();d.g.remove();d.t.style.opacity='';d.to?.classList.remove('mvOver');$('trtop')?.classList.remove('on');if(e.type=='pointercancel')return;
 const[k,id]=d.t.dataset.drag.split(':'),x=TR().f.find(y=>y.id==id);
