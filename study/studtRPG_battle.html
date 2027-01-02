@@ -1193,7 +1193,7 @@ function detailH(r,mode){const dgv=dgvH(r),pv=mode=='pv',lk=pv?false:O.lk.has(r.
 btn=mode=='pk'?`<button class="go" data-a="pk" data-v="${r.id}">✔ これで対戦</button>`:pv?'<button class="go" data-a="qpvplay">▶ プレイ</button><button data-a="qpvbat">⚔ 対戦</button>':`<button class="go" data-a="bplay" data-v="${r.id}">▶ プレイ</button><button data-a="bbat" data-v="${r.id}">⚔ 対戦</button>`;
 return `${pv?'<div class="pvbn"><span>👁 プレビュー(投稿後の見え方)</span><button data-a="qpvx">閉じる</button></div>':''}<div id="sdp" class="sj-${SJK(r.subject)}">${pv?'':'<div class="sdtop"><button class="sq" data-a="sdback" aria-label="一覧に戻る">←</button><span>観覧一覧に戻る</span></div>'}<div class="vth sdim">${thumbH(r)}</div><div class="sdhd"><h2 class="sdtt">${esc(r.title)}</h2>${lkH(r,lk,pv?'qpvlk':'blike')}</div><div class="sdnm"><a data-a="auth" data-v="${r.author_id}" data-nm="${esc(r.author_name)}">${esc(r.author_name)}</a>${r.vis=='friends'?' 👥':''} ${window.flwB(r.author_id,r.author_name)}</div><div class="sdbt2">${btn}</div><div class="sdfr"><div class="sdh">説明</div><p class="sdsc ${ds?'':'no'}">${ds?eh(ds):'説明はありません'}</p></div><div class="sdmt">${own?`<span class="sdac"><button class="sdx" data-a="bedit" data-v="${r.id}">✎ 編集</button><button class="sdx" data-a="bdel" data-v="${r.id}">🗑 削除</button></span>`:''}<span class="ss">${esc(r.subject)}</span><span>${String(r.created_at).slice(0,10)}</span></div>${dgv}${pv?'<div class="sm cmpv">💬 コメント欄(投稿後に使えます)</div>':'<div id="cmw"></div>'}</div>`}
 function drawSets(pk){const e=$('sl');if(!e)return;if(VM=='std'&&O.v=='make')return stdDraw(e);const h=O.sets.map(r=>VM=='list'?rowCard(r):setCard(r)).join('')||'<div class="sm vem">見つかりませんでした</div>',sig=VM+'|'+h;e.className=VM=='list'?'vlist':'vg sz-'+(VM=='tree'?'m':VM=='std'||VM=='pl'?SZ:VM);if(e.dataset.sig!==sig){e.dataset.sig=sig;e.innerHTML=h}}
-function openView(){modal(`<div class="fmc"><div class="fmh">表示方法<button class="fx" data-a="fclose" aria-label="閉じる">×</button></div><div class="fmb"><div class="fog" style="grid-template-columns:1fr"><button class="fo ${VM=='pl'?'on':''}" data-a="vmset" data-v="pl"><i>✓</i>プレイリスト</button><div class="stdop"><button class="fo ${VM=='std'?'on':''}" data-a="vmset" data-v="std"><i>✓</i>標準</button>${[['s','小'],['m','中'],['l','大']].map(([v,l])=>`<button class="fo ${SZ==v?'on':''}" data-a="stdsz" data-v="${v}">${l}</button>`).join('')}</div>${[['s','小アイコン(1列に3つ)'],['m','中アイコン(1列に2つ)'],['l','大アイコン(1列に1つ)'],['list','一覧(横長・画像は左)'],['tree','項目ごと(ファイル表示)']].map(([v,l])=>`<button class="fo ${VM==v?'on':''}" data-a="vmset" data-v="${v}"><i>✓</i>${l}</button>`).join('')}</div></div><div style="height:14px"></div></div>`)}
+function openView(){modal(`<div class="fmc"><div class="fmh">表示方法<button class="fx" data-a="fclose" aria-label="閉じる">×</button></div><div class="fmb"><div class="fog" style="grid-template-columns:1fr"><button class="fo plck ${window.plOn()?'on':''}" data-a="pltg"><i>✓</i>再生リストを表示</button><div class="stdop"><button class="fo ${VM=='std'?'on':''}" data-a="vmset" data-v="std"><i>✓</i>標準</button>${[['s','小'],['m','中'],['l','大']].map(([v,l])=>`<button class="fo ${SZ==v?'on':''}" data-a="stdsz" data-v="${v}">${l}</button>`).join('')}</div>${[['s','小アイコン(1列に3つ)'],['m','中アイコン(1列に2つ)'],['l','大アイコン(1列に1つ)'],['list','一覧(横長・画像は左)'],['tree','項目ごと(ファイル表示)']].map(([v,l])=>`<button class="fo ${VM==v?'on':''}" data-a="vmset" data-v="${v}"><i>✓</i>${l}</button>`).join('')}</div></div><div style="height:14px"></div></div>`)}
 let CM={id:null,rows:null,err:'',edit:'',draft:''};
 const fmtD=s=>{const d=new Date(s);if(isNaN(d))return String(s).slice(0,10);const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}/${z(d.getMonth()+1)}/${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
 function cmInit(){const id=O.sd,w=$('cmw');if(!id||!w)return;if(CM.id!=id)CM={id,rows:null,err:'',edit:'',draft:''};
@@ -2053,8 +2053,8 @@ const rank=`<div class="stdall stdsc">${RK.map(([t,f])=>`<div class="rkb"><div c
 const tw=NF.rows?.length?`<div class="stdall"><div class="stdh">📢 情報</div><div class="stdsc stdtw">${NF.rows.slice(0,5).map(r=>`<div class="vc">${nfRow(r)}</div>`).join('')}</div></div>`:'';
 const short=c=>{const pick=[...new Set([pool[2*c%pool.length],pool[(2*c+1)%pool.length]])];need.push(...pick);
  return `<div class="stdall"><div class="stdh">▶ ショート</div><div class="shg">${pick.map(r=>{const it=SI[r.id];return `<div class="shc sj-${SJK(r.subject)}" data-sh="${r.id}" role="button" tabindex="0"><div class="vth">${thumbH(r)}</div><div class="shq">${it?eh(it.q)+(it.t!='w'&&it.c?it.c.map(x=>`<i>${esc(x)}</i>`).join(''):''):''}</div><div class="sht"><b>${esc(r.title)}</b><small>▶${pl(r)}回</small></div></div>`}).join('')}</div></div>`};
-for(let c=0;c*20<rows;c++){const len=Math.min(20,rows-c*20),slots=mixed([...Array(len+1).keys()]),info=rnd()<.3,at={};
- [topB,short(c),c?'':rank,info?tw:''].filter(Boolean).forEach((x,k)=>(at[slots[k%slots.length]]||=[]).push(x));
+const plain=document.body.classList.contains('plp');if(plain)out.push(...cards);else for(let c=0;c*20<rows;c++){const len=Math.min(20,rows-c*20),slots=mixed([...Array(len+1).keys()]),info=rnd()<.3,at={};
+ [topB,O.who?'':short(c),c?'':rank,info?tw:''].filter(Boolean).forEach((x,k)=>(at[slots[k%slots.length]]||=[]).push(x));
  for(let i=0;i<=len;i++){if(i)out.push(...cards.slice((c*20+i-1)*n,(c*20+i)*n));out.push(...(at[i]||[]))}}
 const miss=need.filter(r=>!(r.id in SI));
 if(miss.length&&sb&&!user.local){miss.forEach(r=>SI[r.id]=null);sb.from('qsets').select('id,items').in('id',miss.map(r=>r.id)).then(({data})=>{data?.forEach(x=>SI[x.id]=x.items?.[0]);redraw()})}
@@ -2118,15 +2118,21 @@ const cols='id,author_id,author_name,title,subject,vis,likes,created_at';
 const fetchL=async who=>{if(!ready())return[];let q=sb.from('playlists').select('*').order('created_at',{ascending:false}).limit(50);if(who)q=q.eq('user_id',who);const{data,error}=await q;if(error){err(error);return[]}
  const ids=[...new Set(data.flatMap(l=>l.set_ids))];const rs=ids.length?(await sb.from('qsets').select(cols+(HT?',thumb':'')).in('id',ids)).data||[]:[];
  data.forEach(l=>l.rows=l.set_ids.map(i=>rs.find(r=>String(r.id)==i)).filter(Boolean));lists=[...data,...lists.filter(a=>!data.some(b=>b.id==a.id))];return data};
-const ds=drawSets;drawSets=pk=>{if(VM=='pl'&&O.v=='make'){const e=$('sl');if(e){e.className='plg';delete e.dataset.sig;fetchL(O.who?.id).then(d=>{if($('sl')&&VM=='pl')$('sl').innerHTML=d.map(lcard).join('')||'<div class="sm vem">再生リストがありません</div>'})}}else ds(pk);whd();mark()};
+let SHOW=0;try{SHOW=+localStorage.getItem('bt_plshow')||0}catch(e){}
+window.plOn=()=>SHOW;const plSet=v=>{SHOW=v;try{localStorage.setItem('bt_plshow',v)}catch(e){}};
+const plshow=()=>{const l=$('sl');let h=$('plsec');if(!SHOW||!l||O.v!='make'||PL){h&&h.remove();return}
+ if(!h){h=document.createElement('div');h.id='plsec';l.before(h)}h.className='h-'+SZ;
+ fetchL(O.who?.id).then(d=>{if($('plsec')===h)h.innerHTML=d.length?`<div class="stdh">📚 再生リスト</div><div class="stdsc">${d.map(lcard).join('')}</div>`:''})};
+A.pltg=b=>{plSet(SHOW?0:1);b.classList.toggle('on',!!SHOW);drawSets()};
+const ds=drawSets;drawSets=pk=>{if(VM=='pl'){VM='std';plSet(1)}ds(pk);whd();mark();plshow()};
 const dm=drawMine;drawMine=()=>{dm();const e=$('pl');if(e&&ready())fetchL(user.id).then(d=>{if($('pl')!==e)return;e.querySelectorAll('.plc').forEach(x=>x.remove());e.insertAdjacentHTML('afterbegin',d.map(lcard).join(''))})};
 let cur=null;A.plopen=d=>{const l=lists.find(x=>String(x.id)==d.dataset.v);if(!l)return;cur=l;O.sets=l.rows;O.sd=null;
  $B().innerHTML=`<div class="plh"><button class="sq" data-a="plback" aria-label="戻る">←</button><div class="vth">${l.rows[0]?thumbH(l.rows[0]):''}</div><h2>${esc(l.title)}</h2><small>${esc(l.author_name||'')} ・ ${l.rows.length}問</small><p>${esc(l.description||'')}</p><button class="plgo" data-a="plplay">▶ 最初から再生</button></div>${l.rows.map(rowCard).join('')}`};
 A.plback=()=>{O.v='make';O.mt='view';render()};
 A.plplay=()=>{if(cur?.rows.length)window.playList(cur.rows)};
-const bar=()=>{let b=$('plbar');if(!PL||PL.step>1){b&&b.remove();document.body.classList.remove('plp');return}document.body.classList.add('plp');if(!b){document.body.insertAdjacentHTML('beforeend','<div id="plbar"><button data-x="0">キャンセル</button><button data-x="1"></button></div>');b=$('plbar');b.onclick=e=>{const x=e.target.dataset.x;if(x=='0'){PL=null;mark()}else if(x=='1'){if(!PL.rows.length)return toast('問題を選んでください');order()}}}b.lastChild.textContent=`追加完了(${PL.rows.length})`};
+const bar=()=>{let b=$('plbar');if(!PL||PL.step>1){b&&b.remove();document.body.classList.remove('plp');return}document.body.classList.add('plp');if(!b){document.body.insertAdjacentHTML('beforeend','<div id="plbar"><button data-x="0">キャンセル</button><button data-x="1"></button></div>');b=$('plbar');b.onclick=e=>{const x=e.target.dataset.x;if(x=='0'){PL=null;mark();drawSets()}else if(x=='1'){if(!PL.rows.length)return toast('問題を選んでください');order()}}}b.lastChild.textContent=`追加完了(${PL.rows.length})`};
 const mark=()=>{bar();document.querySelectorAll('#sl [data-a="bopen"]').forEach(e=>e.classList.toggle('plsel',!!PL?.rows.some(r=>String(r.id)==e.dataset.v)))};
-A.plnew=()=>{PL={step:1,rows:[]};if(VM=='pl'||VM=='tree')VM='std';O.v='make';O.mt='view';O.sd=null;O.who=null;render();mark()};
+A.plnew=()=>{PL={step:1,rows:[]};if(VM=='pl'||VM=='tree')VM='std';document.body.classList.add('plp');O.v='make';O.mt='view';O.sd=null;O.who=null;render();mark()};
 $('ob').addEventListener('click',e=>{if(!PL||PL.step>1)return;const c=e.target.closest('[data-a="bopen"],[data-sh]');if(!c)return;e.stopPropagation();const id=c.dataset.v||c.dataset.sh,i=PL.rows.findIndex(r=>String(r.id)==id);if(i<0){const r=O.sets.find(r=>String(r.id)==id);r&&PL.rows.push(r)}else PL.rows.splice(i,1);mark()},true);
 new MutationObserver(()=>{if(PL?.step==1){const n=$('sl');if(n&&!n.querySelector('.plsel')&&PL.rows.length)mark()}}).observe($('ob'),{childList:true,subtree:true});
 const order=()=>{PL.step=2;bar();$B().innerHTML=`<div class="sm">長押しで順番を変更</div><div id="plo">${PL.rows.map(r=>`<div class="pli" data-id="${r.id}">${rowCard(r).replace(/data-a="bopen"/,'')}</div>`).join('')}</div><button class="plgo" id="plok">完了</button>`;
@@ -2138,7 +2144,7 @@ const order=()=>{PL.step=2;bar();$B().innerHTML=`<div class="sm">長押しで順
   $B().innerHTML='<div class="plf"><input id="plt" placeholder="タイトル" maxlength="60"><textarea id="pld" placeholder="説明" rows="4"></textarea><button class="plgo" id="pls">作成する</button></div>';
   $('pls').onclick=async()=>{const title=$('plt').value.trim();if(!title)return toast('タイトルを入力してください');if(!ready())return toast('ログインが必要です');$('pls').disabled=true;
    const{error}=await sb.from('playlists').insert({user_id:user.id,author_name:S.name||'名無し',title,description:$('pld').value.trim(),set_ids:ids});
-   if(error){$('pls').disabled=false;return err(error)}PL=null;VM='pl';O.v='make';O.mt='view';render();toast('再生リストを作成しました')}}};
+   if(error){$('pls').disabled=false;return err(error)}PL=null;plSet(1);O.v='make';O.mt='view';render();toast('再生リストを作成しました')}}};
 $('tabs').addEventListener('click',()=>{PL=null;O.who=null;bar()},true);}
 })();
 boot();
@@ -2184,6 +2190,9 @@ body.sh #ob{padding-bottom:200px;overscroll-behavior:contain}#sact{background:no
 #plbar{position:fixed;z-index:30;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:8px}#plbar button{flex:1;padding:14px;border-radius:99px;border:0;background:#333;color:#fff;font-weight:800}#plbar button:last-child{background:#e11d48}
 body.plp #snav{display:none!important}body.plp #sl [data-a="bopen"]{position:relative}body.plp #sl [data-a="bopen"]::after{content:'⬜';position:absolute;top:6px;right:6px;font-size:24px}body.plp #sl [data-a="bopen"].plsel::after{content:'✅'}
 .pli{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;margin-bottom:8px}.pli.drag{transform:scale(1.04);box-shadow:0 10px 24px #0005;opacity:.85}.plf{display:flex;flex-direction:column;gap:10px}.plf :is(input,textarea){padding:12px;border-radius:12px;border:1px solid #8886;font-size:16px}
+.plck i{border-radius:4px!important}
+#plsec{--h:200px;margin-bottom:10px}#plsec.h-s{--h:156px}#plsec.h-l{--h:290px}#plsec.h-m .stdsc>*{flex-basis:46%}#plsec.h-s .stdsc>*{flex-basis:31%}
+#plsec .plc{height:var(--h);overflow:hidden}#plsec .plt{flex:1;min-height:0}#plsec .plt .vth{height:100%;aspect-ratio:auto}#plsec .plc>:is(b,small){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body:has(#fm.on) :is(#snav,#sact,#sinfo){display:none!important}
 body.sh [data-a="sur"]{display:none}
 </style>
