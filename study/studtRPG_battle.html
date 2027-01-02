@@ -697,7 +697,19 @@ html:is([data-d=mono],[data-d=milk],[data-d=mint]){--ai-bg:var(--md);--ai-fg:var
 <script>
 const SB_URL='https://wxvodrdrkapoulivmzyr.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind4dm9kcmRya2Fwb3VsaXZtenlyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMxOTEwODUsImV4cCI6MjEwODc2NzA4NX0.D54gcTMqfdHNYjs29U41zgEQpRC8v4QkBC7m4XkUSXE';
 const sbStore=(()=>{try{const k='__sbt';localStorage.setItem(k,'1');localStorage.removeItem(k);return localStorage}catch(e){const m={};return{getItem:k=>(k in m?m[k]:null),setItem:(k,v)=>{m[k]=v},removeItem:k=>{delete m[k]}}}})();
-let sb=(SB_URL&&window.supabase)?supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:sbStore}}):null;
+const SWR={m:new Map,g:0,t:{}};
+async function swrClear(pre){SWR.g++;const hit=k=>k.includes('/rest/v1/'+pre);[...SWR.m.keys()].forEach(k=>hit(k)&&SWR.m.delete(k));try{const c=await caches.open('swr1');await Promise.all((await c.keys()).filter(r=>hit(r.url)).map(r=>c.delete(r)))}catch(e){}}
+async function swrFetch(url,opt={}){const u=String(url),m=(opt.method||'GET').toUpperCase(),i=u.indexOf('/rest/v1/');if(i<0)return fetch(url,opt);
+ const path=u.slice(i+9),get=m=='GET'||m=='HEAD';
+ if(!(path.startsWith('rpc/trend_stats')||get&&/^(qsets|profiles|info_|qcomments|playlists|follows|qlikes)/.test(path))){const r=await fetch(url,opt),t=path.split('?')[0];if(!get&&t!='qplays')await swrClear(t.startsWith('rpc/')?'':t.startsWith('info')?'info':t);return r}
+ const h=new Headers(opt.headers);let uid='';try{uid=JSON.parse(atob(h.get('authorization').split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub||''}catch(e){}
+ const k=u+(u.includes('?')?'&':'?')+'_k='+encodeURIComponent([m,uid,h.get('accept'),h.get('range'),h.get('prefer'),opt.body||''].join('|')),g=SWR.g;
+ let c=SWR.m.get(k);if(!c)try{const x=await(await caches.open('swr1')).match(k);if(x)c=[await x.text(),x.status,[...x.headers]]}catch(e){}
+ const net=fetch(url,opt).then(async r=>{if(r.ok&&g==SWR.g){const v=[await r.clone().text(),r.status,[...r.headers]];SWR.m.set(k,v);
+   try{caches.open('swr1').then(x=>x.put(k,new Response(v[0]||null,{status:v[1],headers:v[2]}))).catch(()=>{})}catch(e){}
+   if(c&&c[0]!==v[0]&&Date.now()-(SWR.t[k]||0)>15000){SWR.t[k]=Date.now();setTimeout(()=>window.swrRefresh?.(path),80)}}return r});
+ if(c){net.catch(()=>{});return new Response(c[0]||null,{status:c[1],headers:c[2]})}return net}
+let sb=(SB_URL&&window.supabase)?supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:sbStore},global:{fetch:swrFetch}}):null;
 const $=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms)),on=id=>$(id).classList.contains('on');
 const SBM=sb;
 const NOONL='ゲスト(通信なし)ではオンライン対戦・投稿はできません。ログインするか、Supabaseの匿名ログインを有効にしてください';
@@ -1213,7 +1225,7 @@ const stAdd=o=>{const s=stGet();for(const k in o)s[k]=(s[k]|0)+o[k];try{localSto
 O.mine=[];
 const prof=()=>detRow()?detailH(detRow(),''):O.pn?pnH():profH();
 function profH(){const st=stGet(),acc=st.q?Math.round(st.ok/st.q*100):0,dec=st.w+st.l+st.d,wr=dec?Math.round(st.w/dec*200):0,box=(n,l)=>`<div class="pfb"><b>${n}</b><span>${l}</span></div>`;
-return `<div id="pf"><section class="pfs pfnt"><div class="pfnh"><span class="pfbell">🔔</span><b>通知</b><span class="pnbd" id="pnbd" hidden></span></div><div id="pnt"><div class="sm pfem">読み込み中…</div></div><button class="pfmore" data-a="pnall">もっと見る</button></section><section class="pfs pfid"><div class="pfav">${esc((S.name||'?').slice(0,1))}</div><div class="pfin"><b class="pfnm">${esc(S.name||'名前未設定')}</b>${user.local?'<span class="sm">ゲスト(通信なし)</span>':''}</div></section><section class="pfs"><div class="pfg" id="pfc">${window.pfcH()}</div><div class="pfh">📊 リザルト</div><div class="pfg">${box(st.q,'解いた問題')}${box(st.ok,'正解')}${box(st.ng,'間違えた問題')}${box(acc+'%','正解率')}${box(st.bt,'対戦')}${box(st.w,'勝ち')}${box(st.l,'負け')}${box(wr+'%','勝率')}</div></section><section class="pfs"><div class="pfh">🏫 項目設定</div><div class="sm">学期の構成や各学年の単元範囲の編集、配布の一覧からの適用ができます</div><button data-a="stopen">項目設定を開く</button></section><section class="pfs"><div class="pfh">📤 配布</div><div class="sm">学校の範囲(学期・単元)の配布を、ここからも確認・適用できます</div><div id="pfsd">${pfsdH()}</div></section><section class="pfs"><div class="pfh">📝 投稿した問題</div><div class="sr"><div class="si"><input id="pq" placeholder="検索" value="${esc(O.pq||'')}" enterkeyhint="search"><button class="sgo" data-a="pqs" aria-label="検索">${SRCH}</button></div><button class="sq vmb" data-a="bvm" aria-label="表示方法">${VMA}</button></div><div id="pl" class="vg"></div></section></div>`}
+return `<div id="pf"><section class="pfs pfnt"><div class="pfnh"><span class="pfbell">🔔</span><b>通知</b><span class="pnbd" id="pnbd" hidden></span></div><div id="pnt"><div class="sm pfem">読み込み中…</div></div><button class="pfmore" data-a="pnall">もっと見る</button></section><section class="pfs pfid"><div class="pfav">${esc((S.name||'?').slice(0,1))}</div><div class="pfin"><b class="pfnm">${esc(S.name||'名前未設定')}</b>${user.local?'<span class="sm">ゲスト(通信なし)</span>':''}</div></section><section class="pfs"><div class="pfg" id="pfc">${window.pfcH()}</div><div class="pfh">📊 リザルト</div><div class="pfg">${box(st.q,'解いた問題')}${box(st.ok,'正解')}${box(st.ng,'間違えた問題')}${box(acc+'%','正解率')}${box(st.bt,'対戦')}${box(st.w,'勝ち')}${box(st.l,'負け')}${box(wr+'%','勝率')}</div></section><section class="pfs"><div class="pfh">🏫 項目設定</div><div class="sm">学期の構成や各学年の単元範囲の編集、配布の一覧からの適用ができます</div><button data-a="stopen">項目設定を開く</button><button data-a="spchk">🎮 1人プレイの確認：${window.spAuto()?'オフ':'オン'}</button></section><section class="pfs"><div class="pfh">📤 配布</div><div class="sm">学校の範囲(学期・単元)の配布を、ここからも確認・適用できます</div><div id="pfsd">${pfsdH()}</div></section><section class="pfs"><div class="pfh">📝 投稿した問題</div><div class="sr"><div class="si"><input id="pq" placeholder="検索" value="${esc(O.pq||'')}" enterkeyhint="search"><button class="sgo" data-a="pqs" aria-label="検索">${SRCH}</button></div><button class="sq vmb" data-a="bvm" aria-label="表示方法">${VMA}</button></div><div id="pl" class="vg"></div></section></div>`}
 const pnH=()=>`<div id="ed"><div class="eh"><button class="sq" data-a="pnback" aria-label="戻る">←</button><b>🔔 通知の履歴</b></div><div id="pna"><div class="sm pfem">読み込み中…</div></div></div>`;
 function drawMine(){const e=$('pl');if(!e)return;const toks=(O.pq||'').split(/[\s　]+/).filter(Boolean).map(t=>t.toLowerCase()),rows=O.mine.filter(r=>toks.every(t=>[r.title,r.subject,r.description||''].join('\n').toLowerCase().includes(t)));e.className=VM=='list'?'vlist':'vg sz-'+(VM=='tree'?'m':VM=='std'||VM=='pl'?SZ:VM);e.innerHTML=rows.map(r=>VM=='list'?rowCard(r):setCard(r)).join('')||'<div class="sm vem">投稿がありません</div>'}
 async function loadMine(){if(user.local||!sb){O.mine=[];O.mineLoaded=1;return}const cols='id,author_id,author_name,title,subject,vis,likes,created_at'+(HD?',description':'')+(HT?',thumb':'')+(HG?',grade,term,unit':'');
@@ -1820,7 +1832,7 @@ if(t=='b')P=grp('方式',sg('hb',[['','問題どおり'],['1','⚡ 早押し'],[
 else if(t=='q')P=grp('出題順',sg('ord',[['0','順番'],['1','🔀 ランダム']]),1);
 else if(t=='s')P=grp('体力の有無',sg('mode',[['d','❤ ダメージ'],['p','⭐ ポイント'],['n','なし']]),1)+(p.mode=='d'?grp('自分',nc('❤','hp',100)+nc('⚔','dmg',50))+grp('まとめて',pre('❤','hp',[500,1000,2000,3000,5000,10000])+pre('⚔','dmg',[100,200,400,600,800,1000]))+grp('追加ダメージ',nc('誤答','wd',50),1):p.mode=='p'?grp('ポイント',nc('⭐ 正解','pt',1)+nc('➖ 減点','mv',1),1):'');
 else P=grp('問題数',nc('問','n',1)+pre('≡','n',[5,10,15,20,30]))+grp('制限',`<label class="ck"><input type="checkbox" data-sptm ${p.time!=='0'?'checked':''}>⏱</label>`+nc('秒','time',5)+pre('≡','time',[10,15,20,30,60]));
-$B().innerHTML=`<div class="ct"><b>🎮 1人プレイ</b></div><div class="rb"><div class="rbt" role="tablist">${[['b','基本'],['q','問題'],['s','体力'],['t','時間']].map(([k,l])=>`<button role="tab" class="${t==k?'on':''}" data-a="sptab" data-v="${k}">${l}</button>`).join('')}</div><div class="rbp"><div class="rbi">${P}</div></div></div><div class="rsum">${p.mode=='d'?`<span>❤ ${p.hp}</span><span>⚔ ${p.dmg||'自動'}</span>`:p.mode=='p'?'<span>⭐ ポイント制</span>':'<span>❤ 体力なし</span>'}<span>${p.n}問</span><span>⏱ ${p.time===''?'自動':p.time>0?p.time+'秒':'—'}</span></div><button class="big go" data-a="spgo">🎮 開始</button><button data-a="spx">← 戻る</button>`}
+$B().innerHTML=`<div class="ct"><b>🎮 1人プレイ</b></div><div class="rb"><div class="rbt" role="tablist">${[['b','基本'],['q','問題'],['s','体力'],['t','時間']].map(([k,l])=>`<button role="tab" class="${t==k?'on':''}" data-a="sptab" data-v="${k}">${l}</button>`).join('')}</div><div class="rbp"><div class="rbi">${P}</div></div></div><div class="rsum">${p.mode=='d'?`<span>❤ ${p.hp}</span><span>⚔ ${p.dmg||'自動'}</span>`:p.mode=='p'?'<span>⭐ ポイント制</span>':'<span>❤ 体力なし</span>'}<span>${p.n||'全'}問</span><span>⏱ ${p.time===''?'自動':p.time>0?p.time+'秒':'—'}</span></div><button class="big go" data-a="spgo">${p.okl||'🎮 開始'}</button><button data-a="spx">← 戻る</button>`}
 document.addEventListener('change',e=>{const t=e.target,d=t.dataset||{};if(!O.sp)return;if(d.spre){if(t.value)O.sp[d.spre]=t.value;spDraw()}else if(d.sptm!=null){O.sp.time=t.checked?'':'0';spDraw()}});
 document.addEventListener('input',e=>{const k=e.target.dataset?.sp;if(k&&O.sp)O.sp[k]=e.target.value});
 Object.assign(A,{
@@ -2047,7 +2059,7 @@ if(!e.dataset.sig||R.ids!==ids){R.ids=ids;R.seed=Math.random()*1e9|0;
  if(sb&&!user.local&&ids){sb.rpc('trend_stats',{ids:O.sets.map(r=>String(r.id))}).then(({data})=>{if(data){R.ok=1;data.forEach(x=>ST[x.set_id]=x);redraw()}});
  if(!NF.rows)sb.from('info_posts').select('*,info_likes(user_id),info_replies(*)').order('created_at',{ascending:false}).limit(30).then(({data})=>{if(data){NF.rows=data;redraw()}})}}
 const rnd=rng(R.seed),mixed=x=>{for(let i=x.length-1;i>0;i--){const j=rnd()*(i+1)|0;[x[i],x[j]]=[x[j],x[i]]}return x};
-const n={s:3,m:2,l:1}[SZ],cards=O.sets.map(card),rows=Math.ceil(cards.length/n),pool=mixed([...O.sets]),need=[],out=[];
+const n={s:3,m:2,l:1}[SZ],cards=window.plMix(O.sets.map(card)),rows=Math.ceil(cards.length/n),pool=mixed([...O.sets]),need=[],out=[];
 const topB=`<div class="stdall"><div class="stdh">🔥 急上昇の問題 TOP10</div><div class="vg sz-${SZ} stdsc top">${top(RK[0][1],10).map(card).join('')}</div></div>`;
 const rank=`<div class="stdall stdsc">${RK.map(([t,f])=>`<div class="rkb"><div class="stdh">${t}</div>${top(f,3).map(row).join('')}</div>`).join('')}</div>`;
 const tw=NF.rows?.length?`<div class="stdall"><div class="stdh">📢 情報</div><div class="stdsc stdtw">${NF.rows.slice(0,5).map(r=>`<div class="vc">${nfRow(r)}</div>`).join('')}</div></div>`:'';
@@ -2074,11 +2086,13 @@ const play=async i=>{if(SH.busy)return;SH.busy=1;try{await stop();const L=SH.lis
  act.innerHTML=`${lkH(r,O.lk.has(r.id))}<button data-n="m" aria-label="コメント">${ic('<path d="M4 4h16v13H11l-5 4v-4H4z"/><path d="M8 9h8M8 13h5"/>')}<span id="scm">0</span></button><button data-n="d" aria-label="説明">${ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/>')}<span>説明</span></button>`;
  sb.from('qcomments').select('id',{count:'exact',head:true}).eq('set_id',r.id).then(({count})=>{const c=$('scm');if(c&&SH.list[SH.i]===r)c.textContent=count||0});
  inf.innerHTML=`<div>${nfAv(r.author_name)}<b data-a="auth" data-v="${r.author_id}" data-nm="${esc(r.author_name)}">@${esc(r.author_name||'名無し')}</b>${flwB(r.author_id,r.author_name)}</div><p>${esc(r.title)} ・ ▶${pl(r)}回</p>`;
+ warm(L[(SH.i+1)%L.length]);warm(L[(SH.i-1+L.length)%L.length]);
  O.sback=()=>exit();O.again=()=>play(SH.i);
+ if(SH.pl){solo(data.items,data.title,()=>exit());sync();return}
  SH.p=battle({s:{time:0,hpm:'off'},qs,fast:false,wd:0,fd:0,solo:1,alone:1,nohp:true,title:data.title,mx:{m:2000,o:2000},dm:{m:400,o:400},nm:{m:S.name||'あなた',o:''},round:(n,it,box,tm)=>ask(box,it,tm).then(x=>x===null?null:{m:x,o:true})});sync()}finally{SH.busy=0}};
 const exit=async(detail)=>{SH.on=0;await stop();O.v='make';O.mt='view';O.sd=detail||null;render();sync()};
 nav.onclick=async e=>{const n=e.target.closest('button')?.dataset.n;if(!n)return;
- if(n=='s'){if(SH.on||!O.sets.length)return;SH.list=[...O.sets];SH.on=1;O.sd=null;play(0);return}
+ if(n=='s'){if(SH.on||!O.sets.length)return;SH.pl=0;SH.list=[...O.sets];SH.on=1;O.sd=null;play(0);return}
  if(SH.on)await exit();O.sd=null;
  if(n=='c')A.newq();else if(n=='p'){O.v='prof';render()}else{O.v='make';O.mt='view';render();$B().scrollTop=0}sync()};
 act.onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=SH.list[SH.i];
@@ -2089,8 +2103,12 @@ B.addEventListener('touchstart',e=>{y=SH.on&&!SH.busy?e.touches[0].clientY:null;
 B.addEventListener('touchmove',e=>{if(y==null)return;const d=e.touches[0].clientY-y;dy=(d>0&&up)||(d<0&&dn)?d:0;if(dy)e.preventDefault();mv(dy)},{passive:false});
 B.addEventListener('touchend',()=>{if(y==null)return;y=null;if(Math.abs(dy)<80)return mv(0,1);const k=Math.sign(dy);mv(k*innerHeight,1);
  setTimeout(async()=>{try{await play(SH.i+k)}finally{mv(-k*innerHeight);B.offsetHeight;mv(0,1)}},220)});
-B.addEventListener('click',e=>{const c=e.target.closest('[data-sh]');if(!c||SH.on)return;SH.list=[...O.sets];SH.on=1;O.sd=null;B.scrollTop=0;play(SH.list.findIndex(r=>String(r.id)==c.dataset.sh))});
-window.playList=l=>{SH.list=[...l];SH.on=1;O.sd=null;play(0)};
+B.addEventListener('click',e=>{const c=e.target.closest('[data-sh]');if(!c||SH.on)return;SH.pl=0;SH.list=[...O.sets];SH.on=1;O.sd=null;B.scrollTop=0;play(SH.list.findIndex(r=>String(r.id)==c.dataset.sh))});
+const bt0=battle;battle=T=>{const q=bt0(T);if(SH.on)SH.p=q;return q};
+const warm=r=>r&&sb.from('qsets').select('items,title').eq('id',r.id).single().then(()=>{},()=>{});
+const bo=A.bopen;A.bopen=d=>{bo(d);warm({id:d.dataset.v})};
+window.swrRefresh=path=>{if(/^(qsets|qlikes|playlists)/.test(path)&&!SH.on&&O.v=='make'&&O.mt=='view'&&!O.sd&&$('sl'))loadSets()};
+window.playList=l=>{SH.pl=1;SH.list=[...l];SH.on=1;O.sd=null;play(0)};
 inf.onclick=async e=>{const t=e.target.closest('[data-a]');if(!t)return;if(t.dataset.a=='flw')A.flw(t);else{await exit();A.auth(t)}};
 B.addEventListener('touchcancel',()=>{y=null;mv(0,1)});
 $('tabs').addEventListener('click',()=>{if(SH.on){SH.on=0;stop().then(()=>{render();sync()})}},true);}
@@ -2120,9 +2138,10 @@ const fetchL=async who=>{if(!ready())return[];let q=sb.from('playlists').select(
  data.forEach(l=>l.rows=l.set_ids.map(i=>rs.find(r=>String(r.id)==i)).filter(Boolean));lists=[...data,...lists.filter(a=>!data.some(b=>b.id==a.id))];return data};
 let SHOW=0;try{SHOW=+localStorage.getItem('bt_plshow')||0}catch(e){}
 window.plOn=()=>SHOW;const plSet=v=>{SHOW=v;try{localStorage.setItem('bt_plshow',v)}catch(e){}};
-const plshow=()=>{const l=$('sl');let h=$('plsec');if(!SHOW||!l||O.v!='make'||PL){h&&h.remove();return}
- if(!h){h=document.createElement('div');h.id='plsec';l.before(h)}h.className='h-'+SZ;
- fetchL(O.who?.id).then(d=>{if($('plsec')===h)h.innerHTML=d.length?`<div class="stdh">📚 再生リスト</div><div class="stdsc">${d.map(lcard).join('')}</div>`:''})};
+let PLS=[];const on=()=>SHOW&&!PL&&O.v=='make';
+window.plMix=c=>{if(!on()||!PLS.length)return c;const out=[...c],at=PLS.map(l=>{const i=O.sets.findIndex(r=>r.created_at<l.created_at);return[i<0?c.length:i,lcard(l)]}).sort((a,b)=>b[0]-a[0]);at.forEach(([i,h])=>out.splice(i,0,h));return out};
+const inject=()=>{const l=$('sl');if(!l||VM=='std')return;l.querySelectorAll('.plc').forEach(x=>x.remove());if(!on())return;const kids=[...l.children];PLS.forEach(p=>{const i=O.sets.findIndex(r=>r.created_at<p.created_at),t=document.createElement('template');t.innerHTML=lcard(p);l.insertBefore(t.content.firstChild,i<0?null:kids[i]||null)})};
+const plshow=()=>{if(!on())return;inject();fetchL(O.who?.id).then(d=>{PLS=d;const l=$('sl');if(!l||!on())return;VM=='std'?stdDraw(l):inject()})};
 A.pltg=b=>{plSet(SHOW?0:1);b.classList.toggle('on',!!SHOW);drawSets()};
 const ds=drawSets;drawSets=pk=>{if(VM=='pl'){VM='std';plSet(1)}ds(pk);whd();mark();plshow()};
 const dm=drawMine;drawMine=()=>{dm();const e=$('pl');if(e&&ready())fetchL(user.id).then(d=>{if($('pl')!==e)return;e.querySelectorAll('.plc').forEach(x=>x.remove());e.insertAdjacentHTML('afterbegin',d.map(lcard).join(''))})};
@@ -2146,6 +2165,11 @@ const order=()=>{PL.step=2;bar();$B().innerHTML=`<div class="sm">長押しで順
    const{error}=await sb.from('playlists').insert({user_id:user.id,author_name:S.name||'名無し',title,description:$('pld').value.trim(),set_ids:ids});
    if(error){$('pls').disabled=false;return err(error)}PL=null;plSet(1);O.v='make';O.mt='view';render();toast('再生リストを作成しました')}}};
 $('tabs').addEventListener('click',()=>{PL=null;O.who=null;bar()},true);}
+{const K='bt_spauto';window.spAuto=()=>{try{return JSON.parse(localStorage.getItem(K))}catch(e){return null}};
+const s0=solo;solo=(items,title,back,fh)=>{const a=spAuto();if(fh!==undefined||!a)return s0(items,title,back,fh);O.sp={items,title,back,...a};O.dctx={title,tab:0,back};A.spgo()};
+const go=A.spgo;A.spgo=()=>{const p=O.sp;if(!p.save)return go();const v={};'mode hp dmg wd pt mv time n ord hb fx'.split(' ').forEach(k=>v[k]=p[k]);localStorage.setItem(K,JSON.stringify(v));p.back();toast('確認をオフにしました')};
+A.spchk=b=>{if(spAuto()){localStorage.removeItem(K);b.textContent='🎮 1人プレイの確認：オン';return}
+ const back=()=>{O.sp=null;O.v='prof';render()};O.sp={items:[],title:'1人プレイの設定',back,save:1,okl:'この設定で確認をオフにする',mode:'n',hp:2000,dmg:'',wd:'',pt:'',mv:'',time:'',n:'',ord:'0',hb:'',fx:'0'};O.dctx={title:O.sp.title,tab:0,back};O.v='drill';O.dTab=0;render();spDraw()}}
 })();
 boot();
 
@@ -2184,7 +2208,7 @@ body.sh #ob{padding-bottom:200px;overscroll-behavior:contain}#sact{background:no
 #pf.t-me .pfid{background:linear-gradient(135deg,#6366f1,#ec4899,#f59e0b)!important;color:#fff;align-items:center}#pf.t-me .pfid .pfav{box-shadow:0 0 0 4px #fff,0 0 24px #fff}
 #pf.t-me .pfh{padding:10px 0 6px;border-bottom:2px dashed #8886}#pf.t-me .pfg .pfb{border:1px solid #f59e0b88;border-radius:14px;background:#f59e0b14;box-shadow:inset 0 -3px #f59e0b66}
 #whd>:nth-child(2){width:64px!important;height:64px!important;flex:none;font-size:26px;display:flex;align-items:center;justify-content:center;border-radius:50%}
-.plg{display:grid;gap:16px;padding-bottom:90px}.plc{grid-column:1/-1;cursor:pointer;display:flex;flex-direction:column;gap:4px}.plt{position:relative;margin-top:10px}.plt::before{content:'';position:absolute;left:14px;right:14px;top:-8px;height:8px;border-radius:10px 10px 0 0;background:#8887}
+.plg{display:grid;gap:16px;padding-bottom:90px}.plc{min-width:0;cursor:pointer;display:flex;flex-direction:column;gap:4px}.plt{position:relative;margin-top:10px}.plt::before{content:'';position:absolute;left:14px;right:14px;top:-8px;height:8px;border-radius:10px 10px 0 0;background:#8887}
 .plt .vth,.plh .vth{aspect-ratio:16/9;border-radius:14px;overflow:hidden}.plt .vth>*,.plh .vth>*{width:100%;height:100%;object-fit:cover}.plt>span{position:absolute;right:8px;bottom:8px;background:#000b;color:#fff;border-radius:8px;padding:2px 8px;font-size:12px}
 .plh{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}.plgo{padding:12px;border-radius:99px;border:0;background:var(--gold2);font-weight:800;width:100%;margin-top:8px}
 #plbar{position:fixed;z-index:30;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:8px}#plbar button{flex:1;padding:14px;border-radius:99px;border:0;background:#333;color:#fff;font-weight:800}#plbar button:last-child{background:#e11d48}
@@ -2193,6 +2217,8 @@ body.plp #snav{display:none!important}body.plp #sl [data-a="bopen"]{position:rel
 .plck i{border-radius:4px!important}
 #plsec{--h:200px;margin-bottom:10px}#plsec.h-s{--h:156px}#plsec.h-l{--h:290px}#plsec.h-m .stdsc>*{flex-basis:46%}#plsec.h-s .stdsc>*{flex-basis:31%}
 #plsec .plc{height:var(--h);overflow:hidden}#plsec .plt{flex:1;min-height:0}#plsec .plt .vth{height:100%;aspect-ratio:auto}#plsec .plc>:is(b,small){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sl .plc .plt::before{left:8px;right:8px}#sl.std .plc{height:var(--h);overflow:hidden}#sl.std .plc .plt{flex:1;min-height:0}#sl.std .plc .plt .vth{height:100%;aspect-ratio:auto}#sl .plc>:is(b,small){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sl.vlist .plc{flex-direction:row;align-items:center;gap:10px}#sl.vlist .plt{width:110px;flex:none}
+body.sh:has(#ob [data-a="spgo"]) :is(#sact,#sinfo){display:none!important}
 body:has(#fm.on) :is(#snav,#sact,#sinfo){display:none!important}
 body.sh [data-a="sur"]{display:none}
 </style>
