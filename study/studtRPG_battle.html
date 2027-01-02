@@ -2037,7 +2037,7 @@ for(const k of['bplay','bbat','pk']){const o=A[k];if(o)A[k]=d=>{plays(d.dataset.
 const st=r=>ST[r.id]||{};
 const RK=[['急上昇ランキング',r=>(st(r).l7|0)*2+(st(r).c7|0)*3+(st(r).l7==null?(r.likes|0)/(1+(Date.now()-Date.parse(r.created_at))/864e5):0)],['いいね数',r=>r.likes|0],['プレイ数',r=>st(r).pl|0],['コメント数',r=>st(r).cm|0]];
 const top=(f,n)=>[...O.sets].sort((a,b)=>f(b)-f(a)).slice(0,n);
-const row=(r,i)=>`<div class="rkr" data-a="bopen" data-v="${r.id}"><b>${i+1}</b><div class="vth">${thumbH(r)}</div><b>${esc(r.title)}</b></div>`;
+const row=(r,i)=>`<div class="rkr sj-${SJK(r.subject)}" data-a="bopen" data-v="${r.id}"><b>${i+1}</b><div class="vth">${thumbH(r)}</div><b>${esc(r.title)}</b></div>`;
 window.stdDraw=e=>{const ids=O.sets.map(r=>r.id).join();
 if(!e.dataset.sig||R.ids!==ids){R.ids=ids;R.a=Math.random();R.b=Math.random();R.tw=Math.random()<.3;
  if(sb&&!user.local&&ids){sb.rpc('trend_stats',{ids:O.sets.map(r=>String(r.id))}).then(({data})=>{if(data){data.forEach(x=>ST[x.set_id]=x);if($('sl')&&VM=='std')stdDraw($('sl'))}});
@@ -2045,22 +2045,24 @@ if(!e.dataset.sig||R.ids!==ids){R.ids=ids;R.a=Math.random();R.b=Math.random();R.
 const n={s:3,m:2,l:1}[SZ],cards=O.sets.map(setCard),rows=Math.ceil(cards.length/n),a=rows?1+Math.floor(R.a*rows):0;
 let b=rows>1?1+Math.floor(R.b*(rows-1)):1;if(b>=a&&rows>1)b++;
 const rank=`<div class="stdall stdsc">${RK.map(([t,f])=>`<div class="rkb"><div class="stdh">${t}</div>${top(f,3).map(row).join('')}</div>`).join('')}</div>`;
-const tw=R.tw&&NF.rows?.length?`<div class="stdall stdsc">${NF.rows.slice(0,5).map(r=>`<div>${nfRow(r)}</div>`).join('')}</div>`:'';
+const tw=R.tw&&NF.rows?.length?`<div class="stdall"><div class="stdh">📢 情報</div><div class="stdsc stdtw">${NF.rows.slice(0,5).map(r=>`<div class="vc">${nfRow(r)}</div>`).join('')}</div></div>`:'';
 const out=[];for(let i=1;i<=rows;i++){out.push(...cards.slice((i-1)*n,i*n));if(i==a)out.push(rank);if(i==b&&tw)out.push(tw)}
-const h=rows?`<div class="stdh">🔥 急上昇の問題 TOP10</div><div class="stdsc">${top(RK[0][1],10).map(setCard).join('')}</div><div class="stdh">問題</div><div class="vg sz-${SZ}" style="display:grid;gap:8px;grid-template-columns:repeat(${n},minmax(0,1fr))">${out.join('')}</div>`:'<div class="sm vem">見つかりませんでした</div>';
+const h=rows?`<div class="stdh">🔥 急上昇の問題 TOP10</div><div class="vg sz-${SZ} stdsc top">${top(RK[0][1],10).map(setCard).join('')}</div><div class="stdh">問題</div><div class="vg sz-${SZ}" style="display:grid;gap:8px;grid-template-columns:repeat(${n},minmax(0,1fr))">${out.join('')}</div>`:'<div class="sm vem">見つかりませんでした</div>';
 e.className='std';if(e.dataset.sig!==h){e.dataset.sig=h;e.innerHTML=h}};
 A.stdsz=d=>{SZ=d.dataset.v;try{localStorage.setItem('bt_vsize',SZ)}catch(e){}A.vmset({dataset:{v:'std'}})};
 const ic=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
-document.body.insertAdjacentHTML('beforeend',`<div id="snav"><button data-n="h" aria-label="ホーム">${ic('<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>')}</button><button data-n="s" aria-label="ショート">${ic('<rect x="6" y="2" width="12" height="20" rx="6"/><path d="M10 9l5 3-5 3z"/>')}</button><button data-n="c" aria-label="作成">${ic('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>')}</button><button data-n="p" aria-label="プロフィール">👤</button></div><div id="sact"></div>`);
-const nav=$('snav'),act=$('sact');
-const sync=()=>{const show=SH.on||(VM=='std'&&O.v=='make'&&O.mt=='view'&&!!$('sl'));nav.style.display=show?'grid':'none';act.style.display=SH.on?'flex':'none';document.body.classList.toggle('sh',!!SH.on);
- if(show){const t=$('tabs').getBoundingClientRect();nav.style.bottom=(t.top>innerHeight/2?innerHeight-t.top+8:12)+'px';[...nav.children].forEach(x=>x.classList.toggle('on',x.dataset.n==(SH.on?'s':'h')))}};
+document.body.insertAdjacentHTML('beforeend',`<div id="snav"><button data-n="h" aria-label="ホーム">${ic('<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>')}</button><button data-n="s" aria-label="ショート">${ic('<rect x="6" y="2" width="12" height="20" rx="6"/><path d="M10 9l5 3-5 3z"/>')}</button><button data-n="c" aria-label="作成">${ic('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>')}</button><button data-n="p" aria-label="プロフィール">👤</button></div><div id="sact"></div><div id="sinfo"></div>`);
+const nav=$('snav'),act=$('sact'),inf=$('sinfo');
+const sync=()=>{const show=SH.on||(VM=='std'&&O.v=='make'&&O.mt=='view'&&!!$('sl'));nav.style.display=show?'grid':'none';act.style.display=SH.on?'flex':'none';inf.style.display=SH.on?'block':'none';document.body.classList.toggle('sh',!!SH.on);
+ if(show){const t=$('tabs').getBoundingClientRect();nav.style.bottom=(t.top>innerHeight/2?innerHeight-t.top+8:12)+'px';act.style.bottom=inf.style.bottom=(parseFloat(nav.style.bottom)+72)+'px';[...nav.children].forEach(x=>x.classList.toggle('on',x.dataset.n==(SH.on?'s':'h')))}};
 new MutationObserver(sync).observe($('ob'),{childList:true,subtree:true});
 const stop=async()=>{if(SH.p){if(O.v=='solo')A.sur(1);await SH.p;SH.p=null}};
 const play=async i=>{if(SH.busy)return;SH.busy=1;try{await stop();const L=SH.list;SH.i=(i+L.length)%L.length;const r=L[SH.i];
  const{data,error}=await sb.from('qsets').select('items,title').eq('id',r.id).single();if(error){toast(error.message);return}if(!SH.on)return;
  plays(r.id);const qs=data.items.map(x=>({...x,pm:false}));
- act.innerHTML=`${lkH(r,O.lk.has(r.id))}<button data-n="m" aria-label="コメント">💬</button><button data-n="d" aria-label="説明">ℹ️</button>`;
+ act.innerHTML=`${lkH(r,O.lk.has(r.id))}<button data-n="m" aria-label="コメント">${ic('<path d="M4 4h16v13H11l-5 4v-4H4z"/><path d="M8 9h8M8 13h5"/>')}<span id="scm">0</span></button><button data-n="d" aria-label="説明">${ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/>')}<span>説明</span></button>`;
+ sb.from('qcomments').select('id',{count:'exact',head:true}).eq('set_id',r.id).then(({count})=>{const c=$('scm');if(c&&SH.list[SH.i]===r)c.textContent=count||0});
+ inf.innerHTML=`<div>${nfAv(r.author_name)}<b>@${esc(r.author_name||'名無し')}</b></div><p>${esc(r.title)}</p>`;
  O.sback=()=>exit();O.again=()=>play(SH.i);
  SH.p=battle({s:{time:0,hpm:'off'},qs,fast:false,wd:0,fd:0,solo:1,alone:1,nohp:true,title:data.title,mx:{m:2000,o:2000},dm:{m:400,o:400},nm:{m:S.name||'あなた',o:''},round:(n,it,box,tm)=>ask(box,it,tm).then(x=>x===null?null:{m:x,o:true})});sync()}finally{SH.busy=0}};
 const exit=async(detail)=>{SH.on=0;await stop();O.v='make';O.mt='view';O.sd=detail||null;render();sync()};
@@ -2070,9 +2072,13 @@ nav.onclick=async e=>{const n=e.target.closest('button')?.dataset.n;if(!n)return
  if(n=='c')A.newq();else if(n=='p'){O.v='prof';render()}else{O.v='make';O.mt='view';render();$B().scrollTop=0}sync()};
 act.onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=SH.list[SH.i];
  if(b.dataset.a=='blike'){e.stopPropagation();A.blike(b)}else if(b.dataset.n=='d')exit(r.id);else if(b.dataset.n=='m'){O.sd=r.id;modal('<div class="fmc"><div class="fmh">コメント<button class="fx" data-a="fclose">×</button></div><div class="fmb" id="cmw"></div></div>');cmInit()}};
-let y=null,up,dn;const B=$('ob');
-B.addEventListener('touchstart',e=>{y=SH.on?e.touches[0].clientY:null;up=B.scrollTop<=2;dn=B.scrollTop+B.clientHeight>=B.scrollHeight-2},{passive:true});
-B.addEventListener('touchend',e=>{if(y==null)return;const d=e.changedTouches[0].clientY-y;y=null;if(d<-80&&dn)play(SH.i-1);else if(d>80&&up)play(SH.i+1)},{passive:true});
+let y=null,dy=0,up,dn;const B=$('ob');
+const mv=(v,t)=>{B.style.transition=t?'transform .22s ease-out':'none';B.style.transform=v?`translateY(${v}px)`:''};
+B.addEventListener('touchstart',e=>{y=SH.on&&!SH.busy?e.touches[0].clientY:null;dy=0;up=B.scrollTop<=2;dn=B.scrollTop+B.clientHeight>=B.scrollHeight-2},{passive:true});
+B.addEventListener('touchmove',e=>{if(y==null)return;const d=e.touches[0].clientY-y;dy=(d>0&&up)||(d<0&&dn)?d:0;if(dy)e.preventDefault();mv(dy)},{passive:false});
+B.addEventListener('touchend',()=>{if(y==null)return;y=null;if(Math.abs(dy)<80)return mv(0,1);const k=Math.sign(dy);mv(k*innerHeight,1);
+ setTimeout(async()=>{try{await play(SH.i+k)}finally{mv(-k*innerHeight);B.offsetHeight;mv(0,1)}},220)});
+B.addEventListener('touchcancel',()=>{y=null;mv(0,1)});
 $('tabs').addEventListener('click',()=>{if(SH.on){SH.on=0;stop().then(()=>{render();sync()})}},true);}
 })();
 boot();
@@ -2083,11 +2089,18 @@ boot();
 .stdsc{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;align-items:flex-start}.stdsc>*{flex:0 0 85%;min-width:0;scroll-snap-align:center}
 .stdall{grid-column:1/-1;min-width:0}.rkb{border:1px solid #8884;border-radius:18px;padding:0 12px 6px}
 .rkr{display:flex;gap:10px;align-items:center;padding:6px 0;cursor:pointer}.rkr .vth{width:48px;height:48px;flex:none;border-radius:12px;overflow:hidden}.rkr .vth img{width:100%;height:100%;object-fit:cover}.rkr b:last-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.rkr .vth *{font-size:18px!important}.rkr .vth :is(span,small,b){display:none}
+.rkr .vth *{font-size:18px!important}.rkr .vth .ss{display:none}.stdtw .nfa button{min-height:0;height:28px;padding:0 8px;box-shadow:none}
 #snav,#sact{position:fixed;z-index:20;display:none;background:color-mix(in srgb,Canvas 82%,transparent);color:CanvasText;backdrop-filter:blur(12px);border:1px solid #8884;border-radius:32px}
 #snav{left:16px;right:16px;grid-template-columns:repeat(4,1fr);padding:4px}#sact{right:6px;top:32%;padding:6px;flex-direction:column;gap:4px}
 #snav button,#sact button{all:unset;display:grid;place-items:center;min-width:44px;height:48px;border-radius:24px;cursor:pointer}#snav button.on{background:#8883}#snav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
-body.sh #ob{padding-right:62px;overscroll-behavior:contain}body:has(#fm.on) :is(#snav,#sact){display:none!important}
+body.sh #ob{padding-bottom:200px;overscroll-behavior:contain}#sact{background:none;border:0;backdrop-filter:none;top:auto;right:8px;gap:12px}
+#sact button{width:50px;height:50px;border-radius:50%;background:#0006;backdrop-filter:blur(8px);font-size:11px;line-height:1.2;text-align:center}
+#sact button:not(.on){color:#fff}#sact button.on{color:#ff4d6d}#sact svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2}#sact .on svg{fill:currentColor}
+#sinfo{position:fixed;z-index:19;display:none;left:12px;right:72px;padding:10px 12px;border-radius:18px;background:#0006;color:#fff;backdrop-filter:blur(8px)}
+#sinfo div{display:flex;align-items:center;gap:8px}#sinfo p{margin:6px 0 0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#sl .stdsc.top{display:flex;gap:10px}.stdsc.top>*{flex-basis:85%}.stdsc.top.sz-m>*{flex-basis:46%}.stdsc.top.sz-s>*{flex-basis:31%}
+.stdsc.stdtw>*{flex-basis:78%;padding:6px 10px}.stdtw .nfc{padding:0;border:0;font-size:12px}.stdtw p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:2px 0}.stdtw img{max-height:70px;object-fit:cover}.stdtw .nfall{display:none}
+body:has(#fm.on) :is(#snav,#sact,#sinfo){display:none!important}
 body.sh [data-a="sur"]{display:none}
 </style>
 </body></html>
