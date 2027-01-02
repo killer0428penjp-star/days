@@ -2269,7 +2269,7 @@ const sample=(tool,color,size)=>{const c=document.createElement('canvas');c.widt
 const sw=i=>`<i style="display:inline-block;width:32px;height:24px;border:1px solid #888;border-radius:6px;background:${BG[i]}"></i>`;
 const bar=(s,c)=>{const dd=(key,cur,list)=>`<span class="mmdd"><button data-mm="open:${c}:${key}">${cur}▾</button>${open==c+':'+key?`<span class="mmls">${list.map(([v,h])=>`<button data-mm="pick:${c}:${key}:${v}" class="${s[key]==v?'on':''}">${h}${s[key]==v?' ✓':''}</button>`).join('')}</span>`:''}</span>`;
  return`<div class="mmbar">${dd('tool',ICON[s.tool],Object.keys(W).map(t=>[t,ICON[t]+sample(t,s.color,s.size)]))}${dd('color',sample(s.tool=='eraser'?'pencil':s.tool,s.color,s.tool=='eraser'?2:s.size),COL.map((_,i)=>[i,sample(s.tool=='eraser'?'marker':s.tool,i,1)]))}${dd('size',sample(s.tool,s.color,s.size),[0,1,2].map(i=>[i,sample(s.tool,s.color,i)]))}${dd('bg',sw(s.bg),BG.map((_,i)=>[i,sw(i)]))}${c=='d'?`<button data-mm="undo" aria-label="元に戻す" ${strokes.length?'':'disabled'}>↶</button><button data-mm="redo" aria-label="やり直す" ${redo.length?'':'disabled'}>↷</button>`:''}</div>`};
-const setH=()=>`<div class="sm">問題のメモ欄</div><div class="mmbar"><button data-mm="on" class="${cfg.on?'on':''}">${cfg.on?'あり':'なし'}</button><button data-mm="keep" class="${cfg.keep?'on':''}">前の選択を引き継ぐ：${cfg.keep?'ON':'OFF'}</button></div>${cfg.keep?'':'<div class="sm">最初の筆・色・太さ・背景</div>'+bar(cfg.def,'s')}`;
+const setH=()=>`<div class="sm">問題のメモ欄</div><div class="mmbar"><button data-mm="on" class="${cfg.on?'on':''}">${cfg.on?'あり':'なし'}</button><button data-mm="keep" class="${cfg.keep?'on':''}">前の選択を引き継ぐ：${cfg.keep?'ON':'OFF'}</button></div><div class="sm">最初の筆・色・太さ・背景${cfg.keep?'(次からは前の選択)':''}</div>${bar(cfg.def,'s')}`;window.memoSetH=setH;
 const cv=()=>document.querySelector('#memo canvas');
 const paint=()=>{const c=cv();if(!c)return;const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);const d=devicePixelRatio||1;g.setTransform(d,0,0,d,0,0);strokes.forEach(k=>line(g,k))};
 const tools=()=>{const e=document.querySelector('#memo .mmtop');if(e)e.innerHTML=bar(st,'d');const c=cv();if(c)c.style.background=BG[st.bg]};
@@ -2296,19 +2296,19 @@ document.head.insertAdjacentHTML('beforeend',`<style>.pfbox{display:flex;flex-di
 .mmdd{position:relative}.mmls{position:absolute;z-index:30;top:100%;left:0;display:flex;flex-direction:column;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:4px;white-space:nowrap}.mmdd:nth-child(n+3) .mmls{left:auto;right:0}.mmls img{width:64px;height:40px}</style>`)}
 /* ===== 例を使う記述問題のAI採点 ===== */
 {const cur=()=>AIL.find(a=>a.id==localStorage.getItem('bt_gai'));
-const ui=()=>`<div class="sm">採点に使うAI</div>${AIL.map(a=>`<button class="fo ${a==cur()?'on':''}" data-ga="use" data-id="${a.id}">${AIK[a.p].e} ${esc(a.m)}${a==cur()?' ✓':''}</button>`).join('')||'<div class="sm">まだ登録がありません</div>'}
-<details><summary>＋ AIを追加</summary><div class="gaf"><select class="gap">${Object.entries(AIK).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('')}</select><input class="gam" placeholder="モデル名(空欄ならおすすめ)"><input class="gak" type="password" placeholder="APIキー"><button data-ga="add">追加して使う</button></div></details>`;
-const refresh=()=>document.querySelectorAll('.gaset').forEach(e=>e.innerHTML=ui());
+const ui=ov=>`${AIL.map(a=>{const p=aiPct(a),on=a==cur();return`<div class="rm lk ${on?'gaon':''}" data-ga="use" data-id="${a.id}"><span class="mk">${AIK[a.p].e}</span><div class="rt"><b>${esc(a.n||AIK[a.p].n)}</b><small>${AIK[a.p].n} ・ ${esc(a.m)}</small><div class="aib"><i style="width:${p}%"></i></div></div><span class="kd">${on?'✓ 使用中':p<=0?'あと'+aiLeft(a):'残り'+p+'%'}</span></div>`}).join('')||'<div class="sm">AIがまだありません</div>'}
+${!ov?'<div class="rm lk" data-a="aiadd"><span class="mk">＋</span><div class="rt"><b>AIを追加</b></div></div>':`<details><summary>＋ AIを追加</summary><div class="gaf"><select class="gap">${Object.entries(AIK).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('')}</select><input class="gan" maxlength="20" placeholder="名前(例: 勉強用Gemini)"><input class="gam" placeholder="モデル名(空欄ならおすすめ)"><input class="gak" type="password" placeholder="APIキー"><button data-ga="add">追加して使う</button></div></details>`}`;window.gaUI=ui;
+const refresh=()=>document.querySelectorAll('.gaset').forEach(e=>e.innerHTML=ui(!!e.closest('.gaov')));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ga]');if(!b)return;e.preventDefault();e.stopPropagation();
  if(b.dataset.ga=='use')localStorage.setItem('bt_gai',b.dataset.id);
  else{const f=b.parentNode,p=f.querySelector('.gap').value,k=f.querySelector('.gak').value.trim();if(!k)return toast('APIキーを入れてください');
-  const a={id:uid(),p,k,n:AIK[p].n,m:f.querySelector('.gam').value.trim()||AIK[p].m,l:AIK[p].l};AIL.push(a);aiSave();localStorage.setItem('bt_gai',a.id)}
+  const a={id:uid(),p,k,n:f.querySelector('.gan').value.trim()||AIK[p].n,u:0,r:0,x:0,m:f.querySelector('.gam').value.trim()||AIK[p].m,l:AIK[p].l};AIL.push(a);aiSave();localStorage.setItem('bt_gai',a.id)}
  refresh()},true);
 const exAsk=(box,it,time)=>new Promise(res=>{let done=false,busy=false,ov=null,left=time|0,tm;
  const close=()=>{ov?.remove();ov=null},fin=v=>{if(done)return;done=true;clearInterval(tm);close();O.cancel=null;res(v)};O.cancel=()=>fin(null);
  box.innerHTML=`<div class="oq">${eh(it.q)}</div>${media(it)}<div class="otm"></div><textarea class="gaw" rows="3" placeholder="答えを書く" style="width:100%"></textarea><div class="gab"><button data-x="go" class="go">こたえる</button> <button data-x="set">⚙ AI設定</button> <button data-x="skip">⏭ スキップ</button></div><div class="gar"></div>`;
  const q=c=>box.querySelector(c),w=q('.gaw'),out=q('.gar');
- const setting=()=>{close();ov=document.createElement('div');ov.className='gaov';ov.innerHTML=`<div class="gac"><b>⚙ その他の設定(AI採点)</b><div class="gaset">${ui()}</div><button data-o="ok" class="go">設定完了</button><button data-o="back">戻る</button><button data-o="skip">⏭ この問題をスキップ</button></div>`;document.body.append(ov);
+ const setting=()=>{close();ov=document.createElement('div');ov.className='gaov';ov.innerHTML=`<div class="gac"><b>⚙ その他の設定(AI採点)</b><div class="gaset">${ui(1)}</div><button data-o="ok" class="go">設定完了</button><button data-o="back">戻る</button><button data-o="skip">⏭ この問題をスキップ</button></div>`;document.body.append(ov);
   ov.onclick=e=>{const o=e.target.dataset.o;if(o=='skip')fin('skip');else if(o=='back')close();else if(o=='ok')cur()?close():toast('使うAIを選んでください')}};
  const judge=async appeal=>{const ans=w.value.trim();if(!ans)return toast('答えを書いてください');if(!cur())return setting();
   busy=true;w.disabled=true;q('.gab').hidden=true;out.innerHTML='<div class="sm">AIが採点中…</div>';
@@ -2321,8 +2321,15 @@ const exAsk=(box,it,time)=>new Promise(res=>{let done=false,busy=false,ov=null,l
  if(left>0){const t=q('.otm');t.textContent='⏱ '+left;tm=setInterval(()=>{if(busy||ov)return;t.textContent='⏱ '+Math.max(0,--left);if(left<=0){clearInterval(tm);w.value.trim()&&cur()?judge():fin(false)}},1000)}
  if(!cur())setting()});
 {const f=ask;ask=(box,it,time)=>it.ex?exAsk(box,it,time):f(box,it,time)}
-{const f=profH;profH=()=>{const h=f();if(O.pt!='etc'||O.pn)return h;const t=document.createElement('template');t.innerHTML=h;const b=[...t.content.querySelectorAll('.pfbox')].pop();if(!b)return h;b.insertAdjacentHTML('beforeend',`<section class="pfs"><div class="gaset">${ui()}</div></section>`);return t.innerHTML}}
-document.head.insertAdjacentHTML('beforeend','<style>.gaov{position:fixed;inset:0;z-index:999;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px}.gac,.gaf,.gaset{display:flex;flex-direction:column;gap:8px}.gac{background:var(--card);border-radius:16px;padding:16px;width:min(100%,420px);max-height:85vh;overflow:auto}</style>')}
+document.head.insertAdjacentHTML('beforeend','<style>.gaon{outline:3px solid var(--gold2)}.gaov{position:fixed;inset:0;z-index:999;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px}.gac,.gaf,.gaset{display:flex;flex-direction:column;gap:8px}.gac{background:var(--card);border-radius:16px;padding:16px;width:min(100%,420px);max-height:85vh;overflow:auto}</style>')}
+{const P={memo:'📝 メモ欄',ai:'🤖 AI採点',solo:'🎮 1人プレイ'};
+const body={memo:()=>`<div id="mmset">${memoSetH()}</div>`,ai:()=>`<div class="sm">採点に使うAIを押して選びます</div><div class="gaset">${gaUI()}</div>`,
+ solo:()=>`<button data-a="spchk">始める前の確認画面：${spAuto()?'オフ':'オン'}</button><div class="sm">早押し</div><div class="fog">${[['','問題の設定どおり'],['1','⚡ 早押し'],['0','なし']].map(([v,t])=>`<button class="fo ${(localStorage.getItem('bt_hb')||'')==v?'on':''}" data-a="shb" data-v="${v}">${t}</button>`).join('')}</div>`};
+const f=profH;profH=()=>{const h=f();if(O.pt!='etc'||O.pn)return h;const t=document.createElement('template');t.innerHTML=h;const root=t.content.querySelector('#pf'),b=root&&[...root.querySelectorAll('.pfbox')].pop();if(!b)return h;
+ if(P[O.sub]){[...root.children].forEach(e=>e.style.display='none');root.insertAdjacentHTML('afterbegin',`<div class="sr"><button class="sq" data-sub="" aria-label="戻る">←</button><b>${P[O.sub]}</b></div><section class="pfs">${body[O.sub]()}</section>`)}
+ else b.innerHTML='<b>⚙ その他</b>'+Object.entries(P).map(([k,n])=>`<button class="big" data-sub="${k}">${n}の設定</button>`).join('')+'<button class="big" data-a="opendes">🎨 デザインを変更</button>';
+ return t.innerHTML};
+document.addEventListener('click',e=>{const x=e.target.closest('[data-sub]');if(x){e.preventDefault();e.stopPropagation();O.sub=x.dataset.sub;render();$B().scrollTop=0}else if(e.target.closest('#tabs,[data-a="ptab"]'))O.sub=''},true)}
 $('tabs').addEventListener('click',()=>{PL=null;O.who=null;bar()},true);}
 {const K='bt_spauto';window.spAuto=()=>{try{return JSON.parse(localStorage.getItem(K))}catch(e){return null}};
 const s0=solo;solo=(items,title,back,fh)=>{const a=spAuto();if(fh!==undefined||!a)return s0(items,title,back,fh);O.sp={items,title,back,...a};O.dctx={title,tab:0,back};A.spgo()};
