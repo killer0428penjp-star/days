@@ -1978,24 +1978,30 @@ const aaRules=f=>cfgOf({cfg:f.rules||(f.rules=getCfg())});
 const aaKeys=c=>['time',...(c.pm?['pt','mv']:c.nohp===false?['dmg','wd','fd']:[])];
 function aaSet(f,x){const c=aaRules(f),nh=c.nohp!==false,v=k=>x['o_'+k]!=null?+x['o_'+k]:rv(c,k);return{time:v('time'),dmg:nh?0:v('dmg'),wd:nh?0:v('wd'),fd:nh?0:v('fd'),nh,hp:c.hp,pm:c.pm&&nh?1:0,pt:v('pt'),mv:v('mv'),bg:c.bgm,rbg:c.bgm,nc:x.nc||c.nc||0}}
 function aaSel(){if(!AA.ais)AA.ais=ldj('bt_aisel',AIL.map(a=>a.id));return AIL.map(a=>a.id).filter(x=>AA.ais.includes(x))}
-function aaFormH(){const f=AA.f||(AA.f=aaNew()),s=f.sch,x=f.slots[0],c=aaRules(f),tab=O.aat||'c',md=c.pm?'p':c.nohp===false?'d':'n';f.ai=f.ai||x.ai||{};x.ai=f.ai;x.qs=x.qs||[];
-const rg=(l,b)=>`<div class="rg w"><div class="rgb">${b}</div><div class="rgl">${l}</div></div>`,sl=(a,v)=>a.map(([k,l])=>`<option value="${k}" ${v==k?'selected':''}>${l}</option>`).join('');
-let body;
-if(tab=='c')body=rg('命令(作ってほしい内容)',`<textarea data-ff="txt" rows="3" placeholder="例: 定期テスト前の基礎問題">${esc(f.txt)}</textarea>`)
-+rg('投稿する時間帯',`<select data-ff="sch.t" data-rr="1">${sl([['day','毎日'],['hour','毎時間'],['week','曜日を選ぶ']],s.t)}</select>${s.t=='hour'?`<label class="aif">間隔(時間)${aaIn('sch.n',s.n,'min="1" max="24"','number')}</label><label class="aif">開始(時)${aaIn('sch.from',s.from,'min="0" max="23"','number')}</label><label class="aif">終了(時)${aaIn('sch.to',s.to,'min="0" max="23"','number')}</label>`:aaIn('sch.time',s.time,'','time')}${s.t=='week'?`<div class="aifl" style="flex-wrap:wrap">${[...'日月火水木金土'].map((w,i)=>`<button class="${s.days.includes(i)?'on':''}" data-a="aaday" data-v="${i}">${w}</button>`).join('')}</div>`:''}`)
-+rg('予定の数',aaIn('pn',f.pn,'min="1" max="30"','number'))+rg('いつまで続けるか(空=ずっと)',aaIn('until',f.until,'','date'))
-+'<div class="aacut">投稿の確定内容</div>'
-+rg('タイトル',`<input data-sf="0.title" value="${esc(x.title)}" maxlength="40" placeholder="空ならAI">`)+rg('説明',`<textarea data-ff="slots.0.desc" rows="2" placeholder="空ならAI">${esc(x.desc||'')}</textarea>`)
-+`<div class="fin">項目<div class="fnr"><select data-sf="0.subj">${aaOpt([...SUBJ,'その他'],x.subj)}</select><button data-a="aadt" data-v="0">詳細項目</button></div><div class="dgs">${esc(dgText({g:x.grade,t:x.term,u:x.units}))}</div></div>`
-+rg('公開',`<select data-ff="vis">${sl([['public','🌐 公開'],['friends','👥 友達']],f.vis)}</select>`);
-else if(tab=='q'){const n=Math.max(1,Math.min(50,x.n|0||1)),i=Math.min(AA.qi|0,n-1),q=x.qs[i]||(x.qs[i]={m:{},v:{}});
-body=rg('問題数',`<input type="number" data-n="1" data-sf="0.n" data-qn="1" value="${x.n}" min="1" max="50">`)+`<div class="aaq"><div class="aaqs">${Array.from({length:n},(_,k)=>`<button class="${k==i?'on':''}" data-a="aaqi" data-v="${k}">問${k+1}</button>`).join('')}</div><div>`
-+rg(`問${i+1}の命令`,`<textarea data-qf="cmd" rows="3" placeholder="この問題だけの指示">${esc(q.cmd||'')}</textarea>`)+rg('形式',`<select data-qf="fmt">${sl(['おまかせ','4択','2択','筆記'].map(v=>[v,v]),q.fmt)}</select>`)
-+aaKeys(c).map(k=>{const m=q.m[k]||'r';return rg(AAF[k][0],seg('aaqm',[[k+':r','ルール通り'],[k+':ai','AI'],[k+':s','指定']],k+':'+m)+(m=='s'?`<input type="number" inputmode="numeric" data-qf="v.${k}" value="${q.v[k]??''}" min="0">`:''))}).join('')+'</div></div>'}
-else{const num=k=>{const o=c[AAF[k][1]],m=f.ai[k]?'ai':o.on?'1':'0';return rg(AAF[k][0],seg('aamode',[[k+':1','ON'],[k+':0','OFF'],[k+':ai','AI']],k+':'+m)+(m=='1'?aaIn(`rules.${AAF[k][1]}.v`,o.v,'min="1"','number'):''))};
-body=num('time')+rg('BGM(音声ファイルのリンク)',aaIn('rules.bgm.u',c.bgm.u,'','text'))+rg('早押し',seg('aaht',[['1','⚡ 早押し'],['0','なし']],c.fast?'1':'0'))+rg('対戦の形式',seg('aarm',[['d','❤ ダメージ'],['p','⭐ ポイント'],['n','なし']],md))+(md=='d'?rg('目安体力',aaIn('rules.hp',c.hp,'min="100" step="100"','number'))+num('dmg')+num('wd')+num('fd'):md=='p'?num('pt')+num('mv'):'')+'<button data-a="aarback">↺ 保存したルールに戻す</button>'}
-return`<div class="rbt" role="tablist">${[['c','命令'],['q','各問題設定'],['r','ルール設定']].map(([v,l])=>`<button role="tab" class="${tab==v?'on':''}" data-a="aatab" data-v="${v}">${l}</button>`).join('')}</div>${body}<button class="big go" data-a="${AA.edit?'aasave':'aaplan'}" ${AA.busy?'disabled':''}>${AA.busy?'AIが作業中…':AA.edit?'💾 変更を保存':'📋 予定を作る'}</button>`}
-function aaPlanH(){const f=AA.f;return `<div class="sm"><b>作成予定</b>(タイトルと内容は書き換えられます。同じ問題は作らないよう毎回チェックします)</div>`+f.plan.map((p,i)=>`<div class="aaslot"><div class="eh"><b>${i+1}. ${aaFmt(p.at)}</b><span class="sp"></span><span class="sm">${esc(f.slots[p.slot].subj)} ${esc(f.slots[p.slot].grade)}</span></div><input data-pf="${i}.title" value="${esc(p.title)}" maxlength="40"><textarea data-pf="${i}.outline" rows="2">${esc(p.outline)}</textarea></div>`).join('')+`<div class="orow"><button data-a="aaback">← 設定に戻る</button><button data-a="aaplan">🔄 作り直す</button></div><button data-a="aamore" ${AA.busy?'disabled':''}>＋ 予定を${f.pn}回ぶん増やす</button><button class="big go" data-a="aastart">▶ この内容でスタート</button>`}
+const aaQ=x=>{x.qs=(x.qs||[]).filter(Boolean);if(!x.qs.length)x.qs=[{cnt:x.n||10}];x.qs.forEach(q=>{q.m=q.m||{};q.v=q.v||{};q.cnt=Math.max(1,q.cnt|0)});x.n=Math.min(50,x.qs.reduce((a,q)=>a+q.cnt,0));return x.qs};
+const aaPre=k=>k=='cnt'?[1,3,5,10,20]:k=='time'?[5,10,15,20,30,60]:k=='pt'||k=='mv'?[1,2,3,5,10]:k=='hp'?[1000,2000,3000,5000]:[100,200,400,600,800,1000];
+function aaFormH(){const f=AA.f||(AA.f=aaNew()),s=f.sch,x=f.slots[0],c=aaRules(f),tab=O.aat||'c',md=c.pm?'p':c.nohp===false?'d':'n';f.ai=f.ai||x.ai||{};x.ai=f.ai;const qs=aaQ(x),i=Math.min(AA.qi|0,qs.length-1),q=qs[i];AA.qi=i;
+const grp=(l,b)=>`<div class="rg w"><div class="rgb">${b}</div><div class="rgl">${l}</div></div>`,sl=(a,v)=>a.map(([k,l])=>`<option value="${k}" ${v==k?'selected':''}>${l}</option>`).join('');
+const ns=(key,val,attr)=>{const k=key.split(':').pop(),st=k=='time'?5:['cnt','pt','mv'].includes(k)?1:k=='hp'?100:50;return`<div class="ctl"><div class="ns"><button data-a="aast" data-k="${key}" data-s="-${st}" aria-label="−">−</button><input type="number" inputmode="numeric" data-n="1" min="0" ${attr} value="${val??''}"><button data-a="aast" data-k="${key}" data-s="${st}" aria-label="＋">＋</button></div></div><div class="mg">${aaPre(k).map(v=>`<button class="${val==v?'on':''}" data-a="aacp" data-k="${key}" data-v="${v}">${v}</button>`).join('')}</div>`};
+const tri=(a,k,m)=>seg(a,[[k+':1','ON'],[k+':0','OFF'],[k+':ai','AI']],k+':'+m);
+let body,side='';
+if(tab=='c')body=grp('命令(作ってほしい内容)',`<textarea data-ff="txt" rows="3" placeholder="例: 定期テスト前の基礎問題">${esc(f.txt)}</textarea>`)
++grp('投稿する時間帯',`<select data-ff="sch.t" data-rr="1">${sl([['day','毎日'],['hour','毎時間'],['week','曜日を選ぶ']],s.t)}</select>${s.t=='hour'?`<label class="aif">間隔(時間)${aaIn('sch.n',s.n,'min="1" max="24"','number')}</label><label class="aif">開始(時)${aaIn('sch.from',s.from,'min="0" max="23"','number')}</label><label class="aif">終了(時)${aaIn('sch.to',s.to,'min="0" max="23"','number')}</label>`:aaIn('sch.time',s.time,'','time')}${s.t=='week'?`<div class="aifl" style="flex-wrap:wrap">${[...'日月火水木金土'].map((w,n)=>`<button class="${s.days.includes(n)?'on':''}" data-a="aaday" data-v="${n}">${w}</button>`).join('')}</div>`:''}`)
++grp('予定の数',aaIn('pn',f.pn,'min="1" max="30"','number'))+grp('いつまで続けるか(空=ずっと)',aaIn('until',f.until,'','date'))+'<div class="aacut">投稿の確定内容</div>'
++grp('タイトルの付け方(指示)',`<textarea data-ff="slots.0.titleCmd" rows="2" placeholder="例: 単元名と通し番号を入れる">${esc(x.titleCmd||'')}</textarea>`)
++grp('説明の書き方(指示)',`<textarea data-ff="slots.0.descCmd" rows="2" placeholder="例: ねらいを1文で">${esc(x.descCmd||'')}</textarea>`)
++`<div class="fin">項目<div class="fnr"><select data-sf="0.subj">${aaOpt([...SUBJ,'その他'],x.subj)}</select><button data-a="aadt" data-v="0">詳細項目</button></div><div class="dgs">${esc(dgText({g:x.grade,t:x.term,u:x.units}))}</div><div class="sm">AIは登録済みの単元の中からだけ選びます</div></div>`
++grp('公開',`<select data-ff="vis">${sl([['public','🌐 公開'],['friends','👥 友達']],f.vis)}</select>`);
+else if(tab=='q'){const from=n=>qs.slice(0,n).reduce((a,y)=>a+y.cnt,0),range=n=>`問${from(n)+1}${qs[n].cnt>1?'〜'+(from(n)+qs[n].cnt):''}`;
+const own=k=>{const m=q.m[k]=='s'?'1':q.m[k]=='ai'?'ai':'0';return grp(AAF[k][0],tri('aaqm',k,m)+(m=='1'?ns('q:'+k,q.v[k],`data-qf="v.${k}"`):m=='0'?`<div class="sm">ルール通り: ${rv(c,k)||'なし'}</div>`:''))};
+body=`<div class="eh"><button class="sq" data-a="aaside" aria-label="問題一覧">☰</button><b class="qn">${range(i)}（全${x.n}問）</b><span class="sp"></span><button class="sq" data-a="aaqadd" aria-label="追加">＋</button></div>`
++grp('作る数',ns('cnt',q.cnt,'data-qf="cnt"'))+grp('この問題の命令',`<textarea data-qf="cmd" rows="3" placeholder="この問題だけの指示">${esc(q.cmd||'')}</textarea>`)
++grp('この問題の形式',seg('aaqt',[['','おまかせ'],['c','選択式'],['w','筆記']],q.t||''))+(q.t=='w'?'':grp('選択肢の数(2〜10)',`<div class="mg">${[2,3,4,5,6,7,8,9,10].map(v=>`<button class="${q.nc==v?'on':''}" data-a="aaqn" data-v="${v}">${v}</button>`).join('')}</div>`))+aaKeys(c).map(own).join('');
+side=`<div id="qside" class="${AA.side?'open':''}"><div class="qsb" data-a="aaside"></div><aside class="qsp"><div class="eh"><b>問題一覧(${x.n}/50)</b><span class="sp"></span><button class="sq" data-a="aaside" aria-label="閉じる">×</button></div><div class="qsl">${qs.map((y,n)=>`<div class="qsi aqs ${n==i?'on':''}" data-a="aaqi" data-v="${n}"><span class="qnum">${n+1}</span><div class="rt"><b>${esc((y.cmd||'(指示なし)').slice(0,30))}</b><small>${range(n)} ・ ${y.t=='w'?'筆記':y.nc?y.nc+'択':'おまかせ'}</small></div><div class="qsa"><button class="ic" data-a="aaqdup" data-v="${n}" aria-label="複製">⧉</button><button class="ic" data-a="aaqdel" data-v="${n}" aria-label="削除">🗑</button></div></div>`).join('')}</div></aside></div>`}
+else{const num=k=>{const o=c[AAF[k][1]],m=f.ai[k]?'ai':o.on?'1':'0';return grp(AAF[k][0],tri('aamode',k,m)+(m=='1'?ns('r:'+k,o.v,`data-ff="rules.${AAF[k][1]}.v"`):''))};
+body=num('time')+grp('BGM(音声ファイルのリンク)',aaIn('rules.bgm.u',c.bgm.u,'','text'))+grp('早押し',seg('aaht',[['1','⚡ 早押し'],['0','なし']],c.fast?'1':'0'))+grp('対戦の形式',seg('aarm',[['d','❤ ダメージ'],['p','⭐ ポイント'],['n','なし']],md))+(md=='d'?grp('目安体力',ns('hp',c.hp,'data-ff="rules.hp"'))+num('dmg')+num('wd')+num('fd'):md=='p'?num('pt')+num('mv'):'')+grp('ルール','<div class="orow"><button data-a="aarback">↺ 保存したルールに戻す</button></div>')}
+return`<div id="ed"><div class="rb"><div class="rbt" role="tablist">${[['c','命令'],['q','各問題設定'],['r','ルール設定']].map(([v,l])=>`<button role="tab" class="${tab==v?'on':''}" data-a="aatab" data-v="${v}">${l}</button>`).join('')}</div><div class="rbp"><div class="rbi">${body}</div></div></div><button class="big go" data-a="${AA.edit?'aasave':'aaplan'}" ${AA.busy?'disabled':''}>${AA.busy?'AIが作業中…':AA.edit?'💾 変更を保存':'📋 予定を作る'}</button></div>${side}`}
+function aaPlanH(){const f=AA.f;return `<div class="sm"><b>作成予定</b>(タイトルと内容は書き換えられます。同じ問題は作らないよう毎回チェックします)</div>`+f.plan.map((p,i)=>`<div class="aaslot"><div class="eh"><b>${i+1}. ${aaFmt(p.at)}</b><span class="sp"></span><span class="sm">${esc(f.slots[p.slot].subj)} ${esc(f.slots[p.slot].grade)}</span></div><input data-pf="${i}.title" value="${esc(p.title)}" maxlength="40"><textarea data-pf="${i}.outline" rows="2">${esc(p.outline)}</textarea><textarea data-pf="${i}.desc" rows="2" placeholder="説明">${esc(p.desc||'')}</textarea></div>`).join('')+`<div class="orow"><button data-a="aaback">← 設定に戻る</button><button data-a="aaplan">🔄 作り直す</button></div><button data-a="aamore" ${AA.busy?'disabled':''}>＋ 予定を${f.pn}回ぶん増やす</button><button class="big go" data-a="aastart">▶ この内容でスタート</button>`}
 function aaJobH(){const j=AJ.find(x=>x.id==AA.sel);if(!j)return '<div class="sm">左の☰から命令を選んでください</div>';const st={run:'🟢 命令中',stop:'⏸ 停止中',end:'✅ 完了'}[j.st];
  return `<div class="rm cpu"><span class="mk">🤖</span><div class="rt"><b>${esc(j.txt.slice(0,30)||'自動生成')}</b><small>${st} ・ ${j.plan.filter(x=>x.d=='ok').length}回投稿済み${j.cloud?(j.last?' ・ ☁最終確認 '+ago(j.last):' ・ ☁まだ一度も確認されていません(cron-job.orgの設定を確認)'):' ・ このページ内'}</small></div></div>`+(j.err?`<div class="sm" style="color:#d33">${esc(j.err)}</div>`:'')+j.plan.slice(-40).map(p=>`<div class="rm ${p.d=='ng'?'aired':'lk'}"><span class="mk">${{ok:'✅',ng:'⚠',skip:'⏭'}[p.d]||'🕒'}</span><div class="rt"><b>${esc(p.title)}</b><small>${aaFmt(p.at)}${p.m?' ・ '+esc(p.m):''}</small></div></div>`).join('')+`<div class="orow">${j.cloud&&j.st=='run'?`<button data-a="aanow" data-v="${j.id}">⚡ 今すぐ作成</button>`:''}${j.st!='end'?`<button data-a="aatog" data-v="${j.id}">${j.st=='run'?'⏸ 停止':'▶ 再開'}</button>`:''}<button data-a="aadel" data-v="${j.id}" style="color:#d33">🗑 削除</button></div>`}
 function aaSd(open){let e=$('aasd');if(!e){e=document.createElement('div');e.id='aasd';document.body.appendChild(e)}
@@ -2009,9 +2015,9 @@ function aaAssign(j,plan,times){const out=[];let last=plan.length?plan[plan.leng
  for(const t of times){let pick=-1;for(let k=1;k<=j.slots.length;k++){const i=(last+k)%j.slots.length,x=j.slots[i];if((!x.times||used[i]<x.times)&&(!x.until||t<=new Date(x.until+'T23:59:59').getTime())){pick=i;break}}if(pick<0)break;used[pick]++;last=pick;out.push({at:t,slot:pick})}return out}
 async function aaTry(j,ms,sys){let er='';for(const id of j.ais){const a=aiGet(id);if(!a||aiPct(a)<=0)continue;try{const r=await aiCall(a,ms,sys);a.u+=r.k;aiSave();return r}catch(e){er=e.message}}throw new Error(er||'使えるAIがありません(全て上限)')}
 async function aaPlan(j,more){const base=more?j.plan:[],from=base.length?base[base.length-1].at:Date.now(),runs=aaAssign(j,base,aaRuns(j,from,j.pn));if(!runs.length)return 0;
- const desc=runs.map((r,i)=>{const x=j.slots[r.slot];return `${i+1}: ${x.subj} ${x.grade} ${x.term} 単元:${x.unit||'おまかせ'} タイトル指定:${x.title||'なし'} ${x.extra}`}).join('\n');
- let pl=[];try{const r=await aaTry(j,[{r:'u',t:`${j.txt}\n\n次の${runs.length}回分の作成予定を、JSON配列のみで返してください(説明・コードブロック不要)。形式: [{"title":"40字以内のタイトル","outline":"その回で作る問題の大まかな内容(単元・難しさ・形式)"}]。同じ内容が重ならないようにしてください。\n${desc}`}],'あなたは中学生向け問題集の編集者です。指示どおりJSONだけを返します。');const m=r.t.match(/\[[\s\S]*\]/);pl=JSON.parse(m[0])}catch(e){if(!/JSON|Unexpected|null/.test(e.message))throw e}
- runs.forEach((r,i)=>{const x=j.slots[r.slot],p=pl[i]||{};j.plan.push({...r,title:String(p.title||x.title||`${x.unit||x.subj} 練習`).slice(0,40),outline:String(p.outline||`${x.subj}${x.unit?' '+x.unit:''}の問題`),d:''})});return runs.length}
+ const desc=runs.map((r,i)=>{const x=j.slots[r.slot];return `${i+1}: ${x.subj} ${x.grade} ${x.term} 単元:${x.unit||'おまかせ'} タイトルの付け方:${x.titleCmd||'おまかせ'} 説明の書き方:${x.descCmd||'おまかせ'} 使える単元(この中からのみ。新しい単元は作らない):${(x.units?.length?x.units:aaUnits(x)).join('、')} ${x.extra}`}).join('\n');
+ let pl=[];try{const r=await aaTry(j,[{r:'u',t:`${j.txt}\n\n次の${runs.length}回分の作成予定を、JSON配列のみで返してください(説明・コードブロック不要)。形式: [{"title":"40字以内のタイトル","outline":"その回で作る問題の大まかな内容(単元・難しさ・形式)","desc":"80字以内の説明","units":["使える単元のみ"]}]。同じ内容が重ならないようにしてください。\n${desc}`}],'あなたは中学生向け問題集の編集者です。指示どおりJSONだけを返します。');const m=r.t.match(/\[[\s\S]*\]/);pl=JSON.parse(m[0])}catch(e){if(!/JSON|Unexpected|null/.test(e.message))throw e}
+ runs.forEach((r,i)=>{const x=j.slots[r.slot],p=pl[i]||{};j.plan.push({...r,title:String(p.title||x.title||`${x.unit||x.subj} 練習`).slice(0,40),outline:String(p.outline||`${x.subj}${x.unit?' '+x.unit:''}の問題`),desc:String(p.desc||'').slice(0,200),units:(Array.isArray(p.units)?p.units:[]).filter(u=>aaUnits(x).includes(u)),d:''});const t=j.plan[j.plan.length-1];if(t.units.length)t.outline+=` (単元: ${t.units.join('、')})`});return runs.length}
 const aaData=j=>({rules:j.rules||null,base:mkq(),def:(c=>({dmg:c.dm.on?c.dm.v:0,time:c.tm.on?c.tm.v:0,hp:Math.max(100,c.hp|0),wd:c.wr.on?c.wr.v:0,fd:c.lo.on?c.lo.v:0}))(getCfg()),name:S.name||'名無し',tz:-new Date().getTimezoneOffset(),txt:j.txt,sch:j.sch,slots:j.slots,vis:j.vis,until:j.until,pn:j.pn,ais:j.ais.map(id=>{const a=aiGet(id);return a?{id,p:a.p,m:a.m,k:a.k}:(j.aisd||[]).find(x=>x.id==id)}).filter(Boolean)});
 async function aaPull(){if(!dbOK())return;try{const r=await sb.from('auto_jobs').select('*').eq('owner',user.id);if(r.error)return;const rows=r.data||[],ids=rows.map(x=>x.id);AJ=AJ.filter(j=>!j.cloud||ids.includes(j.id));
  rows.forEach(x=>{const d=x.data||{},st=x.state||{},o={id:x.id,cloud:true,txt:d.txt||'',sch:d.sch,slots:d.slots,vis:d.vis,until:d.until||'',pn:d.pn||7,ais:(d.ais||[]).map(a=>a.id),aisd:d.ais||[],plan:st.plan||[],last:st.last||0,err:st.err||'',st:x.st},i=AJ.findIndex(j=>j.id==x.id);if(i>=0)AJ[i]={...AJ[i],...o};else AJ.unshift(o);(st.seen||[]).forEach(e=>{if(!AAS.some(y=>y.k==e.k))AAS.push(e)})});aaSave();if(O.mt=='aiauto')render()}catch(e){}}
@@ -2045,32 +2051,44 @@ Object.assign(A,{
  aadel:d=>{if(!confirm('この命令を削除しますか?(投稿済みの問題は残ります)'))return;const dj=AJ.find(x=>x.id==d.dataset.v);if(dj&&dj.cloud)sb.from('auto_jobs').delete().eq('id',dj.id).then(()=>{});AJ=AJ.filter(x=>x.id!=d.dataset.v);AA.sel=null;AA.v='form';aaSave();render()}
 });
 /* AIお任せの値を決め、各問の命令を指示文にまとめる */
-async function aaPrep(f){const x=f.slots[0],qs=(x.qs||[]).slice(0,x.n),R=Object.keys(f.ai||{}),Q=qs.flatMap((q,i)=>Object.keys(q?.m||{}).filter(k=>q.m[k]=='ai').map(k=>`問${i+1}の${k}`));
- x.extra=qs.map((q,i)=>q&&(q.cmd||q.fmt&&q.fmt!='おまかせ')?`問${i+1}: ${q.cmd||''}${q.fmt&&q.fmt!='おまかせ'?'('+q.fmt+')':''}`:'').filter(Boolean).join(' / ');
- if(!R.length&&!Q.length&&x.desc)return;
- const r=await aaTry(f,[{r:'u',t:`命令: ${f.txt}\n次をJSONのみで返してください: {"rules":{${R.map(k=>`"${k}":数値(${AAF[k][0]})`).join(',')}},"q":{${Q.map(k=>`"${k}":数値`).join(',')}},"desc":"問題集の説明(80字以内)"}`}],'指示どおりJSONだけを返します。');
+async function aaPrep(f){const x=f.slots[0],qs=aaQ(x),R=Object.keys(f.ai||{}),Q=qs.flatMap((q,i)=>Object.keys(q.m).filter(k=>q.m[k]=='ai').map(k=>`設定${i+1}の${k}`));let n=1;
+ x.extra=qs.map(q=>{const a=n;n+=q.cnt;return `問${a}${q.cnt>1?'〜'+(n-1):''}(${q.cnt}問): ${q.cmd||''} ${q.t=='w'?'筆記':q.nc?q.nc+'択':q.t=='c'?'選択式':''}`.trim()}).join(' / ')+` / 単元は次の中からだけ選ぶ(新しい単元を作らない): ${(x.units?.length?x.units:aaUnits(x)).join('、')}`;
+ if(!R.length&&!Q.length)return;
+ const r=await aaTry(f,[{r:'u',t:`命令: ${f.txt}\n次をJSONのみで返してください: {"rules":{${R.map(k=>`"${k}":数値(${AAF[k][0]})`).join(',')}},"q":{${Q.map(k=>`"${k}":数値`).join(',')}}}`}],'指示どおりJSONだけを返します。');
  const o=JSON.parse(r.t.match(/\{[\s\S]*\}/)[0]),c=aaRules(f);
  R.forEach(k=>{const v=+o.rules?.[k];if(v>0)f.rules[AAF[k][1]]={...c[AAF[k][1]],on:true,v}});
- qs.forEach((q,i)=>Object.keys(q?.m||{}).forEach(k=>{if(q.m[k]=='ai'){const v=+o.q?.[`問${i+1}の${k}`];if(v>=0)q.v[k]=v}}));
- if(!x.desc)x.desc=String(o.desc||'').slice(0,200)}
-/* 投稿された問題へ、各問の値と説明を反映(サーバーは対応していないためページ側で行う) */
-async function aaFix(){if(!dbOK())return;const done=ldj('bt_aifix',{});for(const j of AJ){const x=j.slots?.[0];if(!j.cloud||!x||!(x.desc||x.qs?.length))continue;
- for(const p of j.plan.filter(p=>p.d=='ok'&&!done[j.id+p.at]).slice(-5)){const{data}=await sb.from('qsets').select('id,items,created_at').eq('author_id',user.id).eq('title',p.title).order('created_at',{ascending:false}).limit(1);const r=data?.[0];if(!r||Date.parse(r.created_at)<p.at-36e5)continue;
-  const items=r.items.map((it,i)=>{const q=x.qs?.[i],o={...it};Object.keys(q?.m||{}).forEach(k=>{if(q.m[k]!='r'&&q.v[k]!=null&&q.v[k]!=='')o[k]=+q.v[k]});return o});
-  const{error}=await sb.from('qsets').update({items,...(HD&&x.desc?{description:x.desc}:{})}).eq('id',r.id);if(!error){done[j.id+p.at]=1;localStorage.setItem('bt_aifix',JSON.stringify(done))}}}}
+ qs.forEach((q,i)=>Object.keys(q.m).forEach(k=>{if(q.m[k]=='ai'){const v=+o.q?.[`設定${i+1}の${k}`];if(v>=0)q.v[k]=v}}))}
+/* 投稿された問題へ、各問の値・説明・単元を反映(サーバーは対応していないためページ側で行う) */
+async function aaFix(){if(!dbOK())return;const done=ldj('bt_aifix',{});for(const j of AJ){const x=j.slots?.[0];if(!j.cloud||!x)continue;const ex=(x.qs||[]).filter(Boolean).flatMap(q=>Array(q.cnt||1).fill(q));
+ for(const p of j.plan.filter(p=>p.d=='ok'&&!done[j.id+p.at]&&(ex.length||p.desc||p.units?.length)).slice(-5)){const{data}=await sb.from('qsets').select('id,items,created_at').eq('author_id',user.id).eq('title',p.title).order('created_at',{ascending:false}).limit(1);const r=data?.[0];if(!r||Date.parse(r.created_at)<p.at-36e5)continue;
+  const items=r.items.map((it,i)=>{const q=ex[i],o={...it};Object.keys(q?.m||{}).forEach(k=>{if((q.m[k]=='s'||q.m[k]=='ai')&&q.v?.[k]!=null&&q.v[k]!=='')o[k]=+q.v[k]});return o});
+  const{error}=await sb.from('qsets').update({items,...(HD&&p.desc?{description:p.desc}:{})}).eq('id',r.id);if(error)continue;
+  if(p.units?.length&&!x.units?.length)await sb.from('qsets').update({unit:p.units.join('、')}).eq('id',r.id);
+  done[j.id+p.at]=1;localStorage.setItem('bt_aifix',JSON.stringify(done))}}}
 {const pull=aaPull;aaPull=async()=>{await pull();await aaFix()};setTimeout(()=>{if(AJ.some(j=>j.cloud))aaPull()},5000);
 const go=v=>{AA.v=v;render();$B().scrollTop=0},plan=A.aaplan,del=A.aadel,ai=A.aiauto;
-const qcur=()=>{const x=AA.f.slots[0];return x.qs[Math.min(AA.qi|0,Math.max(1,x.n|0)-1)]};
-const qin=e=>{const k=e.target.dataset?.qf;if(!k||!AA.f)return;const q=qcur();k.startsWith('v.')?q.v[k.slice(2)]=e.target.value:q[k]=e.target.value};
-document.addEventListener('input',qin);document.addEventListener('change',e=>{qin(e);if(e.target.dataset?.qn){AA.f.slots[0].n=Math.max(1,Math.min(50,+e.target.value||1));render()}});
+const qcur=()=>aaQ(AA.f.slots[0])[AA.qi|0];
+const qin=e=>{const k=e.target.dataset?.qf;if(!k||!AA.f)return;const q=qcur(),v=e.target.value;if(k=='cnt'){if(e.type=='change'){q.cnt=Math.max(1,Math.min(50,+v||1));render()}}else k.startsWith('v.')?q.v[k.slice(2)]=v:q[k]=v};
+document.addEventListener('input',qin);document.addEventListener('change',qin);
+for(const t of['touchstart','mousedown'])$('ob').addEventListener(t,e=>{if(e.target.closest('.aqs'))e.stopPropagation()},{capture:true,passive:true});
+const put=(key,val)=>{const[a,k]=key.split(':'),v=Math.max(0,val);if(a=='cnt')qcur().cnt=Math.max(1,Math.min(50,v));else if(a=='hp')AA.f.rules.hp=Math.max(100,v);else if(a=='q')qcur().v[k]=v;else AA.f.rules[AAF[k][1]].v=v;render()};
+const get=key=>{const[a,k]=key.split(':');return a=='cnt'?qcur().cnt:a=='hp'?aaRules(AA.f).hp:a=='q'?+qcur().v[k]||0:+aaRules(AA.f)[AAF[k][1]].v||0};
+Object.assign(A,{
+ aast:d=>put(d.dataset.k,get(d.dataset.k)+ +d.dataset.s),aacp:d=>{aaRules(AA.f);put(d.dataset.k,+d.dataset.v)},
+ aaside:()=>{AA.side=!AA.side;const e=$('qside');e&&e.classList.toggle('open',AA.side)},
+ aaqadd:()=>{const l=aaQ(AA.f.slots[0]);if(AA.f.slots[0].n>=50)return toast('50問までです');l.push({cnt:1,m:{},v:{}});AA.qi=l.length-1;render()},
+ aaqdup:d=>{const l=aaQ(AA.f.slots[0]),n=+d.dataset.v;l.splice(n+1,0,JSON.parse(JSON.stringify(l[n])));AA.qi=n+1;render()},
+ aaqdel:d=>{const l=aaQ(AA.f.slots[0]);if(l.length<2)return toast('最後の1つは消せません');l.splice(+d.dataset.v,1);AA.qi=0;render()},
+ aaqt:d=>{qcur().t=d.dataset.v;if(d.dataset.v=='w')delete qcur().nc;render()},aaqn:d=>{const q=qcur(),v=+d.dataset.v;q.nc=q.nc==v?0:v;q.t='c';render()}
+});
 const prep=async f=>{AA.busy=1;render();try{await aaPrep(f)}catch(e){toast('AIお任せの値を決められませんでした: '+e.message)}AA.busy=0};
 Object.assign(A,{
  aiauto:d=>{AA.edit=AA.f=null;ai(d);AA.v='home';render()},
  aanav:d=>go(d.dataset.v),
  aaai:d=>{const l=aaSel(),id=d.dataset.v;AA.ais=l.includes(id)?l.filter(x=>x!=id):[...l,id];localStorage.setItem('bt_aisel',JSON.stringify(AA.ais));render()},
  aanew:()=>{if(!aaSel().length)return toast('使うAIを選んでください');AA.f=aaNew();AA.f.ais=aaSel();AA.edit=null;AA.qi=0;O.aat='c';go('form')},
- aaqi:d=>{AA.qi=+d.dataset.v;render()},
- aaqm:d=>{const[k,m]=d.dataset.v.split(':');qcur().m[k]=m;render()},
+ aaqi:d=>{AA.qi=+d.dataset.v;AA.side=false;render()},
+ aaqm:d=>{const[k,m]=d.dataset.v.split(':');qcur().m[k]=m=='1'?'s':m=='0'?'r':'ai';render()},
  aamode:d=>{const f=AA.f,[k,m]=d.dataset.v.split(':');aaRules(f);m=='ai'?f.ai[k]=1:delete f.ai[k];if(m!='ai')f.rules[AAF[k][1]].on=m=='1';render()},
  aaedit:()=>{const j=AJ.find(x=>x.id==AA.sel);AA.f=JSON.parse(JSON.stringify(j));AA.edit=j.id;AA.qi=0;O.aat='r';go('form')},
  aasave:async()=>{const f=AA.f;await prep(f);const i=AJ.findIndex(j=>j.id==f.id);if(f.cloud){const{error}=await sb.from('auto_jobs').update({data:aaData(f)}).eq('id',f.id);if(error){render();return toast('保存に失敗しました')}}AJ[i]={...AJ[i],...f,plan:AJ[i].plan,st:AJ[i].st};aaSave();AA.f=AA.edit=null;toast('保存しました');go('job')},
@@ -2256,6 +2274,7 @@ body.plp #snav{display:none!important}body.plp #sl [data-a="bopen"]{position:rel
 #plsec .plc{height:var(--h);overflow:hidden}#plsec .plt{flex:1;min-height:0}#plsec .plt .vth{height:100%;aspect-ratio:auto}#plsec .plc>:is(b,small){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sl .plc .plt::before{left:8px;right:8px}#sl.std .plc{height:var(--h);overflow:hidden}#sl.std .plc .plt{flex:1;min-height:0}#sl.std .plc .plt .vth{height:100%;aspect-ratio:auto}#sl .plc>:is(b,small){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sl.vlist .plc{flex-direction:row;align-items:center;gap:10px}#sl.vlist .plt{width:110px;flex:none}
 body.sh:has(#ob [data-a="spgo"]) :is(#sact,#sinfo){display:none!important}
+#ed .rbi>.eh{padding:8px;gap:8px}#ed .rbi>.eh .qn{white-space:nowrap;flex:none;font-size:14px}
 .aacut{display:flex;align-items:center;gap:10px;margin:18px 0 8px;font-weight:800}.aacut::before,.aacut::after{content:'';flex:1;border-top:2px dashed #8888}
 .aaq{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;align-items:start}.aaqs{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow-y:auto;position:sticky;top:0}.aaqs button{padding:10px 4px;flex:none}.aaqs button.on{background:var(--gold2);font-weight:800}
 body:has(#fm.on) :is(#snav,#sact,#sinfo){display:none!important}
