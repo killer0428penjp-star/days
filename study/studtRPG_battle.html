@@ -2038,16 +2038,27 @@ const st=r=>ST[r.id]||{};
 const RK=[['急上昇ランキング',r=>(st(r).l7|0)*2+(st(r).c7|0)*3+(st(r).l7==null?(r.likes|0)/(1+(Date.now()-Date.parse(r.created_at))/864e5):0)],['いいね数',r=>r.likes|0],['プレイ数',r=>st(r).pl|0],['コメント数',r=>st(r).cm|0]];
 const top=(f,n)=>[...O.sets].sort((a,b)=>f(b)-f(a)).slice(0,n);
 const row=(r,i)=>`<div class="rkr sj-${SJK(r.subject)}" data-a="bopen" data-v="${r.id}"><b>${i+1}</b><div class="vth">${thumbH(r)}</div><b>${esc(r.title)}</b></div>`;
+const SI={},rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const pl=r=>ST[r.id]?.pl??(R.ok?0:'–');
+const card=r=>setCard(r).replace('<span class="vsb">',`<span class="vsb">▶${pl(r)}回 ・ `);
+const redraw=()=>{if($('sl')&&VM=='std')stdDraw($('sl'))};
 window.stdDraw=e=>{const ids=O.sets.map(r=>r.id).join();
-if(!e.dataset.sig||R.ids!==ids){R.ids=ids;R.a=Math.random();R.b=Math.random();R.tw=Math.random()<.3;
- if(sb&&!user.local&&ids){sb.rpc('trend_stats',{ids:O.sets.map(r=>String(r.id))}).then(({data})=>{if(data){data.forEach(x=>ST[x.set_id]=x);if($('sl')&&VM=='std')stdDraw($('sl'))}});
- if(!NF.rows)sb.from('info_posts').select('*,info_likes(user_id),info_replies(*)').order('created_at',{ascending:false}).limit(30).then(({data})=>{if(data){NF.rows=data;if($('sl')&&VM=='std')stdDraw($('sl'))}})}}
-const n={s:3,m:2,l:1}[SZ],cards=O.sets.map(setCard),rows=Math.ceil(cards.length/n),a=rows?1+Math.floor(R.a*rows):0;
-let b=rows>1?1+Math.floor(R.b*(rows-1)):1;if(b>=a&&rows>1)b++;
+if(!e.dataset.sig||R.ids!==ids){R.ids=ids;R.seed=Math.random()*1e9|0;
+ if(sb&&!user.local&&ids){sb.rpc('trend_stats',{ids:O.sets.map(r=>String(r.id))}).then(({data})=>{if(data){R.ok=1;data.forEach(x=>ST[x.set_id]=x);redraw()}});
+ if(!NF.rows)sb.from('info_posts').select('*,info_likes(user_id),info_replies(*)').order('created_at',{ascending:false}).limit(30).then(({data})=>{if(data){NF.rows=data;redraw()}})}}
+const rnd=rng(R.seed),mixed=x=>{for(let i=x.length-1;i>0;i--){const j=rnd()*(i+1)|0;[x[i],x[j]]=[x[j],x[i]]}return x};
+const n={s:3,m:2,l:1}[SZ],cards=O.sets.map(card),rows=Math.ceil(cards.length/n),pool=mixed([...O.sets]),need=[],out=[];
+const topB=`<div class="stdall"><div class="stdh">🔥 急上昇の問題 TOP10</div><div class="vg sz-${SZ} stdsc top">${top(RK[0][1],10).map(card).join('')}</div></div>`;
 const rank=`<div class="stdall stdsc">${RK.map(([t,f])=>`<div class="rkb"><div class="stdh">${t}</div>${top(f,3).map(row).join('')}</div>`).join('')}</div>`;
-const tw=R.tw&&NF.rows?.length?`<div class="stdall"><div class="stdh">📢 情報</div><div class="stdsc stdtw">${NF.rows.slice(0,5).map(r=>`<div class="vc">${nfRow(r)}</div>`).join('')}</div></div>`:'';
-const out=[];for(let i=1;i<=rows;i++){out.push(...cards.slice((i-1)*n,i*n));if(i==a)out.push(rank);if(i==b&&tw)out.push(tw)}
-const h=rows?`<div class="stdh">🔥 急上昇の問題 TOP10</div><div class="vg sz-${SZ} stdsc top">${top(RK[0][1],10).map(setCard).join('')}</div><div class="stdh">問題</div><div class="vg sz-${SZ}" style="display:grid;gap:8px;grid-template-columns:repeat(${n},minmax(0,1fr))">${out.join('')}</div>`:'<div class="sm vem">見つかりませんでした</div>';
+const tw=NF.rows?.length?`<div class="stdall"><div class="stdh">📢 情報</div><div class="stdsc stdtw">${NF.rows.slice(0,5).map(r=>`<div class="vc">${nfRow(r)}</div>`).join('')}</div></div>`:'';
+const short=c=>{const pick=[...new Set([pool[2*c%pool.length],pool[(2*c+1)%pool.length]])];need.push(...pick);
+ return `<div class="stdall"><div class="stdh">▶ ショート</div><div class="shg">${pick.map(r=>{const it=SI[r.id];return `<div class="shc sj-${SJK(r.subject)}" data-sh="${r.id}" role="button" tabindex="0"><div class="vth">${thumbH(r)}</div><div class="shq">${it?eh(it.q)+(it.t!='w'&&it.c?it.c.map(x=>`<i>${esc(x)}</i>`).join(''):''):''}</div><div class="sht"><b>${esc(r.title)}</b><small>▶${pl(r)}回</small></div></div>`}).join('')}</div></div>`};
+for(let c=0;c*10<rows;c++){const len=Math.min(10,rows-c*10),slots=mixed([...Array(len+1).keys()]),info=rnd()<.3,at={};
+ [topB,short(c),c?'':rank,info?tw:''].filter(Boolean).forEach((x,k)=>(at[slots[k%slots.length]]||=[]).push(x));
+ for(let i=0;i<=len;i++){if(i)out.push(...cards.slice((c*10+i-1)*n,(c*10+i)*n));out.push(...(at[i]||[]))}}
+const miss=need.filter(r=>!(r.id in SI));
+if(miss.length&&sb&&!user.local){miss.forEach(r=>SI[r.id]=null);sb.from('qsets').select('id,items').in('id',miss.map(r=>r.id)).then(({data})=>{data?.forEach(x=>SI[x.id]=x.items?.[0]);redraw()})}
+const h=rows?`<div class="vg sz-${SZ}" style="display:grid;gap:8px;grid-template-columns:repeat(${n},minmax(0,1fr))">${out.join('')}</div>`:'<div class="sm vem">見つかりませんでした</div>';
 e.className='std h-'+SZ;if(e.dataset.sig!==h){e.dataset.sig=h;e.innerHTML=h}};
 A.stdsz=d=>{SZ=d.dataset.v;try{localStorage.setItem('bt_vsize',SZ)}catch(e){}A.vmset({dataset:{v:'std'}})};
 const ic=p=>`<svg viewBox="0 0 24 24">${p}</svg>`;
@@ -2062,7 +2073,7 @@ const play=async i=>{if(SH.busy)return;SH.busy=1;try{await stop();const L=SH.lis
  plays(r.id);const qs=data.items.map(x=>({...x,pm:false}));
  act.innerHTML=`${lkH(r,O.lk.has(r.id))}<button data-n="m" aria-label="コメント">${ic('<path d="M4 4h16v13H11l-5 4v-4H4z"/><path d="M8 9h8M8 13h5"/>')}<span id="scm">0</span></button><button data-n="d" aria-label="説明">${ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/>')}<span>説明</span></button>`;
  sb.from('qcomments').select('id',{count:'exact',head:true}).eq('set_id',r.id).then(({count})=>{const c=$('scm');if(c&&SH.list[SH.i]===r)c.textContent=count||0});
- inf.innerHTML=`<div>${nfAv(r.author_name)}<b>@${esc(r.author_name||'名無し')}</b></div><p>${esc(r.title)}</p>`;
+ inf.innerHTML=`<div>${nfAv(r.author_name)}<b>@${esc(r.author_name||'名無し')}</b></div><p>${esc(r.title)} ・ ▶${pl(r)}回</p>`;
  O.sback=()=>exit();O.again=()=>play(SH.i);
  SH.p=battle({s:{time:0,hpm:'off'},qs,fast:false,wd:0,fd:0,solo:1,alone:1,nohp:true,title:data.title,mx:{m:2000,o:2000},dm:{m:400,o:400},nm:{m:S.name||'あなた',o:''},round:(n,it,box,tm)=>ask(box,it,tm).then(x=>x===null?null:{m:x,o:true})});sync()}finally{SH.busy=0}};
 const exit=async(detail)=>{SH.on=0;await stop();O.v='make';O.mt='view';O.sd=detail||null;render();sync()};
@@ -2078,6 +2089,7 @@ B.addEventListener('touchstart',e=>{y=SH.on&&!SH.busy?e.touches[0].clientY:null;
 B.addEventListener('touchmove',e=>{if(y==null)return;const d=e.touches[0].clientY-y;dy=(d>0&&up)||(d<0&&dn)?d:0;if(dy)e.preventDefault();mv(dy)},{passive:false});
 B.addEventListener('touchend',()=>{if(y==null)return;y=null;if(Math.abs(dy)<80)return mv(0,1);const k=Math.sign(dy);mv(k*innerHeight,1);
  setTimeout(async()=>{try{await play(SH.i+k)}finally{mv(-k*innerHeight);B.offsetHeight;mv(0,1)}},220)});
+B.addEventListener('click',e=>{const c=e.target.closest('[data-sh]');if(!c||SH.on)return;SH.list=[...O.sets];SH.on=1;O.sd=null;B.scrollTop=0;play(SH.list.findIndex(r=>String(r.id)==c.dataset.sh))});
 B.addEventListener('touchcancel',()=>{y=null;mv(0,1)});
 $('tabs').addEventListener('click',()=>{if(SH.on){SH.on=0;stop().then(()=>{render();sync()})}},true);}
 })();
@@ -2107,6 +2119,10 @@ body.sh #ob{padding-bottom:200px;overscroll-behavior:contain}#sact{background:no
 #sl.std .stdtw .nfc{flex:1;min-height:0;overflow:hidden;align-items:stretch}#sl.std .stdtw .nfm{display:flex;flex-direction:column;min-height:0}#sl.std .stdtw .nfa{margin-top:auto}
 #sl.std .rkb{display:flex;flex-direction:column;padding:0 10px 4px}#sl.std .rkb .stdh{margin:6px 0 2px;font-size:14px}
 #sl.std .rkr{flex:1 1 0;min-height:0;padding:2px 0}#sl.std .rkr .vth{height:100%;max-height:52px;width:auto;aspect-ratio:1}
+.shg{display:grid;grid-template-columns:1fr 1fr;gap:6px}.shc{position:relative;aspect-ratio:9/15;border-radius:14px;overflow:hidden;color:#fff;cursor:pointer;min-width:0}
+.shc>.vth{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0;filter:brightness(.65)}.shc>.vth>*{width:100%;height:100%;font-size:0!important;object-fit:cover}
+.shq{position:absolute;inset:14px 10px 68px;overflow:hidden;display:flex;flex-direction:column;gap:6px;text-align:center;font-weight:800;text-shadow:0 1px 4px #000a}.shq i{font-style:normal;font-size:12px;background:#0005;border-radius:10px;padding:5px}
+.sht{position:absolute;left:0;right:0;bottom:0;padding:20px 10px 8px;background:linear-gradient(transparent,#000b)}.sht b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.sht small{display:block}
 body:has(#fm.on) :is(#snav,#sact,#sinfo){display:none!important}
 body.sh [data-a="sur"]{display:none}
 </style>
